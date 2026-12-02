@@ -1,3 +1,5 @@
+> Runtime update 2026-12-02: read [local PostgreSQL, notebook queue and deploy](docs/LOCAL_POSTGRES_NOTEBOOK_DEPLOY.md) before runtime/CI work.
+
 ﻿# AGENTS.md — KnowledgeHub AI Agent Constitution
 
 **Version**: 3.0 | **Date**: 2026-11-21
@@ -16,11 +18,11 @@ KnowledgeHub is a **curated learning platform** with an AI Learning Companion, o
 | Layer | Technology | Status |
 | --- | --- | --- |
 | Backend API | Laravel 11 REST API | Active |
-| Database | PostgreSQL 16 / Supabase PostgreSQL | Active |
+| Database | PostgreSQL 17 local/VPS; PostgreSQL 16 disposable tests | Active |
 | Frontend | Next.js / React (`frontend/`) | Active / Scaffolded |
 | AI Service | Python + FastAPI (`ai-service/`) | Active (separate service) |
 | Dev Environment | Docker Compose | Active |
-| File Storage | Amazon S3 | Planned |
+| File Storage | Private local notebook files; legacy S3-compatible storage | Active |
 
 Do NOT introduce technologies outside this list without an approved ADR.
 

@@ -33,7 +33,7 @@ type FailedSend = {
   conversationId: string;
   content: string;
   clientMessageId: string;
-  mode: 'chat' | 'cv';
+  mode: 'chat';
 };
 type CompanionConversation = AIConversation & { mode: ConversationMode };
 
@@ -549,7 +549,7 @@ export default function AICompanionPage() {
     conversationId: string,
     content: string,
     clientMessageId: string,
-    mode: 'chat' | 'cv',
+    mode: 'chat',
   ): Promise<SendAttempt> {
     try {
       const response = await aiCompanionClient.sendMessage(conversationId, content, clientMessageId, mode);
@@ -603,7 +603,7 @@ export default function AICompanionPage() {
 
   async function submitMessage(
     rawContent: string,
-    options: { conversationId?: string; clientMessageId?: string; mode?: 'chat' | 'cv' } = {},
+    options: { conversationId?: string; clientMessageId?: string; mode?: 'chat' } = {},
   ): Promise<void> {
     const content = rawContent.trim();
     if (!content || sendingRef.current || creatingRef.current || chatDisabled) return;
@@ -775,21 +775,27 @@ export default function AICompanionPage() {
     void submitMessage(content, { conversationId, clientMessageId, mode });
   }
 
+  useEffect(() => {
+    if (!notebookMode || !activeId || !notebookDocuments.some((document) => document.status === 'processing')) return;
+    const timer = setTimeout(() => void refreshNotebook(activeId), 2000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notebookMode, activeId, notebookDocuments]);
+
   async function refreshNotebook(conversationId = activeIdRef.current): Promise<NotebookDocument[] | null> {
     if (!conversationId) return null;
     const requestVersion = notebookRequestVersionRef.current;
     try {
       const documents = (await aiRoadmapClient.listNotebookDocuments(conversationId)).data;
-      if (!mountedRef.current || requestVersion !== notebookRequestVersionRef.current) return null;
+      if (!mountedRef.current || requestVersion !== notebookRequestVersionRef.current || activeIdRef.current !== conversationId) return null;
       setNotebookDocuments(documents);
-      setSelectedNotebookDocumentIds((current) => {
-        const readyIds = documents.filter((document) => document.status === 'ready').map((document) => document.id);
-        if (!notebookSelectionInitializedRef.current) {
-          notebookSelectionInitializedRef.current = true;
-          return readyIds;
-        }
-        return current.filter((id) => readyIds.includes(id));
-      });
+      const readyIds = documents.filter((document) => document.status === 'ready').map((document) => document.id);
+      const selectAll = !notebookSelectionInitializedRef.current;
+      notebookSelectionInitializedRef.current = true;
+      const newReadyIds = documents.filter((document) => document.status === 'ready' && notebookDocuments.some((old) => old.id === document.id && old.status === 'processing')).map((document) => document.id);
+      setSelectedNotebookDocumentIds((current) => selectAll ? readyIds : [...new Set([...current.filter((id) => readyIds.includes(id)), ...newReadyIds])]);
+      const title = documents.find((document) => document.notebook_title)?.notebook_title;
+      if (title) setConversations((current) => current.map((conversation) => conversation.id === conversationId ? { ...conversation, title } : conversation));
       setNotebookError(null);
       return documents;
     } catch {
@@ -866,13 +872,19 @@ export default function AICompanionPage() {
   }
 
   async function retryNotebookDocument(document: NotebookDocument): Promise<void> {
-    const file = notebookFiles[document.id];
-    if (!file) {
-      setNotebookError('Không còn tệp cục bộ để thử lại. Hãy chọn lại PDF.');
-      return;
+    setNotebookError(null);
+    setNotebookBusy(true);
+    try {
+      const response = await aiRoadmapClient.retryNotebookDocument(document.id);
+      setNotebookDocuments((current) => current.map((item) => item.id === document.id ? response.data : item));
+      if (response.data.status === 'ready') {
+        setSelectedNotebookDocumentIds((current) => [...new Set([...current, document.id])]);
+      }
+    } catch (caught) {
+      handleApiError(caught, 'Không thể xử lý lại tài liệu. Vui lòng thử lại.');
+    } finally {
+      setNotebookBusy(false);
     }
-    await deleteNotebookDocument(document);
-    await uploadNotebook([file]);
   }
 
   function selectNotebookMode(nextNotebookMode: boolean): void {

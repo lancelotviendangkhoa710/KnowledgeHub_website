@@ -157,15 +157,6 @@ export default function RoadmapDetailView({ roadmap, onChange }: { roadmap: Lear
                 {' '}Đây là ảnh chụp lúc tạo lộ trình, không phải thước đo mức thành thạo.
               </p>
               {coverage.gaps.length > 0 && <p className={s.note}>Kỹ năng còn thiếu: {coverage.gaps.join(', ')}</p>}
-              {coverage.cv_analysis && (
-                <>
-                  <h2>Phân tích CV</h2>
-                  {coverage.cv_analysis.cv_match_percent !== null && <p className={s.prose}>Độ khớp với vai trò mục tiêu: {Math.round(coverage.cv_analysis.cv_match_percent)}%</p>}
-                  {coverage.cv_analysis.strengths.length > 0 && <p className={s.note}>Điểm mạnh: {coverage.cv_analysis.strengths.map((entry) => `${entry.skill} (${entry.evidence})`).join('; ')}</p>}
-                  {coverage.cv_analysis.gaps.length > 0 && <p className={s.note}>Kỹ năng cần phát triển: {coverage.cv_analysis.gaps.join(', ')}</p>}
-                  {coverage.cv_analysis.recommendations.length > 0 && <p className={s.note}>Gợi ý: {coverage.cv_analysis.recommendations.join('; ')}</p>}
-                </>
-              )}
             </>
           )}
           <h2>Chủ đề</h2>

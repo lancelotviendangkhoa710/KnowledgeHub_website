@@ -70,6 +70,7 @@ return [
 
         'notebook' => [
             'driver' => env('NOTEBOOK_STORAGE_DRIVER', 's3'),
+            'root' => env('NOTEBOOK_STORAGE_DRIVER', 's3') === 'local' ? storage_path('app/private/notebooks') : '',
             'key' => env('NOTEBOOK_STORAGE_KEY', env('CV_STORAGE_KEY')),
             'secret' => env('NOTEBOOK_STORAGE_SECRET', env('CV_STORAGE_SECRET')),
             'region' => env('NOTEBOOK_STORAGE_REGION', env('CV_STORAGE_REGION')),

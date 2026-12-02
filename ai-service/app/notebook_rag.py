@@ -12,7 +12,7 @@ from langchain_openai import ChatOpenAI
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
-from .cv_rag import _embed as embed
+from .embedding import embed
 
 router = APIRouter(prefix='/v1/notebook', tags=['notebook'])
 MODEL='intfloat/multilingual-e5-small'; REVISION='fd1525a9fd15316a2d503bf26ab031a61d056e98'; DIMENSIONS=384

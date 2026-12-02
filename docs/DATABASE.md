@@ -297,3 +297,8 @@ docker compose exec postgres psql -U knowledgehub -d knowledgehub \
       VALUES(gen_random_uuid(),'stripe','evt_001','pending',now()),
             (gen_random_uuid(),'stripe','evt_001','pending',now());"
 ```
+
+
+## Notebook processing queue (2026-12-02)
+
+Migration `2026_12_02_000001_create_notebook_queue_tables.php` adds Laravel infrastructure tables `jobs` and `failed_jobs`. Framework integer IDs and epoch queue timestamps follow Laravel database queue semantics; these are not domain entities. No foreign keys to notebook data: jobs carry only a document ID and safely skip deleted documents. CV tables/data remain unchanged. See [runtime guide](LOCAL_POSTGRES_NOTEBOOK_DEPLOY.md).

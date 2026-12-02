@@ -29,24 +29,6 @@ export type AdminAgentProposal = {
   expires_at: string;
 };
 
-export type CvAssessment = {
-  summary: string;
-  strengths: { skill: string; evidence: string }[];
-  gaps: string[];
-  recommendations: string[];
-};
-
-export type CvAssessmentPreview = {
-  assessment: CvAssessment;
-  preview_token: string;
-  expires_at: string;
-};
-
-export type StoredCvAssessment = {
-  cv: { id: string; filename: string; size_bytes: number; created_at: string };
-  assessment: CvAssessment;
-};
-
 export const agentWorkflowClient = {
   createCourse: (topic: string, maxVideos: number) =>
     api.post<Envelope<GeneratedCourse>>('/ai/agents/courses', { topic, max_videos: maxVideos }),
@@ -63,21 +45,4 @@ export const agentWorkflowClient = {
       accepted: true,
       ...(currentPassword ? { ['current_password']: currentPassword } : {}),
     }),
-
-  previewCv: (file: File, targetRole?: string) => {
-    const form = new FormData();
-    form.append('cv_file', file);
-    if (targetRole?.trim()) form.append('target_role', targetRole.trim());
-    return api.post<Envelope<CvAssessmentPreview>>('/ai/cv/assessment/preview', form);
-  },
-
-  confirmCv: (file: File, previewToken: string) => {
-    const form = new FormData();
-    form.append('cv_file', file);
-    form.append('preview_token', previewToken);
-    return api.post<Envelope<StoredCvAssessment>>('/ai/cv/assessment/confirm', form);
-  },
-
-  getCvAssessment: () => api.get<Envelope<CvAssessment | null>>('/ai/cv/assessment'),
-  deleteCv: () => api.delete<{ status: 'success'; message?: string }>('/ai/cv'),
 };

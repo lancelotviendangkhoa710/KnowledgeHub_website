@@ -1,0 +1,56 @@
+name: Runtime CI
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+permissions:
+  contents: read
+concurrency:
+  group: runtime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp backend/.env.example backend/.env
+      - run: docker compose --profile test up -d --wait test-db
+      - run: docker compose run --rm --no-deps app php artisan key:generate --force
+      - run: docker compose run --rm --no-deps app php vendor/bin/phpunit
+      - if: always()
+        run: docker compose --profile test down
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+  ai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t knowledgehub-ai-test ai-service
+      - run: docker run --rm knowledgehub-ai-test python -m unittest discover -s tests -q
+  deploy-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n scripts/deploy-vps.sh
+      - run: touch /tmp/app.env /tmp/ai.env
+      - run: docker compose -f deploy/compose.production.yml config --quiet
+        env:
+          APP_ENV_FILE: /tmp/app.env
+          AI_ENV_FILE: /tmp/ai.env
+        # Validation must not need production secrets.
+
+      - run: docker build -f deploy/backend.Dockerfile -t production-backend-test .
+      - run: docker run --rm production-backend-test sh -c 'test -f database/migrations/2026_12_02_000001_create_notebook_queue_tables.php && test ! -f .env && php -m | grep -q pcntl'

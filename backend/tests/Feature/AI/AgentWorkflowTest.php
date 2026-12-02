@@ -28,8 +28,7 @@ class AgentWorkflowTest extends TestCase
         Artisan::call('migrate', ['--force' => true]);
         config(['services.ai.url' => 'https://ai.example', 'services.ai.token' => 'internal-test-token',
             'services.ai.agent_courses_enabled' => true, 'services.ai.agent_admin_enabled' => true,
-            'services.ai.agent_cv_enabled' => true]);
-        Storage::fake('cv');
+            'services.ai.agent_cv_enabled' => false]);
     }
 
     private function courseDraft(string $videoId = 'aBcD1234_-x', int $lessons = 2): array
@@ -99,8 +98,6 @@ class AgentWorkflowTest extends TestCase
         $this->postJson('/api/ai/agents/admin/plan', [
             'instruction' => 'Deactivate account', 'target_user_id' => '00000000-0000-4000-8000-000000000001',
         ])->assertUnauthorized();
-        $this->postJson('/api/ai/cv/assessment/preview', ['cv_file' => $this->pdf()])->assertUnauthorized();
-        $this->getJson('/api/ai/cv/assessment')->assertUnauthorized();
 
         $target = $this->createUserWithRole('user');
         Sanctum::actingAs($this->createUserWithRole('contributor'));
@@ -194,49 +191,4 @@ class AgentWorkflowTest extends TestCase
         ])->assertOk()->assertJsonPath('data.roles.0', 'admin');
     }
 
-    public function test_cv_preview_is_ephemeral_and_confirm_is_owner_scoped_single_use(): void
-    {
-        $text = 'Experienced with PHP and Laravel.';
-        $this->mock(CompanionRoadmapAiClient::class)->shouldReceive('extractPdf')->andReturn($text);
-        Http::fake(['ai.example/v1/agents/cv/assess' => Http::response([
-            'summary' => 'PHP experience', 'strengths' => [['skill' => 'PHP', 'evidence' => 'PHP and Laravel']],
-            'recommendations' => ['Build a sample app'], 'gaps' => [],
-        ])]);
-        $owner = $this->createUserWithRole('user');
-        Sanctum::actingAs($owner);
-        $preview = $this->postJson('/api/ai/cv/assessment/preview', [
-            'cv_file' => $this->pdf(), 'target_role' => 'PHP developer',
-        ])->assertOk()->assertJsonPath('data.assessment.strengths.0.skill', 'PHP');
-        $token = $preview->json('data.preview_token');
-        $this->assertDatabaseCount('user_cvs', 0);
-        $this->assertDatabaseCount('ai_cv_confirmations', 0);
-        Sanctum::actingAs($this->createUserWithRole('user'));
-        $this->postJson('/api/ai/cv/assessment/confirm', ['cv_file' => $this->pdf(), 'preview_token' => $token])->assertUnprocessable();
-        Sanctum::actingAs($owner);
-        $this->postJson('/api/ai/cv/assessment/confirm', ['cv_file' => $this->pdf(), 'preview_token' => $token])->assertCreated();
-        $this->getJson('/api/ai/cv/assessment')->assertJsonPath('data.summary', 'PHP experience');
-        $this->postJson('/api/ai/cv/assessment/confirm', ['cv_file' => $this->pdf(), 'preview_token' => $token])->assertUnprocessable();
-        $this->assertDatabaseCount('ai_cv_confirmations', 1);
-        $this->assertDatabaseCount('user_cvs', 1);
-        $this->deleteJson('/api/ai/cv')->assertOk();
-        $this->assertDatabaseCount('user_cvs', 0);
-        $this->getJson('/api/ai/cv/assessment')->assertJsonPath('data', null);
-    }
-
-    public function test_cv_rejects_model_invented_evidence_and_stores_nothing(): void
-    {
-        $this->mock(CompanionRoadmapAiClient::class)->shouldReceive('extractPdf')->andReturn('Only SQL appears here.');
-        Http::fake(['ai.example/v1/agents/cv/assess' => Http::response([
-            'summary' => 'Great', 'strengths' => [['skill' => 'Kubernetes', 'evidence' => 'Kubernetes']],
-            'recommendations' => [], 'gaps' => [],
-        ])]);
-        Sanctum::actingAs($this->createUserWithRole('user'));
-        $this->postJson('/api/ai/cv/assessment/preview', ['cv_file' => $this->pdf()])->assertStatus(502);
-        $this->assertDatabaseCount('user_cvs', 0);
-    }
-
-    private function pdf(): UploadedFile
-    {
-        return UploadedFile::fake()->createWithContent('cv.pdf', "%PDF-1.4\n%%EOF\n");
-    }
 }

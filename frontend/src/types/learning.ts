@@ -18,14 +18,6 @@ export interface SkillCoverage {
   evidence?: string[];
 }
 
-export interface CVAnalysis {
-  encouragement?: string | null;
-  strengths: { skill: string; evidence: string }[];
-  gaps: string[];
-  recommendations: string[];
-  cv_match_percent: number | null;
-}
-
 export interface RoadmapCoverage {
   internal_percent: number;
   external_percent: number;
@@ -33,7 +25,6 @@ export interface RoadmapCoverage {
   gaps: string[];
   skills: SkillCoverage[];
   resource_status?: 'ok' | 'unavailable';
-  cv_analysis?: CVAnalysis | null;
 }
 
 export interface RoadmapItemAiDetails {

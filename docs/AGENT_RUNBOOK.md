@@ -1,6 +1,8 @@
+> Runtime update: use [local PostgreSQL, notebook queue and deploy](LOCAL_POSTGRES_NOTEBOOK_DEPLOY.md). Development DB is local PostgreSQL; Supabase is a read-only snapshot source.
+
 # Runtime and database safety
 
-The application uses the shared Supabase PostgreSQL database. Treat all data
+Development uses a private local PostgreSQL database; production uses VPS PostgreSQL. Supabase is a snapshot source. Treat all data
 there as valuable. Never run tests, `migrate:fresh`, `migrate:refresh`,
 `db:wipe`, or seeders against it. Do not run schema changes without explicit
 team approval and a reviewed recovery plan. The local test container is the
