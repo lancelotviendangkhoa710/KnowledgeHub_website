@@ -57,7 +57,7 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # Lấy các commit trong PR (không có trong base branch)
-          COMMITS=$(git log "origin/$PR_BASE_REF".."$PR_HEAD_SHA" --format="%s")
+          COMMITS=$(git log "origin/$PR_BASE_REF..$PR_HEAD_SHA" --format="%s")
           echo "Commits to check:"
           echo "$COMMITS"
 
