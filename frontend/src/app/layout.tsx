@@ -1,22 +1,22 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Plus_Jakarta_Sans, Roboto } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const display = Plus_Jakarta_Sans({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['500', '600', '700', '800'],
+const display = localFont({
+  src: './fonts/PlusJakartaSans.ttf',
+  weight: '500 800',
   variable: '--f-display',
   display: 'swap',
 });
-const body = Roboto({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '700'],
+const body = localFont({
+  src: './fonts/Roboto.ttf',
+  weight: '400 700',
   variable: '--f-body',
   display: 'swap',
 });
-const mono = JetBrains_Mono({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500'],
+const mono = localFont({
+  src: './fonts/JetBrainsMono.ttf',
+  weight: '400 500',
   variable: '--f-mono',
   display: 'swap',
 });
