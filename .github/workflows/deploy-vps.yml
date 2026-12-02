@@ -5,6 +5,9 @@ on:
       sha:
         description: Full commit SHA on dev with successful Runtime CI
         required: true
+      ci_run_id:
+        description: Successful Runtime CI run ID for the requested dev SHA
+        required: true
 permissions:
   contents: read
   actions: read
@@ -21,14 +24,15 @@ jobs:
         id: gate
         env:
           DEPLOY_SHA: ${{ inputs.sha }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
         with:
           script: |
             const sha = process.env.DEPLOY_SHA;
             if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('Full SHA required');
             const {data: branch} = await github.rest.repos.getBranch({...context.repo, branch:'dev'});
             if (branch.commit.sha !== sha) throw new Error('Deploy only the current dev commit');
-            const {data} = await github.rest.actions.listWorkflowRuns({...context.repo, workflow_id:'runtime-ci.yml', head_sha:sha, per_page:10});
-            if (!data.workflow_runs.some(run => run.head_branch === 'dev' && run.head_sha === sha && ['push', 'workflow_dispatch'].includes(run.event) && run.conclusion === 'success')) throw new Error('Runtime CI has not passed for this SHA');
+            const {data: run} = await github.rest.actions.getWorkflowRun({...context.repo, run_id:process.env.CI_RUN_ID});
+            if (run.path !== '.github/workflows/runtime-ci.yml' || run.head_branch !== 'dev' || run.head_sha !== sha || !['push','workflow_dispatch'].includes(run.event) || run.conclusion !== 'success') throw new Error('Runtime CI run does not prove this dev SHA passed');
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.sha }}
