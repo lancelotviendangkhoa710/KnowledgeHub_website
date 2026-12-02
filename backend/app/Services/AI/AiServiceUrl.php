@@ -18,6 +18,8 @@ final class AiServiceUrl
         $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
         $allowed = app()->environment('local', 'testing') ? ['http', 'https'] : ['https'];
 
+        if (rtrim($url, '/') === 'http://ai-service:8000') return $url;
+
         return in_array($scheme, $allowed, true) ? $url : '';
     }
 }
