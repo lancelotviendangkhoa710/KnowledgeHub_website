@@ -29,4 +29,4 @@ Branch: `p3/notebook-local-postgres`. All destructive test/reset actions were lo
 ## Deployment readiness
 
 Runtime CI runs on PRs and dev pushes. Deploy VPS requires manual action and successful push CI for the current dev SHA. Existing PR gates retained.
-SSH deploy credential provisioning was rejected by automatic approval review; it requires separate explicit user approval. No VPS SSH access or GitHub secret has been added by that rejected command. The VPS checkout currently has a manual notebook storage configuration change and backup file that must be reconciled before the first clean checkout deploy.
+After explicit owner approval, a dedicated restricted SSH key was provisioned and verified. Four secrets are configured in GitHub environment Production, limited to branch dev. The manual VPS storage config is backed up under /home/azureuser/.knowledgehub-deploy-backups and retained in git stash; the checkout is clean. No production migration or deploy has run.
