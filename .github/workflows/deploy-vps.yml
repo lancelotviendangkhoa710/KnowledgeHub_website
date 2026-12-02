@@ -49,4 +49,5 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" "bash -s -- $DEPLOY_SHA" < scripts/deploy-vps.sh
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes scripts/deploy-vps.sh "$VPS_USER@$VPS_HOST:/home/azureuser/knowledgehub-deploy.sh"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" "bash /home/azureuser/knowledgehub-deploy.sh $DEPLOY_SHA"
