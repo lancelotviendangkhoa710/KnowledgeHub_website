@@ -57,7 +57,7 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # Lấy các commit trong PR (không có trong base branch)
-          COMMITS=$(git log "origin/$PR_BASE_REF".."$PR_HEAD_SHA" --format="%s")
+          COMMITS=$(git log "origin/$PR_BASE_REF..$PR_HEAD_SHA" --format="%s")
           echo "Commits to check:"
           echo "$COMMITS"
 
@@ -66,7 +66,7 @@ jobs:
             # Bỏ qua dòng trống
             [ -z "$msg" ] && continue
             # Phải bắt đầu bằng p1:, p2:, p3:, docs:, fix:, chore:
-            if [[ ! "$msg" =~ ^(p1|p2|p3)(:|/)|(docs|fix|chore|hotfix|release|revert): ]]; then
+            if [[ ! "$msg" =~ ^(p1|p2|p3|docs|fix|chore|hotfix|release|revert):[[:space:]].+ ]]; then
               echo "❌ Commit không đúng format: '$msg'"
               echo "   Cần: 'p1: mô tả' hoặc 'p2: mô tả' hoặc 'docs: mô tả'"
               FAIL=1

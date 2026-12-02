@@ -169,15 +169,12 @@ class CompanionRoadmapTest extends TestCase
         $this->getJson("/api/learning/roadmaps/{$id}")->assertNotFound();
     }
 
-    public function test_form_requires_valid_fields_and_pdf(): void
+    public function test_form_requires_valid_fields(): void
     {
         $this->postJson('/api/ai/roadmaps/form-preview', $this->formInput())->assertUnauthorized();
         Sanctum::actingAs($this->user());
         $this->postJson('/api/ai/roadmaps/form-preview', array_merge($this->formInput(), ['weeks' => 0]))
             ->assertUnprocessable()->assertJsonValidationErrors('weeks');
-        $this->post('/api/ai/roadmaps/form-preview', array_merge($this->formInput(), [
-            'cv_file' => UploadedFile::fake()->createWithContent('cv.txt', 'not a PDF'),
-        ]), ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('cv_file');
     }
 
     public function test_form_preview_accepts_omitted_job_requirements(): void
@@ -194,27 +191,6 @@ class CompanionRoadmapTest extends TestCase
         Http::assertSent(fn (Request $request): bool =>
             str_ends_with($request->url(), '/v1/roadmaps/form-intent')
             && $request['target_job_requirements'] === null);
-    }
-
-    public function test_pdf_cv_is_forwarded_for_extraction_and_only_evidenced_analysis_is_saved(): void
-    {
-        $this->configureAi();
-        $this->fakeAi();
-        $user = $this->user();
-        Sanctum::actingAs($user);
-        $pdf = UploadedFile::fake()->createWithContent('cv.pdf', "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n");
-        $preview = $this->post('/api/ai/roadmaps/form-preview', array_merge($this->formInput(), [
-            'cv_file' => $pdf,
-        ]), ['Accept' => 'application/json'])->assertOk()
-            ->assertJsonPath('data.draft.cv_analysis.cv_match_percent', 50)
-            ->assertJsonPath('data.draft.cv_analysis.encouragement', 'Your Python projects are a solid foundation; relevant courses can help you grow toward data engineering.')
-            ->assertJsonPath('data.draft.cv_analysis.strengths.0.skill', 'Python');
-        $this->assertStringNotContainsString('Built Python and SQL projects', json_encode($preview->json('data.draft.coverage')));
-        $saved = $this->postJson('/api/ai/roadmaps/form-confirm', [
-            'preview_token' => $preview->json('data.preview_token'),
-        ])->assertCreated();
-        $roadmap = LearningRoadmap::query()->findOrFail($saved->json('data.id'));
-        $this->assertStringNotContainsString('Built Python and SQL projects', json_encode($roadmap->coverage));
     }
 
     private function formInput(): array
@@ -236,18 +212,11 @@ class CompanionRoadmapTest extends TestCase
     private function fakeAi(bool $validExternal = true): void
     {
         Http::fake(function (Request $request) use ($validExternal) {
-            if (str_ends_with($request->url(), '/v1/roadmaps/cv/extract')) {
-                return Http::response(['text' => 'Built Python and SQL projects', 'page_count' => 1]);
-            }
             if (str_ends_with($request->url(), '/v1/roadmaps/form-intent')) {
                 return Http::response(['profile' => [
                     'goal' => 'Become a data engineer', 'level' => 'beginner', 'weeks' => 12,
                     'hours_per_week' => 8, 'constraints' => [], 'skills' => ['SQL', 'Python'],
-                ], 'cv_analysis' => $request['cv_text'] ? [
-                    'strengths' => [['skill' => 'Python', 'evidence' => 'Python and SQL projects']],
-                    'gaps' => ['SQL'], 'recommendations' => ['Practice SQL queries'],
-                    'encouragement' => 'Your Python projects are a solid foundation; relevant courses can help you grow toward data engineering.',
-                ] : null]);
+                ]]);
             }
             if (str_ends_with($request->url(), '/v1/roadmaps/intent')) {
                 return Http::response(['status' => 'ready', 'profile' => [

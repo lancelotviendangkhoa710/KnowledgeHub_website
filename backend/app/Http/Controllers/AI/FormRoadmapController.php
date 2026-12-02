@@ -27,7 +27,7 @@ class FormRoadmapController extends Controller
         RateLimiter::hit($key, 60);
 
         try {
-            $data = $this->roadmaps->previewForm($request->user(), $validated, $request->file('cv_file'));
+            $data = $this->roadmaps->previewForm($request->user(), $validated);
         } catch (RuntimeException $exception) {
             return $this->error($exception);
         }

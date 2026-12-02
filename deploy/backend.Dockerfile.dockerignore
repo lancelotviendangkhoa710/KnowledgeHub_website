@@ -1,0 +1,13 @@
+**
+!backend/
+!backend/**
+!database/
+!database/**
+backend/.env
+backend/.env.*
+backend/env
+backend/vendor
+backend/storage/**
+backend/bootstrap/cache/**
+backend/tests
+backend/.phpunit.result.cache

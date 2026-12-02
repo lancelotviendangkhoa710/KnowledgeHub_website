@@ -38,32 +38,6 @@ class MessageSendTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_cv_mode_503_is_logged_without_message_content(): void
-    {
-        $this->configureAi(['services.ai.cv_rag_enabled' => false]);
-        Log::spy();
-        $user = $this->createUser();
-        Sanctum::actingAs($user);
-        $conversation = $this->createConversation($user);
-
-        $this->postJson($this->messagesUrl($conversation), [
-            'content' => 'private notebook question',
-            'mode' => 'cv',
-        ])->assertStatus(503)
-            ->assertJsonPath('message', 'CV RAG is not enabled yet.');
-
-        Log::shouldHaveReceived('warning')->once()->with(
-            'ai.message_send_failed',
-            \Mockery::on(static fn (array $context): bool => $context === [
-                'status' => 503,
-                'mode' => 'cv',
-                'exception' => \RuntimeException::class,
-                'reason' => 'CV RAG is not enabled yet.',
-            ]),
-        );
-        $this->assertDatabaseCount('messages', 0);
-    }
-
     public function test_successful_reply_persists_the_pair_and_sets_the_title(): void
     {
         $this->configureAi();

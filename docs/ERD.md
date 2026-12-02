@@ -367,3 +367,8 @@ erDiagram
 
 > Removed: `article_version_id → article_reviews` and `reviewer_id → article_reviews`.
 > The `article_reviews` table is dormant (old model). Pending formal drop migration.
+
+
+## Notebook processing queue (2026-12-02)
+
+Migration `2026_12_02_000001_create_notebook_queue_tables.php` adds Laravel infrastructure tables `jobs` and `failed_jobs`. Framework integer IDs and epoch queue timestamps follow Laravel database queue semantics; these are not domain entities. No foreign keys to notebook data: jobs carry only a document ID and safely skip deleted documents. CV tables/data remain unchanged. See [runtime guide](LOCAL_POSTGRES_NOTEBOOK_DEPLOY.md).

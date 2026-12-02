@@ -944,3 +944,14 @@ Copy this block only after feature approval:
 | 0.3 | 2026-10-22 | Documented all 12 Learning routes; corrected inventory/evidence; noted OQ-05 approval gap |
 | 0.2 | 2026-10-21 | Approved/implemented LRN-002 roadmap-item progress contract |
 | 0.1 | 2026-10-06 | Created evidence-based empty API inventory and endpoint template |
+
+
+## Notebook processing update (2026-12-02)
+
+- `POST /api/ai/notebook/documents`: ownership validation and private source storage occur before HTTP 201; response documents initially have `status=processing`. AI inference runs on the `notebooks` database queue, not the upload request.
+- `GET /api/ai/notebook/documents?conversation_id=<uuid>` / `GET /api/ai/notebook/documents/<uuid>`: poll owner-scoped state until `ready` or `failed`.
+- `POST /api/ai/notebook/documents/<uuid>/retry`: owner only (foreign/guest 404/401), failed documents with an existing source only; HTTP 200 `processing`, same ID, no new upload. Other states/missing source 409.
+- Failures retain source bytes. Ready results include title/summary/chunk_count. The existing query endpoint persists the question/reply and filename/page citations.
+- CV upload/assessment/RAG routes and CV chat mode are removed. Historical CV tables remain; account erasure retains internal cleanup for old personal data.
+
+See [team runtime guide](LOCAL_POSTGRES_NOTEBOOK_DEPLOY.md).

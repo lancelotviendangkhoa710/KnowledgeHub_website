@@ -66,3 +66,8 @@ agent-benchmark-*.json
 
 # Binaries
 *.exe
+
+# Local database credentials and dumps
+/.env.local-db
+/.env.supabase.local
+/.local-db-backups/

@@ -49,17 +49,6 @@ export default function CompanionRoadmapPreview({ draft, saving, onSave, onClose
       </details>
       {coverage.resource_status === 'unavailable' && <p className={styles.gaps} role="status">Tìm tài nguyên bên ngoài đang tạm thời không khả dụng. Chúng tôi không thêm liên kết chưa xác minh; các kỹ năng còn ít tài nguyên được liệt kê bên dưới.</p>}
 
-      {draft.cv_analysis && (
-        <section className={styles.cvBlock} aria-label="Phân tích CV">
-          <h3>Phân tích CV</h3>
-          {draft.cv_analysis.encouragement && <p className={styles.encouragement}>{draft.cv_analysis.encouragement}</p>}
-          {draft.cv_analysis.strengths.length > 0 ? <p><strong>CV có bằng chứng cho {draft.cv_analysis.strengths.length} trên {coverage.skills.length} kỹ năng mục tiêu.</strong> Chỉ các kỹ năng có trích dẫn trực tiếp từ PDF của bạn được tính ở đây; thiếu bằng chứng không có nghĩa là bạn thiếu kỹ năng đó.</p> : <p>CV của bạn là điểm khởi đầu. Chúng tôi chưa ghép được nội dung CV với các kỹ năng mục tiêu; điều này không đo năng lực của bạn.</p>}
-          {draft.cv_analysis.strengths.length > 0 && <p><strong>Điểm mạnh hiện có:</strong> {draft.cv_analysis.strengths.map((entry) => `${entry.skill} (${entry.evidence})`).join('; ')}</p>}
-          {draft.cv_analysis.gaps.length > 0 && <p><strong>Kỹ năng chưa có bằng chứng trong CV:</strong> {draft.cv_analysis.gaps.join(', ')}</p>}
-          {draft.cv_analysis.recommendations.length > 0 && <p><strong>Gợi ý:</strong> {draft.cv_analysis.recommendations.join('; ')}</p>}
-        </section>
-      )}
-
       <div className={styles.skillBlock}>
         <h3>Độ phủ theo kỹ năng</h3>
         <div className={styles.skillList}>

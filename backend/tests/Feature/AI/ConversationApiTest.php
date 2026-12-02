@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\AI;
 
+use App\Jobs\ProcessNotebookDocument;
+use App\Services\AI\NotebookService;
+use Illuminate\Support\Facades\Queue;
 use App\Models\Conversation;
 use App\Models\NotebookDocument;
 use App\Models\NotebookDocumentChunk;
@@ -88,17 +91,86 @@ class ConversationApiTest extends TestCase
         config()->set('services.ai.url', 'http://ai-service:8000');
         config()->set('services.ai.token', 'test-token');
         Storage::fake('notebook');
+        Queue::fake();
         Http::fake(['http://ai-service:8000/v1/notebook/ingest' => Http::response(['dimensions' => 384, 'title' => 'Kiến thức PostgreSQL', 'summary' => 'Summary', 'chunks' => [['position' => 0, 'page' => 1, 'content' => 'PostgreSQL basics.', 'embedding' => array_fill(0, 384, 0.1)]]])]);
         $owner = $this->createUser();
         $notebook = $this->conversationFor($owner, null, 'notebook');
         Sanctum::actingAs($owner);
 
-        $this->post('/api/ai/notebook/documents', ['conversation_id' => $notebook->id, 'documents' => [UploadedFile::fake()->create('postgres.pdf', 10, 'application/pdf')]])
+        $response = $this->post('/api/ai/notebook/documents', ['conversation_id' => $notebook->id, 'documents' => [UploadedFile::fake()->create('postgres.pdf', 10, 'application/pdf')]])
             ->assertCreated()
             ->assertJsonPath('data.0.conversation_id', $notebook->id)
-            ->assertJsonPath('data.0.notebook_title', 'Kiến thức PostgreSQL');
+            ->assertJsonPath('data.0.status', 'processing');
+        Http::assertNothingSent();
+        Queue::assertPushed(ProcessNotebookDocument::class);
+        (new ProcessNotebookDocument($response->json('data.0.id')))->handle(app(NotebookService::class));
 
         $this->assertDatabaseHas('conversations', ['id' => $notebook->id, 'mode' => 'notebook', 'title' => 'Kiến thức PostgreSQL']);
+    }
+
+    public function test_failed_notebook_keeps_source_and_retry_reuses_document(): void
+    {
+        config()->set('services.ai.url', 'http://ai-service:8000');
+        config()->set('services.ai.token', 'test-token');
+        Storage::fake('notebook');
+        Queue::fake();
+        Http::fake(['http://ai-service:8000/v1/notebook/ingest' => Http::sequence()->push([], 503)->push([
+            'dimensions' => 384, 'title' => 'Retry success', 'summary' => 'Summary',
+            'chunks' => [['position' => 0, 'page' => 1, 'content' => 'Retry content.', 'embedding' => array_fill(0, 384, 0.1)]],
+        ])]);
+        $owner = $this->createUser();
+        $notebook = $this->conversationFor($owner, 'Retry', 'notebook');
+        Sanctum::actingAs($owner);
+
+        $response = $this->post('/api/ai/notebook/documents', [
+            'conversation_id' => $notebook->id,
+            'documents' => [UploadedFile::fake()->create('retry.pdf', 10, 'application/pdf')],
+        ])->assertCreated()->assertJsonPath('data.0.status', 'processing');
+        $document = NotebookDocument::query()->findOrFail($response->json('data.0.id'));
+        Storage::disk('notebook')->assertExists($document->storage_path);
+        (new ProcessNotebookDocument($document->id))->handle(app(NotebookService::class));
+        $this->assertSame('failed', $document->fresh()->status);
+
+        Http::fake(['http://ai-service:8000/v1/notebook/ingest' => Http::response([
+            'dimensions' => 384, 'title' => 'Retry success', 'summary' => 'Summary',
+            'chunks' => [['position' => 0, 'page' => 1, 'content' => 'Retry content.', 'embedding' => array_fill(0, 384, 0.1)]],
+        ])]);
+        $this->postJson("/api/ai/notebook/documents/{$document->id}/retry")
+            ->assertOk()->assertJsonPath('data.status', 'processing');
+        (new ProcessNotebookDocument($document->id))->handle(app(NotebookService::class));
+        $this->assertSame('ready', $document->fresh()->status);
+        $this->assertDatabaseCount('notebook_documents', 1);
+        $this->assertSame(1, NotebookDocumentChunk::query()->where('document_id', $document->id)->count());
+        Storage::disk('notebook')->assertExists($document->storage_path);
+        $this->postJson("/api/ai/notebook/documents/{$document->id}/retry")->assertStatus(409);
+    }
+
+    public function test_real_database_queue_processes_upload_and_rejects_foreign_retry(): void
+    {
+        config()->set('queue.default', 'database');
+        config()->set('services.ai.url', 'http://ai-service:8000');
+        config()->set('services.ai.token', 'test-token');
+        Storage::fake('notebook');
+        Http::fake(['http://ai-service:8000/v1/notebook/ingest' => Http::response([
+            'dimensions' => 384, 'title' => 'Queued PDF', 'summary' => 'Summary',
+            'chunks' => [['position' => 0, 'page' => 1, 'content' => 'Queued content.', 'embedding' => array_fill(0, 384, 0.1)]],
+        ])]);
+        $owner = $this->createUser();
+        $notebook = $this->conversationFor($owner, null, 'notebook');
+        Sanctum::actingAs($owner);
+        $response = $this->post('/api/ai/notebook/documents', [
+            'conversation_id' => $notebook->id,
+            'documents' => [UploadedFile::fake()->create('queued.pdf', 10, 'application/pdf')],
+        ])->assertCreated()->assertJsonPath('data.0.status', 'processing');
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('jobs', 1);
+        $this->artisan('queue:work', ['connection' => 'database', '--queue' => 'notebooks', '--once' => true, '--tries' => 1])->assertSuccessful();
+        $id = $response->json('data.0.id');
+        $this->assertDatabaseHas('notebook_documents', ['id' => $id, 'status' => 'ready']);
+        $this->assertDatabaseCount('jobs', 0);
+        Sanctum::actingAs($this->createUser());
+        $this->postJson("/api/ai/notebook/documents/{$id}/retry")->assertNotFound();
+        $this->getJson("/api/ai/notebook/documents/{$id}")->assertNotFound();
     }
 
     public function test_notebook_query_balances_two_documents_and_deduplicates_citations(): void
@@ -111,7 +183,7 @@ class ConversationApiTest extends TestCase
         $first = $this->readyDocument($owner, $notebook, 'copy.pdf', 'First source', $vector);
         $second = $this->readyDocument($owner, $notebook, 'copy.pdf', 'Second source', $vector);
         Http::fake([
-            'http://ai-service:8000/v1/cv-rag/embed-query' => Http::response(['embedding' => $vector]),
+            'http://ai-service:8000/v1/embedding/query' => Http::response(['embedding' => $vector]),
             'http://ai-service:8000/v1/notebook/answer' => Http::response(['answer' => 'Grounded synthesis.']),
         ]);
 

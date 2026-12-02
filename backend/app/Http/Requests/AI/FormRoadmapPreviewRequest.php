@@ -20,7 +20,6 @@ class FormRoadmapPreviewRequest extends FormRequest
             'target_job_requirements' => ['nullable', 'string', 'max:5000'],
             'weeks' => ['required', 'integer', 'between:1,104'],
             'hours_per_week' => ['required', 'integer', 'between:1,80'],
-            'cv_file' => ['nullable', 'file', 'mimetypes:application/pdf', 'extensions:pdf', 'max:2048'],
         ];
     }
 }

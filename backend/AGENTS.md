@@ -7,27 +7,7 @@
 
 ## 1. Backend State and Planned Structure
 
-**Evidence**: only `backend/.env.example` is tracked. `backend/app/`, `backend/routes/`, `backend/tests/`, and `backend/composer.json` are absent. `docker/php/entrypoint.sh` can generate Laravel at runtime, but generated source is not tracked.
-
-When the approved backend bootstrap task creates tracked application source, use this intended structure:
-
-```
-backend/app/Http/Controllers/  â† Thin controllers; delegate to Services
-backend/app/Http/Middleware/   â† PROTECTED: shared; requires coordination
-backend/app/Http/Requests/     â† Form Request validation
-backend/app/Models/            â† Eloquent models
-backend/app/Services/          â† Business logic layer
-backend/app/Policies/          â† Laravel authorization (RBAC)
-backend/app/Providers/         â† PROTECTED: requires coordination
-backend/routes/api.php         â† HOTSPOT: shared route registry
-backend/config/                â† PROTECTED: global config
-backend/bootstrap/app.php      â† PROTECTED: application bootstrap
-
-database/migrations/           â† Each agent adds NEW files only
-database/seeders/              â† DatabaseSeeder.php is protected (p3)
-```
-
-Do not create the Laravel scaffold during a feature task unless the task explicitly authorizes the application-bootstrap scope. No `frontend/` or `ai-service/` exists yet â€” both are planned.
+**Runtime update (2026-12-02):** Laravel application source, frontend and AI service are tracked. Use `docs/LOCAL_POSTGRES_NOTEBOOK_DEPLOY.md` for local PostgreSQL/pgvector, notebook queue/worker, CI/CD and database safety. Migrations remain in root `database/migrations/`. Do not regenerate the scaffold.
 
 ---
 

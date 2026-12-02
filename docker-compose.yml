@@ -29,6 +29,23 @@ services:
       AI_SERVICE_URL: http://ai-service:8000
     networks: [knowledgehub]
 
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    working_dir: /var/www/html
+    volumes:
+      - ./backend:/var/www/html
+      - ./database:/var/www/html/database
+      - backend_vendor:/var/www/html/vendor
+    env_file: ./backend/.env
+    environment:
+      AI_SERVICE_URL: http://ai-service:8000
+    command: ["php", "artisan", "queue:work", "database", "--queue=notebooks", "--sleep=2", "--tries=1", "--timeout=300"]
+    restart: unless-stopped
+    stop_grace_period: 310s
+    networks: [knowledgehub]
+
   nginx:
     image: nginx:1.27.4-alpine3.21
     ports:
@@ -66,11 +83,13 @@ services:
     env_file: ./backend/.env
     volumes:
       - ./ai-service/app:/app/app
+      - ai_model_cache:/root/.cache/huggingface
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     stop_grace_period: 45s
     networks: [knowledgehub]
 
 volumes:
+  ai_model_cache:
   backend_vendor:
   frontend_node_modules:
   frontend_next:

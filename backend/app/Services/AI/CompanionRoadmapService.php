@@ -8,7 +8,6 @@ use App\Models\Message;
 use App\Models\User;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -65,27 +64,24 @@ class CompanionRoadmapService
         }
 
         $profile = $this->validateProfile($intent['profile'] ?? null);
-        return $this->generateDraft($user, $conversation, $profile, null);
+        return $this->generateDraft($user, $conversation, $profile);
     }
 
-    public function previewForm(User $user, array $input, ?UploadedFile $cv): array
+    public function previewForm(User $user, array $input): array
     {
-        $cvText = $cv === null ? null : $this->ai->extractPdf($cv);
         $intent = $this->ai->post('/v1/roadmaps/form-intent', [
             'career_goal' => trim($input['career_goal']),
             'current_level' => trim($input['current_level']),
             'target_job_requirements' => isset($input['target_job_requirements']) ? trim($input['target_job_requirements']) : null,
             'weeks' => (int) $input['weeks'],
             'hours_per_week' => (int) $input['hours_per_week'],
-            'cv_text' => $cvText,
         ]);
         $profile = $this->validateProfile($intent['profile'] ?? null);
         $profile['current_level_text'] = trim($input['current_level']);
-        $analysis = $this->validateCvAnalysis($intent['cv_analysis'] ?? null, $cvText, $profile['skills']);
-        return $this->generateDraft($user, null, $profile, $analysis);
+        return $this->generateDraft($user, null, $profile);
     }
 
-    private function generateDraft(User $user, ?Conversation $conversation, array $profile, ?array $cvAnalysis): array
+    private function generateDraft(User $user, ?Conversation $conversation, array $profile): array
     {
         $skills = $profile['skills'];
         $ranked = $this->catalog->rank($skills, $profile['goal']);
@@ -120,9 +116,6 @@ class CompanionRoadmapService
         [$items, $coverage] = $this->attachResourcesAndScore($items, $skills, $internal, $resources);
         $coverage['profile'] = $profile;
         $coverage['resource_status'] = $resourceStatus;
-        if ($cvAnalysis !== null) {
-            $coverage['cv_analysis'] = $cvAnalysis;
-        }
 
         $draft = [
             'title' => trim($composition['title']),
@@ -130,7 +123,6 @@ class CompanionRoadmapService
             'goal' => $profile['goal'],
             'items' => $items,
             'coverage' => $coverage,
-            'cv_analysis' => $cvAnalysis,
         ];
         $expires = now()->addMinutes(30);
         $previewCiphertext = Crypt::encryptString(json_encode([
@@ -313,55 +305,6 @@ class CompanionRoadmapService
             'goal' => trim($value['goal']), 'level' => $value['level'],
             'weeks' => $value['weeks'], 'hours_per_week' => $value['hours_per_week'],
             'constraints' => $constraints, 'skills' => array_values($skills),
-        ];
-    }
-
-    private function validateCvAnalysis(mixed $value, ?string $cvText, array $skills): ?array
-    {
-        if ($cvText === null) {
-            return null;
-        }
-        if (! is_array($value) || ! is_array($value['strengths'] ?? null)
-            || ! array_is_list($value['strengths']) || ! is_array($value['recommendations'] ?? null)
-            || ! array_is_list($value['recommendations'])) {
-            throw new RuntimeException('CV analysis returned an invalid response.', 502);
-        }
-        $allowed = array_combine(array_map('mb_strtolower', $skills), $skills);
-        $normalizedCv = preg_replace('/\s+/u', ' ', mb_strtolower($cvText));
-        $strengths = [];
-        foreach (array_slice($value['strengths'], 0, 20) as $entry) {
-            if (! is_array($entry) || ! is_string($entry['skill'] ?? null)
-                || ! is_string($entry['evidence'] ?? null)) {
-                continue;
-            }
-            $key = mb_strtolower(trim($entry['skill']));
-            $evidence = trim($entry['evidence']);
-            $normalizedEvidence = preg_replace('/\s+/u', ' ', mb_strtolower($evidence));
-            if (! isset($allowed[$key]) || $evidence === '' || mb_strlen($evidence) > 300
-                || $normalizedEvidence === '' || ! str_contains($normalizedCv, $normalizedEvidence)) {
-                continue;
-            }
-            $strengths[$key] = ['skill' => $allowed[$key], 'evidence' => $evidence];
-        }
-        $recommendations = [];
-        foreach (array_slice($value['recommendations'], 0, 12) as $recommendation) {
-            if (is_string($recommendation) && trim($recommendation) !== '' && mb_strlen($recommendation) <= 500) {
-                $recommendations[] = trim($recommendation);
-            }
-        }
-        $gaps = array_values(array_filter($skills, static fn (string $skill): bool => ! isset($strengths[mb_strtolower($skill)])));
-        $encouragement = $value['encouragement'] ?? null;
-        if (count($strengths) === 0 || ! is_string($encouragement) || trim($encouragement) === '' || mb_strlen($encouragement) > 320) {
-            $encouragement = count($strengths) > 0
-                ? 'Your CV shows experience you can build on. This roadmap can help you strengthen the skills for your goal.'
-                : 'Your career goal is a good place to start. This roadmap can help you build and demonstrate relevant skills.';
-        }
-        return [
-            'strengths' => array_values($strengths),
-            'gaps' => $gaps,
-            'recommendations' => $recommendations,
-            'encouragement' => trim($encouragement),
-            'cv_match_percent' => (int) round(count($strengths) * 100 / count($skills)),
         ];
     }
 

@@ -15,7 +15,6 @@ const NAV: { href: string; label: string; auth?: boolean; active: (p: string) =>
   { href: '/courses', label: 'Khóa học', active: (p: string) => p.startsWith('/courses') && !STUDIO_PATH.test(p) },
   { href: '/learning/roadmaps', label: 'Lộ trình', active: (p: string) => p.startsWith('/learning') },
   { href: '/ai/companion', label: 'Trợ lý AI', active: (p: string) => p === '/ai' || p.startsWith('/ai/companion') },
-  { href: '/ai/cv-assessment', label: 'Đánh giá CV', active: (p: string) => p.startsWith('/ai/cv-assessment') },
   { href: '/bookmarks', label: 'Đã lưu', active: (p: string) => p.startsWith('/bookmarks'), auth: true },
 ];
 

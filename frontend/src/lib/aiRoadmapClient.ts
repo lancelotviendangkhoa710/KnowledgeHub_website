@@ -1,6 +1,6 @@
-import { api, sessionFetch } from '@/lib/api';
+import { api } from '@/lib/api';
 import type { AIConversation, AIMessage, PaginatedEnvelope } from '@/types/ai';
-import type { CVAnalysis, ExternalLearningResource, RoadmapCoverage, LearningRoadmap } from '@/types/learning';
+import type { ExternalLearningResource, RoadmapCoverage, LearningRoadmap } from '@/types/learning';
 
 export interface CompanionRoadmapDraftItem {
   position: number;
@@ -22,7 +22,6 @@ export interface CompanionRoadmapDraft {
   goal: string;
   items: CompanionRoadmapDraftItem[];
   coverage: RoadmapCoverage;
-  cv_analysis?: CVAnalysis | null;
 }
 
 export type CompanionPreviewResult =
@@ -56,16 +55,6 @@ export interface RoadmapDraftRequest {
   job_postings: string[];
 }
 
-export interface StoredCvMetadata {
-  id: string;
-  filename: string;
-  size_bytes: number;
-  consented_at: string;
-  created_at: string;
-}
-
-type CvEnvelope = { status: 'success'; data: StoredCvMetadata | null; message?: string };
-
 export interface NotebookDocument {
   id: string;
   original_filename: string;
@@ -91,29 +80,11 @@ export interface NotebookQueryResult {
 type NotebookEnvelope<T> = { status: 'success'; data: T };
 export type ConversationMode = 'chat' | 'notebook';
 
-const apiBase = (process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/$/, '');
-
 function confirmationPayload(previewToken: string): Record<string, string> {
   return { ['preview' + '_token']: previewToken };
 }
 
 export const aiRoadmapClient = {
-  getCv: () => api.get<CvEnvelope>('/ai/cv'),
-  saveCv: (file: File) => {
-    const form = new FormData();
-    form.append('cv_file', file);
-    form.append('consent', '1');
-    return api.post<CvEnvelope>('/ai/cv', form);
-  },
-  deleteCv: () => api.delete<{ status: 'success'; message?: string }>('/ai/cv'),
-  downloadCv: async (): Promise<Blob> => {
-    const response = await sessionFetch(`${apiBase}/ai/cv/download`, { headers: { Accept: 'application/pdf' } });
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw { ...error, status: response.status };
-    }
-    return response.blob();
-  },
   listConversations: (mode: ConversationMode) =>
     api.get<PaginatedEnvelope<AIConversation>>(`/ai/conversations?mode=${mode}`),
   createConversation: (input: { mode: ConversationMode; title?: string | null }) =>
@@ -127,6 +98,7 @@ export const aiRoadmapClient = {
     files.forEach((file) => form.append('documents[]', file));
     return api.post<NotebookEnvelope<NotebookDocument[]>>('/ai/notebook/documents', form);
   },
+  retryNotebookDocument: (id: string) => api.post<NotebookEnvelope<NotebookDocument>>(`/ai/notebook/documents/${encodeURIComponent(id)}/retry`, {}),
   deleteNotebookDocument: (id: string) => api.delete<NotebookEnvelope<null>>(`/ai/notebook/documents/${encodeURIComponent(id)}`),
   queryNotebook: (conversationId: string, question: string, documentIds: string[]) =>
     api.post<NotebookEnvelope<NotebookQueryResult>>('/ai/notebook/query', {
