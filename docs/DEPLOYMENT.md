@@ -107,18 +107,18 @@ GOOGLE_ALLOWED_DOMAINS=gmail.com,*.edu,*.edu.vn
 # CAPTCHA (Cloudflare Turnstile secret key)
 TURNSTILE_SECRET_KEY=<turnstile-secret-key>
 
-# Email through Brevo SMTP. Port 2525: Render's free tier blocks 25, 465 and 587.
+# Email through Gmail SMTP with an app password.
 MAIL_MAILER=smtp
-MAIL_HOST=smtp-relay.brevo.com
-MAIL_PORT=2525
-MAIL_USERNAME=<brevo-smtp-login>
-MAIL_PASSWORD=<brevo-smtp-key>
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=<gmail-address>
+MAIL_PASSWORD=<gmail-app-password>
 MAIL_SCHEME=
-MAIL_FROM_ADDRESS=<sender-confirmed-in-brevo>
+MAIL_FROM_ADDRESS=<gmail-address>
 MAIL_FROM_NAME=KnowledgeHub
 ```
 
-`MAIL_PASSWORD` is the Brevo **SMTP key**, not an API key. Leave `MAIL_SCHEME` empty (plain SMTP with STARTTLS negotiation on 2525).
+`MAIL_PASSWORD` is a Google **app password** (16 characters, written without spaces), not the account password. Leave `MAIL_SCHEME` empty (STARTTLS is negotiated on 587).
 
 ### Google Cloud Console
 
@@ -131,18 +131,19 @@ MAIL_FROM_NAME=KnowledgeHub
 1. Cloudflare dashboard → Turnstile → Add widget. Hostname: only `knowledge-hub-website-eight.vercel.app` (do not add `localhost`; development uses Cloudflare's test keys).
 2. Copy the **site key** into Vercel as `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and redeploy the frontend; copy the **secret key** into Render as `TURNSTILE_SECRET_KEY`.
 
-### Brevo
+### Gmail SMTP
 
-1. Brevo → SMTP & API → SMTP: note the **SMTP login** (`MAIL_USERNAME`) and create an **SMTP key** (`MAIL_PASSWORD`).
-2. Senders, Domains & Dedicated IPs → Senders: add and confirm the address used as `MAIL_FROM_ADDRESS` (click the link Brevo emails to it).
-3. Known issue: with a `gmail.com` sender Brevo replaces the sender address with its own, so mail often lands in **Spam**. The lasting fix is a domain you own, verified in Brevo (SPF/DKIM). If port 2525 is also blocked, fall back to Brevo's HTTPS API or a paid Render plan.
+1. Use a Google account dedicated to the project and turn on **2-Step Verification**.
+2. Google Account → Security → **App passwords** (https://myaccount.google.com/apppasswords): create one and copy it into `MAIL_PASSWORD`. Set `MAIL_USERNAME` and `MAIL_FROM_ADDRESS` to that Gmail address.
+3. Limits: about 500 emails per day. Mail stops if the account is locked or the app password is revoked (changing the account password revokes it).
+4. The server must allow outgoing port **587**. Render's free tier blocks it, so this setup needs a host that does not.
 
 ### Try the mail flow on the deployed site
 
 1. Register with a real mailbox, solve the CAPTCHA; the screen says to check the inbox.
 2. Open the mail (**check Spam**), click the link within 60 minutes; the account becomes active.
 3. Use "Forgot password" with the same address; open the reset mail, set a new password, and confirm other sessions were signed out.
-4. If nothing arrives, check Render logs for SMTP errors (blocked port, wrong login), then Brevo → Transactional → Logs.
+4. If nothing arrives, check the backend and worker logs for SMTP errors (blocked port, wrong or revoked app password), then the Gmail account's Sent folder and security alerts.
 
 Known limit: sign-in sessions use the file driver on Render and are lost on every deploy or restart, so users must sign in again after a deploy.
 

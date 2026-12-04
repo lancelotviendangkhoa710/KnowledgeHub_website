@@ -67,6 +67,8 @@ docker compose up -d mailpit
 
 `backend/.env` giữ `MAIL_HOST=mailpit`, `MAIL_PORT=1025` (cổng SMTP chỉ dùng trong mạng Docker, không mở ra máy). Mở hộp thư tại http://localhost:8025 (chỉ truy cập được từ chính máy này). Nếu trước đây đã tự chạy container tên `mailpit` bằng `docker run`, xóa nó bằng `docker rm -f mailpit` để giải phóng cổng 8025.
 
+Bản triển khai gửi thư thật qua Gmail SMTP (xem `docs/DEPLOYMENT.md`). Máy lập trình không cần và không dùng mật khẩu ứng dụng đó.
+
 **CAPTCHA với khóa thử công khai của Cloudflare** (luôn cho qua, không dùng ở bản triển khai):
 
 - `backend/.env`: `TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA`
