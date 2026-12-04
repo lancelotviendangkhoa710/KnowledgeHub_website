@@ -102,3 +102,13 @@
   .panel { padding: 20px 16px; }
   .formCol { padding: 32px 16px; }
 }
+
+/* AUTH-09 */
+.cap { margin-bottom: var(--sp-4); min-height: 65px; }
+.cap small { color: var(--danger); font-size: var(--fs-sm); }
+.labRow { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+.labRow a { color: var(--brand); font-size: var(--fs-sm); font-weight: 600; }
+.labRow a:hover { text-decoration: underline; }
+.act { margin-top: var(--sp-3); }
+.foot { margin-top: var(--sp-4); color: var(--ink-3); font-size: var(--fs-sm); }
+a.btn { text-decoration: none; }

@@ -39,11 +39,12 @@ export async function register(input: {
   email: string;
   password: string;
   password_confirmation: string;
-}): Promise<AuthResponse> {
-  return api.post<AuthResponse>('/auth/register', input);
+  captcha_token?: string;
+}): Promise<{ message: string; data: { email: string } }> {
+  return api.post('/auth/register', input);
 }
 
-export async function login(input: { email: string; password: string }): Promise<AuthResponse> {
+export async function login(input: { email: string; password: string; captcha_token?: string }): Promise<AuthResponse> {
   // The server answers with a session cookie; the body carries the user only.
   const response = await api.post<AuthResponse>('/auth/login', input);
   setFallbackBearer(response.data.token ?? null); // only set when the API did not start a cookie session
