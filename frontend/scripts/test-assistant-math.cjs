@@ -36,5 +36,6 @@ assert.doesNotMatch(render('```\n\\[x\\]\n```'), /class="katex"/);
 assert.doesNotMatch(render(String.raw`\[\href{javascript:alert(1)}{click}\]`), /href="javascript:/);
 assert.doesNotMatch(render('<img src=x onerror=alert(1)>'), /<img/);
 assert.match(render(String.raw`\[unfinished`), /unfinished/);
+assert.match(render('1. Formula\n\\[x\\]\n[1]\n2. Data\n3. Limits'), /<ol start="2">/);
 if (process.argv[2]) fs.writeFileSync(process.argv[2], html);
 console.log('Math rendering, citations, malformed input, code fences and untrusted input: PASS');
