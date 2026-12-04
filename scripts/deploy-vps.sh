@@ -22,6 +22,7 @@ set +a
 "${compose[@]}" run --rm --no-deps -e DB_USERNAME="$POSTGRES_USER" -e DB_PASSWORD="$POSTGRES_PASSWORD" backend php artisan migrate --force
 sudo docker compose --project-directory /opt/knowledgehub-infra exec -T db psql -U knowledgehub -d knowledgehub -v ON_ERROR_STOP=1 \
   -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.jobs, public.failed_jobs TO knowledgehub_app;' \
+  -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.password_reset_tokens TO knowledgehub_app;' \
   -c 'GRANT USAGE, SELECT ON SEQUENCE public.jobs_id_seq, public.failed_jobs_id_seq TO knowledgehub_app;'
 unset POSTGRES_PASSWORD
 "${compose[@]}" up -d --remove-orphans

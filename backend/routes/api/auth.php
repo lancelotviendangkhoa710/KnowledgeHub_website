@@ -2,15 +2,31 @@
 
 use App\Http\Controllers\Auth\AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Identity/Auth - TEAM_MEMBER_A (AUTH-01)
-Route::post('/auth/register', [AuthController::class, 'register']);
+Route::post('/auth/register', [AuthController::class, 'register'])
+    ->middleware('turnstile');
 Route::post('/auth/login', [AuthController::class, 'login'])
     ->middleware('throttle:auth-login');
 Route::post('/auth/logout', [AuthController::class, 'logout'])
     ->middleware('auth:sanctum');
+
+// Identity/Auth - TEAM_MEMBER_A (AUTH-09 email verification)
+Route::post('/auth/email/verification-notification', [EmailVerificationController::class, 'resend'])
+    ->middleware('turnstile');
+Route::post('/auth/email/verify', [EmailVerificationController::class, 'verify'])
+    ->name('verification.verify');
+
+// Identity/Auth - TEAM_MEMBER_A (AUTH-09 password recovery)
+Route::post('/auth/forgot-password', [PasswordResetController::class, 'forgot'])
+    ->middleware('turnstile');
+Route::post('/auth/reset-password/check', [PasswordResetController::class, 'check'])
+    ->name('password.check');
+Route::post('/auth/reset-password', [PasswordResetController::class, 'reset']);
 
 // Identity/Auth - TEAM_MEMBER_A (AUTH-02 profile)
 Route::middleware('auth:sanctum')->prefix('me')->group(function () {

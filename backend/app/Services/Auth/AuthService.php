@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Exceptions\Auth\AuthApiError;
 use App\Exceptions\Auth\GoogleSignInRefused;
 use App\Models\PersonalAccessToken;
 use App\Models\Role;
@@ -92,6 +93,7 @@ class AuthService
                     ['name' => $name, 'email' => $email, 'password' => Str::random(64)],
                     'active',
                     verified: true,
+                    hasPassword: false,
                 );
                 // Count creations only, not sign-ins; nothing was counted if the creation failed.
                 $this->failOpen(function () use ($limitKey) {
@@ -209,10 +211,10 @@ class AuthService
             : $user->getAuthPassword());
     }
 
-    private function createWithDefaultRole(array $attributes, string $status, bool $verified = false): User
+    private function createWithDefaultRole(array $attributes, string $status, bool $verified = false, bool $hasPassword = true): User
     {
         try {
-            return $this->database->transaction(function () use ($attributes, $status, $verified): User {
+            return $this->database->transaction(function () use ($attributes, $status, $verified, $hasPassword): User {
                 $user = new User([
                     'name' => $attributes['name'],
                     'email' => $attributes['email'],
@@ -222,6 +224,7 @@ class AuthService
                 if ($verified) {
                     $user->email_verified_at = now();
                 }
+                $user->has_password = $hasPassword;
                 $user->save();
 
                 $role = Role::query()->where('name', 'user')->first();
@@ -259,7 +262,14 @@ class AuthService
 
         // Slow hash check runs without any lock, so wrong-password attempts cannot queue behind a row lock.
         $candidate = User::query()->where('email', $email)->first();
-        if (! $candidate || $candidate->status !== 'active' || ! $this->hash->check($password, $candidate->password)) {
+        if (! $candidate || ! $this->hash->check($password, $candidate->password)) {
+            throw $invalid();
+        }
+        // Told only after the right password; email_verified_at is deliberately not checked.
+        if ($candidate->status === 'pending') {
+            throw AuthApiError::make('email_not_verified', 'Bạn chưa xác thực email. Hãy mở thư xác thực hoặc yêu cầu gửi lại.', 403);
+        }
+        if ($candidate->status !== 'active') {
             throw $invalid();
         }
 

@@ -68,6 +68,7 @@ class GoogleLoginTest extends TestCase
         $user = User::where('email', 'new.person@example.com')->firstOrFail();
         $this->assertSame('active', $user->status);
         $this->assertNotNull($user->email_verified_at);
+        $this->assertTrue($user->isGoogleOnly()); // AUTH-09: gets the Google email, not a reset link
         $this->assertSame(['user'], $user->roles()->pluck('name')->all());
         $this->assertAuthenticatedAs($user, 'web');
         $this->assertDatabaseCount('personal_access_tokens', 0);

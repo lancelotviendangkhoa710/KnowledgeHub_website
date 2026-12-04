@@ -8,6 +8,7 @@ use App\Models\UserCv;
 use App\Services\AI\CvCleanupException;
 use App\Services\AI\UserCvService;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Hashing\HashManager;
 use Illuminate\Validation\ValidationException;
 
@@ -36,7 +37,9 @@ class ProfileService
             $locked = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
             $this->assertPassword($locked, $currentPassword);
 
-            $user->update(['password' => $newPassword]);
+            $user->forceFill(['password' => $newPassword, 'has_password' => true])->save();
+            // A reset link mailed earlier must not be able to undo this change.
+            Password::broker()->deleteToken($locked);
 
             $current = $user->currentAccessToken();
             $user->tokens()

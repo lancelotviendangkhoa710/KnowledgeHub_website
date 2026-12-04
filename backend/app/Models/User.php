@@ -47,6 +47,12 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class, 'user_roles');
     }
 
+    public function isGoogleOnly(): bool
+    {
+        // Strict: a just-created model has no value loaded and means the database default (true).
+        return $this->has_password === false;
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -56,6 +62,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'has_password' => 'boolean',
             'password' => 'hashed',
         ];
     }

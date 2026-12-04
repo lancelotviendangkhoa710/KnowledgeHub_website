@@ -51,6 +51,11 @@ return [
         'max_new_accounts_per_hour' => (int) env('GOOGLE_MAX_NEW_ACCOUNTS_PER_HOUR', 30),
     ],
 
+    // AUTH-09: empty secret = off in local/testing only; elsewhere requests are refused.
+    'turnstile' => [
+        'secret' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

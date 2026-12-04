@@ -34,10 +34,10 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertCreated()
-            ->assertJsonPath('data.user.email', 'new@example.com')
-            ->assertJsonPath('data.user.status', 'pending')
-            ->assertJsonPath('data.user.roles.0', 'user')
-            ->assertJsonMissingPath('data.token');
+            ->assertJsonPath('data.email', 'new@example.com')
+            ->assertJsonMissingPath('data.user')->assertJsonMissingPath('data.token');
+        $this->assertGuest('web');
+        $this->assertSame(['user'], User::where('email', 'new@example.com')->firstOrFail()->roles->pluck('name')->all());
 
         $this->assertDatabaseHas('users', ['email' => 'new@example.com', 'status' => 'pending']);
         $this->assertDatabaseCount('user_roles', 1);
@@ -84,7 +84,7 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/login', [
             'email' => 'pending@example.com',
             'password' => 'password-123',
-        ])->assertUnprocessable()->assertJsonPath('errors.email.0', 'The provided credentials are invalid.');
+        ])->assertForbidden()->assertJsonPath('code', 'email_not_verified');
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }

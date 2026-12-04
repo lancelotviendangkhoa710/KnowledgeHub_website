@@ -22,6 +22,12 @@ class UserPolicy
         return $user === null;
     }
 
+    /** Email verification and password recovery: open to everyone, the signed link or token is the proof. */
+    public function recoverAccess(?User $user): bool
+    {
+        return true;
+    }
+
     /**
      * A token can only be revoked by the request that authenticated with it.
      */
