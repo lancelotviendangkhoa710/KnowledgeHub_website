@@ -90,7 +90,7 @@ class EmailVerificationService
     private function assertRegistrationPassword(User $user, mixed $password): void
     {
         if (! is_string($password) || $password === '') {
-            throw AuthApiError::make('password_required', 'Nhập mật khẩu đã đặt khi đăng ký.', 422);
+            throw AuthApiError::make('password_required', 'Nhập mật khẩu đã đặt khi đăng ký.', 422, ['email' => $user->email]);
         }
 
         $key = 'verify-password:'.$user->id;

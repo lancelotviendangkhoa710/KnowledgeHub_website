@@ -50,7 +50,7 @@ class AccountEmailTest extends TestCase
         $mail->assertSeeInHtml('Xác thực email')->assertSeeInText($mail->url);
         parse_str(parse_url($mail->url, PHP_URL_QUERY), $link);
 
-        $this->postJson('/api/auth/email/verify', $link)->assertUnprocessable()->assertJsonPath('code', 'password_required');
+        $this->postJson('/api/auth/email/verify', $link)->assertUnprocessable()->assertJsonPath('code', 'password_required')->assertJsonPath('email', 'an@example.com');
         $this->postJson('/api/auth/email/verify', $link + ['password' => 'password-123'])
             ->assertOk()->assertJsonPath('data.result', 'verified');
 

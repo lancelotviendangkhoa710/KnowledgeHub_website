@@ -144,7 +144,7 @@ Errors use `{status: "error", code, message}`; validation errors use Laravel's
   public IP every 60 seconds.
 - A `pending` account is activated only with the password set at registration.
   `password` may be left out to learn the state of a link (`password_required`
-  means the form should ask for it). 10 wrong passwords block for 15 minutes.
+  means the form should ask for it; that answer carries the account `email`). 10 wrong passwords block for 15 minutes.
 - Forgot-password sends a `pending` account a reset link; completing it sets the
   new password and activates the account.
 - Resend and forgot-password answer the same whether or not the account exists.
