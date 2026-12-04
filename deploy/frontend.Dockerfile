@@ -6,6 +6,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_API_URL=/api
 ENV BACKEND_INTERNAL_URL=http://nginx
 ENV AI_SERVICE_INTERNAL_URL=http://ai-service:8000
+# Site key công khai của Cloudflare Turnstile: điền vào đây trước khi deploy.
+ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=""
 
 COPY package.json package-lock.json ./
 RUN npm ci

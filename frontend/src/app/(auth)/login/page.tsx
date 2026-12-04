@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { isCredentialError, loginErrorText } from '@/components/auth/authErrors';
+import { authErrorText, isCredentialError, loginErrorText } from '@/components/auth/authErrors';
 import GoogleButton from '@/components/auth/GoogleButton';
 import AuthShell from '@/components/auth/AuthShell';
+import { CAPTCHA_MISSING, useCaptcha } from '@/components/auth/useCaptcha';
 import styles from '@/components/auth/authForm.module.css';
 import { login, probeSession } from '@/lib/auth';
+import { resendVerification } from '@/lib/authEmail';
 
 function getSafeRedirectUrl(param: string | null): string {
   if (!param) return '/courses';
@@ -72,6 +74,11 @@ export default function LoginPage({ searchParams }: { searchParams?: { from?: st
   const [message, setMessage] = useState('');
   const [credentialsInvalid, setCredentialsInvalid] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // CAPTCHA chỉ hiện khi máy chủ đòi (sai nhiều lần) hoặc cần để gửi lại thư xác thực.
+  const [needCaptcha, setNeedCaptcha] = useState(false);
+  const [unverified, setUnverified] = useState('');
+  const [locked, setLocked] = useState(false);
+  const captcha = useCaptcha();
   const parkedRef = useRef<string | null | undefined>(undefined);
 
   // Already signed in (cookie session still valid): the API refuses a second login, so skip this page.
@@ -94,18 +101,44 @@ export default function LoginPage({ searchParams }: { searchParams?: { from?: st
     event.preventDefault();
     setMessage('');
     setCredentialsInvalid(false);
+    setUnverified('');
+    if (needCaptcha && captcha.missing) return setMessage(CAPTCHA_MISSING);
     setSubmitting(true);
 
     try {
-      await login({ email, password });
+      await login({ email, password, captcha_token: captcha.token });
       const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
       const targetUrl = getSafeRedirectUrl(searchParams?.get('redirect') ?? null);
       router.push(targetUrl);
     } catch (error) {
       setMessage(loginErrorText(error));
       setCredentialsInvalid(isCredentialError(error));
+      const { code, retry_after } = error as { code?: string; retry_after?: number };
+      if (code === 'captcha_required' || code === 'captcha_failed') setNeedCaptcha(true);
+      if (code === 'email_not_verified') {
+        setUnverified(email);
+        setNeedCaptcha(true);
+      }
+      if (code === 'too_many_attempts') {
+        setLocked(true);
+        setTimeout(() => setLocked(false), (retry_after ?? 900) * 1000);
+      }
     } finally {
       setSubmitting(false);
+      captcha.reset();
+    }
+  }
+
+  async function resend() {
+    if (captcha.missing) return setMessage(CAPTCHA_MISSING);
+    try {
+      await resendVerification(unverified, captcha.token);
+      setUnverified('');
+      setMessage('Nếu email này chưa được xác thực, bạn sẽ nhận được thư xác thực mới trong vài phút.');
+    } catch (error) {
+      setMessage(authErrorText(error));
+    } finally {
+      captcha.reset();
     }
   }
 
@@ -123,16 +156,22 @@ export default function LoginPage({ searchParams }: { searchParams?: { from?: st
       <form onSubmit={handleSubmit} noValidate>
         <h1>Đăng nhập</h1>
         <p className={styles.lead}>Dùng email bạn đã đăng ký với KnowledgeHub.</p>
-        {message && <p id="login-error" className={styles.error} role="alert">{message}</p>}
+        {message && (
+          <div id="login-error" className={styles.error} role="alert">
+            {message}
+            {unverified && <div className={styles.act}><button type="button" className={`${styles.btn} ${styles.ghost}`} onClick={resend}>Gửi lại thư xác thực</button></div>}
+          </div>
+        )}
         <div className={styles.field}>
           <label htmlFor="au-mail">Email</label>
-          <input id="au-mail" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" aria-invalid={credentialsInvalid || undefined} aria-describedby={message ? 'login-error' : undefined} required />
+          <input id="au-mail" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setLocked(false); }} autoComplete="email" aria-invalid={credentialsInvalid || undefined} aria-describedby={message ? 'login-error' : undefined} required />
         </div>
         <div className={styles.field}>
-          <label htmlFor="au-pass">Mật khẩu</label>
+          <div className={styles.labRow}><label htmlFor="au-pass">Mật khẩu</label><Link href="/forgot-password">Quên mật khẩu?</Link></div>
           <input id="au-pass" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" aria-invalid={credentialsInvalid || undefined} aria-describedby={message ? 'login-error' : undefined} required />
         </div>
-        <button className={`${styles.btn} ${styles.full}`} type="submit" disabled={submitting}>{submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}</button>
+        {needCaptcha && captcha.widget}
+        <button className={`${styles.btn} ${styles.full}`} type="submit" disabled={submitting || locked}>{submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}</button>
         <div className={styles.or}>hoặc</div>
         <GoogleButton onClick={parkRedirect} />
         <p className={styles.sw}>Chưa có tài khoản? <Link href="/register">Đăng ký</Link></p>
