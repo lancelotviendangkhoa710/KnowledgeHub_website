@@ -5,9 +5,13 @@ import type { ReactNode } from 'react';
  * Chỉ dựng phần tử React (không dùng innerHTML) nên nội dung từ AI không thể chèn HTML.
  * shortcut: không hỗ trợ bảng, ảnh, liên kết; thêm khi trợ lý bắt đầu trả về các dạng đó.
  */
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={index}>{part.slice(2, -2)}</strong>;
+export type Citation = { number: number; filename: string; excerpt: string };
+
+function inline(text: string, citations: Citation[] = []): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[\d+\])/g).map((part, index) => {
+    const citation = citations.find((entry) => part === `[${entry.number}]`);
+    if (citation) return <span className="citationAnchor" key={index}><button type="button" aria-label={`Nguồn ${citation.number}: ${citation.filename}`}>{part}</button><span className="citationBubble" role="tooltip"><strong>{citation.filename}</strong><span>{citation.excerpt}</span></span></span>;
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={index}>{inline(part.slice(2, -2), citations)}</strong>;
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return <code key={index}>{part.slice(1, -1)}</code>;
     return part;
   });
@@ -57,17 +61,17 @@ function parse(source: string): Block[] {
   return blocks;
 }
 
-export default function AssistantMarkdown({ content }: { content: string }) {
+export default function AssistantMarkdown({ content, citations = [] }: { content: string; citations?: Citation[] }) {
   return (
     <>
       {parse(content).map((block, index) => {
-        if (block.kind === 'h') return <h3 key={index}>{inline(block.text)}</h3>;
+        if (block.kind === 'h') return <h3 key={index}>{inline(block.text, citations)}</h3>;
         if (block.kind === 'code') return <pre key={index}><code>{block.text}</code></pre>;
         if ('items' in block) {
-          const items = block.items.map((text, i) => <li key={i}>{inline(text)}</li>);
+          const items = block.items.map((text, i) => <li key={i}>{inline(text, citations)}</li>);
           return block.kind === 'ul' ? <ul key={index}>{items}</ul> : <ol key={index}>{items}</ol>;
         }
-        return <p key={index}>{inline(block.text)}</p>;
+        return <p key={index}>{inline(block.text, citations)}</p>;
       })}
     </>
   );

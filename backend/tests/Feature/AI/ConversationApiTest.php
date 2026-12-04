@@ -184,13 +184,13 @@ class ConversationApiTest extends TestCase
         $second = $this->readyDocument($owner, $notebook, 'copy.pdf', 'Second source', $vector);
         Http::fake([
             'http://ai-service:8000/v1/embedding/query' => Http::response(['embedding' => $vector]),
-            'http://ai-service:8000/v1/notebook/answer' => Http::response(['answer' => 'Grounded synthesis.']),
+            'http://ai-service:8000/v1/notebook/answer' => fn ($request) => Http::response(['answer' => 'Grounded synthesis. '.implode(' ', array_map(fn ($c) => '[source:'.$c['source_id'].']', $request['chunks']))]),
         ]);
 
         Sanctum::actingAs($owner);
         $response = $this->postJson('/api/ai/notebook/query', ['conversation_id' => $notebook->id, 'question' => 'Compare sources', 'document_ids' => [$first->id, $second->id]])
             ->assertOk()
-            ->assertJsonPath('data.answer', 'Grounded synthesis.')
+            ->assertJsonPath('data.answer', 'Grounded synthesis. [1] [2]')
             ->assertJsonCount(2, 'data.citations')
             ->assertJsonCount(2, 'data.chat_history')
             ->assertJsonPath('data.chat_history.0.role', 'user')
@@ -198,7 +198,7 @@ class ConversationApiTest extends TestCase
             ->assertJsonPath('data.chat_history.1.metadata.citations.0.filename', 'copy.pdf');
         $this->assertEqualsCanonicalizing([$first->id, $second->id], array_column($response->json('data.citations'), 'document_id'));
         $this->assertDatabaseHas('messages', ['conversation_id' => $notebook->id, 'role' => 'user', 'content' => 'Compare sources']);
-        $this->assertDatabaseHas('messages', ['conversation_id' => $notebook->id, 'role' => 'assistant', 'content' => 'Grounded synthesis.']);
+        $this->assertDatabaseHas('messages', ['conversation_id' => $notebook->id, 'role' => 'assistant', 'content' => 'Grounded synthesis. [1] [2]']);
         Http::assertSent(function ($request): bool {
             if (! str_ends_with($request->url(), '/v1/notebook/answer')) {
                 return false;
@@ -208,6 +208,43 @@ class ConversationApiTest extends TestCase
                 && ! array_key_exists('chunk_count', $body['documents'][0])
                 && count(array_unique(array_column($body['chunks'], 'content'))) === 2;
         });
+    }
+
+    public function test_notebook_cites_only_used_chunks_and_rejects_unknown_sources(): void
+    {
+        config()->set('services.ai.url', 'http://ai-service:8000');
+        config()->set('services.ai.token', 'test-token');
+        $owner = $this->createUser();
+        $notebook = $this->conversationFor($owner, 'Sources', 'notebook');
+        $vector = array_fill(0, 384, 0.1);
+        $first = $this->readyDocument($owner, $notebook, 'one.pdf', 'Exact original passage', $vector);
+        $this->readyDocument($owner, $notebook, 'unused.pdf', 'Unused passage', $vector);
+        Http::fake([
+            '*/v1/embedding/query' => Http::response(['embedding' => $vector]),
+            '*/v1/notebook/answer' => function ($request) {
+                $source = collect($request['chunks'])->firstWhere('content', 'Exact original passage');
+                return Http::response(['answer' => 'Answer [source:'.$source['source_id'].'] [source:invented]']);
+            },
+        ]);
+        Sanctum::actingAs($owner);
+        $this->postJson('/api/ai/notebook/query', ['conversation_id' => $notebook->id, 'question' => 'Which passage?'])
+            ->assertOk()->assertJsonCount(1, 'data.citations')
+            ->assertJsonPath('data.citations.0.document_id', $first->id)
+            ->assertJsonPath('data.citations.0.excerpt', 'Exact original passage')
+            ->assertJsonPath('data.answer', 'Answer [1] ');
+    }
+
+    public function test_notebook_below_similarity_threshold_skips_generation(): void
+    {
+        config()->set('services.ai.url', 'http://ai-service:8000');
+        $owner = $this->createUser();
+        $notebook = $this->conversationFor($owner, 'Sources', 'notebook');
+        $this->readyDocument($owner, $notebook, 'unrelated.pdf', 'Unrelated', array_fill(0, 384, -0.1));
+        Http::fake(['*/v1/embedding/query' => Http::response(['embedding' => array_fill(0, 384, 0.1)])]);
+        Sanctum::actingAs($owner);
+        $this->postJson('/api/ai/notebook/query', ['conversation_id' => $notebook->id, 'question' => 'Which passage?'])
+            ->assertOk()->assertJsonCount(0, 'data.citations');
+        Http::assertNotSent(fn ($request) => str_ends_with($request->url(), '/v1/notebook/answer'));
     }
 
     public function test_list_orders_conversations_newest_first(): void

@@ -112,13 +112,12 @@ function conversationLabel(conversation: CompanionConversation | null): string {
   return conversation.title;
 }
 
-function citationsFor(message: AIMessage): Array<{ filename: string; page: number }> {
+function citationsFor(message: AIMessage): Array<{ number: number; filename: string; excerpt: string }> {
   const citations = message.metadata?.citations;
   if (!Array.isArray(citations)) return [];
-  return citations.filter((citation): citation is { filename: string; page: number } => (
-    typeof citation === 'object' && citation !== null
-    && typeof citation.filename === 'string' && typeof citation.page === 'number'
-  )).filter((citation, index, all) => all.findIndex((entry) => entry.filename === citation.filename && entry.page === citation.page) === index);
+  return citations.filter((c): c is { number: number; filename: string; excerpt: string } =>
+    typeof c === 'object' && c !== null && Number.isInteger(c.number)
+    && typeof c.filename === 'string' && typeof c.excerpt === 'string');
 }
 
 export default function AICompanionPage() {
@@ -313,7 +312,7 @@ export default function AICompanionPage() {
       const preferredId = mode === 'notebook' ? restoredNotebookIdRef.current : activeIdRef.current;
       const nextId = preferredId && nextConversations.some((conversation) => conversation.id === preferredId)
         ? preferredId
-        : (mode === 'notebook' || isRetry ? null : nextConversations[0]?.id ?? null);
+        : null;
       activeIdRef.current = nextId;
       setActiveId(nextId);
       if (mode === 'notebook' && nextId) void refreshNotebook(nextId);
@@ -1069,7 +1068,6 @@ export default function AICompanionPage() {
             >
               <Icon size={18}><path d="M3 6h18M3 12h18M3 18h18" /></Icon>
             </button>
-            <div className={styles.chatHeadSpacer} />
             <div className={styles.conversationHead}>
             <div className={styles.chatHeading}>
               <h1>{active ? conversationLabel(active) : 'Trợ lý AI'}</h1>
@@ -1194,8 +1192,8 @@ export default function AICompanionPage() {
                       <div key={message.id} className={styles.bot}>
                         <span className={styles.botAv} aria-hidden="true"><LogoMark size={22} /></span>
                         <div className={styles.botTxt}>
-                          <AssistantMarkdown content={message.content} />
-                          {citationsFor(message).length > 0 && <div className={styles.citations}><strong>Nguồn</strong>{citationsFor(message).map((citation) => <span key={`${citation.filename}-${citation.page}`}>{citation.filename} · trang {citation.page}</span>)}</div>}
+                          <AssistantMarkdown content={message.content} citations={citationsFor(message)} />
+
                         </div>
                       </div>
                     );
