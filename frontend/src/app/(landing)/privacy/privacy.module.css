@@ -1,0 +1,11 @@
+.page { padding-top: 40px; padding-bottom: 72px; }
+.page h1 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; color: var(--ink); }
+.updated { color: var(--ink-3); font-size: var(--fs-md); margin-top: var(--sp-3); }
+.note { margin-top: var(--sp-5); max-width: 68ch; padding: var(--sp-4); border-radius: var(--r-card); background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-md); }
+.text { max-width: 68ch; margin-top: var(--sp-2); font-size: 16.5px; line-height: 1.75; color: var(--ink); overflow-wrap: anywhere; }
+.text h2 { font-size: 22px; font-weight: 700; margin-top: 44px; color: var(--ink); }
+.text p, .text ul { margin-top: 18px; }
+.text ul { padding-left: 22px; list-style: disc; }
+.text li + li { margin-top: var(--sp-2); }
+.text a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.text p, .text li { color: var(--ink-2); }
