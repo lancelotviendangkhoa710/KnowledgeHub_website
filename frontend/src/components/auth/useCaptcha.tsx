@@ -91,6 +91,7 @@ export function useCaptcha() {
 
   return {
     token: token || undefined,
+    fields: { captcha_token: token || undefined },
     missing: SITE_KEY !== '' && token === '',
     reset,
     widget: SITE_KEY ? <Widget key={round} onToken={setToken} /> : null,

@@ -106,7 +106,7 @@ export default function LoginPage({ searchParams }: { searchParams?: { from?: st
     setSubmitting(true);
 
     try {
-      await login({ email, password, captcha_token: captcha.token });
+      await login({ email, password, ...captcha.fields });
       const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
       const targetUrl = getSafeRedirectUrl(searchParams?.get('redirect') ?? null);
       router.push(targetUrl);

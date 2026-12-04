@@ -10,8 +10,7 @@ import { checkResetLink, resetPassword } from '@/lib/authEmail';
 type View = 'checking' | 'form' | 'done' | 'expired';
 
 export default function ResetPasswordPage({ searchParams }: { searchParams?: { token?: string; email?: string } }) {
-  const token = searchParams?.token ?? '';
-  const email = searchParams?.email ?? '';
+  const { token = '', email = '' } = searchParams ?? {};
   const [view, setView] = useState<View>(token && email ? 'checking' : 'expired');
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
