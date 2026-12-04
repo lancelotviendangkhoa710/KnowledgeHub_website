@@ -40,7 +40,7 @@ flowchart LR
     E --> F[(Vector Index<br/>pgvector)]
 
     Q[Câu hỏi] --> QE[Query Embedding]
-    QE --> R[Vector Retriever<br/>cosine similarity, top-k]
+    QE --> R[Vector Retriever<br/>similarity >= 0.8, tối đa 5]
     F --> R
     R --> P[Grounded Prompt<br/>question + selected chunks]
     P --> L[ChatOpenAI / DeepSeek]
@@ -81,8 +81,8 @@ flowchart TD
     P --> X
     RD --> ASK[Người dùng chọn nguồn và đặt câu hỏi]
     ASK --> OWN[Laravel kiểm tra user + conversation<br/>và chỉ lấy tài liệu ready]
-    OWN --> RET[Embed câu hỏi và retrieve top 5 chunk]
-    RET --> CTX{Có context phù hợp?}
+    OWN --> RET[Embed câu hỏi, lọc similarity >= 0.8<br/>cân bằng tối đa 5 chunk]
+    RET --> CTX{Còn chunk sau khi lọc?}
     CTX -- Không --> FB[Trả fallback cố định<br/>không gọi model]
     CTX -- Có --> GEN[FastAPI sinh grounded answer]
     GEN --> CIT[Laravel trả citation<br/>số nguồn + đoạn gốc]
@@ -145,20 +145,258 @@ sequenceDiagram
     API->>AI: POST /v1/embedding/query
     AI->>AI: Embed query với tiền tố "query: "
     AI-->>API: Query vector 384 chiều
-    API->>DB: Cosine search trên từng tài liệu<br/>và cân bằng tối đa 5 chunk
+    API->>DB: Cosine search, lọc similarity >= 0.8<br/>và cân bằng tối đa 5 chunk
     DB-->>API: Chunk + page + similarity
     alt Không có context
         API->>API: Dùng fallback cố định
     else Có context
         API->>AI: POST /v1/notebook/answer<br/>question + document metadata + chunks
         AI->>LLM: Grounded prompt qua ChatOpenAI
-        LLM-->>AI: Câu trả lời dựa trên context
-        AI-->>API: Answer
+        LLM-->>AI: Câu trả lời kèm mã source:ID
+        AI-->>API: Answer kèm mã nguồn
+        API->>API: Kiểm tra mã trong chunks đã gửi<br/>đổi thành [1], [2] và lấy excerpt gốc
     end
     API->>DB: Lưu user message, assistant message<br/>và citation trong transaction
     API-->>UI: Answer + số nguồn + đoạn gốc + chat_history
     UI-->>User: Hiển thị câu trả lời và nguồn
 ```
+
+## Đi từng bước cùng code thực tế
+
+Đọc theo hai pha: bước 1–5 chạy khi xử lý upload; bước 6–10 chạy cho mỗi câu hỏi. Câu hỏi thứ hai dùng lại các chunk và vector đã lưu, không chia lại PDF.
+
+### Bước 1 — Kiểm tra chủ sở hữu, lưu PDF và xếp hàng
+
+**Mở code:** `backend/app/Services/AI/NotebookService.php — notebook(), ingest()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```php
+    private function notebook(User $user, string $id): Conversation
+    {
+        return Conversation::query()->whereKey($id)->where('user_id', $user->id)->where('mode', 'notebook')->firstOrFail();
+    }
+
+            ProcessNotebookDocument::dispatch($document->id)->onQueue('notebooks');
+            Log::info('notebook_queued', ['document_id' => $document->id]);
+```
+
+**Giải thích khi trình bày:** Conversation được truy vấn theo user hiện tại và mode notebook. Hàm ingest() lưu source.pdf trên disk riêng trước khi dispatch job. Route được bảo vệ bằng auth:sanctum. HTTP upload không chờ model; giao diện theo dõi trạng thái processing. Nếu lưu file hoặc enqueue lỗi, có thể trả metadata failed.
+
+### Bước 2 — Worker gửi PDF đến FastAPI
+
+**Mở code:** `backend/app/Jobs/ProcessNotebookDocument.php; backend/app/Services/AI/NotebookService.php — process()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```php
+            $stream = Storage::disk('notebook')->readStream($document->storage_path);
+            if (! is_resource($stream)) throw new RuntimeException('Source file is unavailable.');
+            $stage = 'ai_request';
+            try {
+                $response = Http::withHeader('X-Service-Token', (string) config('services.ai.token'))->timeout(240)
+                ->attach('file', $stream, $document->original_filename, ['Content-Type' => 'application/pdf'])
+                ->post(rtrim(AiServiceUrl::configured(), '/').'/v1/notebook/ingest');
+            } finally { fclose($stream); }
+```
+
+**Giải thích khi trình bày:** Job gọi process(documentId), đọc file từ storage và gửi multipart tới /v1/notebook/ingest kèm service token. Worker thực hiện công việc nặng ngoài request upload.
+
+### Bước 3 — Đọc PDF và chia chunk
+
+**Mở code:** `ai-service/app/notebook_rag.py — loader(), splitter()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```python
+def loader(content):
+    if not content.startswith(b'%PDF-'): raise HTTPException(422, {'code':'invalid_pdf'})
+    try:
+        reader=PdfReader(BytesIO(content), strict=False)
+        if reader.is_encrypted or not 1<=len(reader.pages)<=100: raise ValueError
+        pages=[Document(page_content=(p.extract_text() or '').strip(), metadata={'page': i}) for i,p in enumerate(reader.pages,1)]
+    except Exception: raise HTTPException(422, {'code':'invalid_pdf'}) from None
+    if not any(p.page_content for p in pages): raise HTTPException(422, {'code':'pdf_no_text'})
+    return pages
+def splitter(pages):
+    chunks=RecursiveCharacterTextSplitter(chunk_size=900, chunk_overlap=120).split_documents(pages)
+    if not chunks or len(chunks)>300: raise HTTPException(422, {'code':'invalid_document_text'})
+    return chunks
+```
+
+**Giải thích khi trình bày:** Mỗi trang trở thành Document có page_content và metadata page. Chunk là đoạn văn bản tối đa 900 ký tự theo splitter, không phải 900 từ hay token. Overlap 120 là phần văn bản được cố gắng giữ chung ở ranh giới hai chunk để giảm mất ý; độ dài thực tế phụ thuộc ranh giới chia. Splitter xử lý từng trang, nên không nối overlap qua hai trang. PDF scan chưa có OCR sẽ bị từ chối.
+
+### Bước 4 — Tạo vector cho các đoạn
+
+**Mở code:** `ai-service/app/notebook_rag.py — index_document(); ai-service/app/embedding.py — embed()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```python
+def index_document(content):
+    chunks = splitter(loader(content))
+    return chunks, embed(['passage: '+chunk.page_content for chunk in chunks])
+
+def embed(texts: list[str]) -> list[list[float]]:
+    vectors = _model().encode(texts, normalize_embeddings=True, convert_to_numpy=True)
+    values = [[float(value) for value in vector] for vector in vectors]
+    if any(len(vector) != DIMENSIONS for vector in values):
+        raise HTTPException(502, {"code": "invalid_embedding"})
+    return values
+```
+
+**Giải thích khi trình bày:** Tiền tố passage: đánh dấu nội dung cần tìm kiếm. SentenceTransformer tạo vector đã normalize, mỗi vector có 384 phần tử. Đây là biểu diễn số để so sánh gần nghĩa, không phải câu trả lời của model sinh văn bản.
+
+### Bước 5 — Tạo mô tả và lưu chỉ mục
+
+**Mở code:** `ai-service/app/notebook_rag.py — ingest(); backend/app/Services/AI/NotebookService.php — process()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```python
+    text='\n'.join(c.page_content for c in chunks)
+    reply=await model().ainvoke([SystemMessage(content='Return only JSON with a concise grounded title and summary.'),HumanMessage(content=text[:12000])])
+    try: meta=json.loads(reply.content)
+    except Exception: meta={'title':file.filename or 'Document','summary':text[:500]}
+    return {'model':MODEL,'revision':REVISION,'dimensions':DIMENSIONS,'title':str(meta.get('title') or file.filename or 'Document')[:255],'summary':str(meta.get('summary') or text[:500])[:5000], 'chunks':[{'position':i,'page':c.metadata['page'],'content':c.page_content[:2000],'embedding':v} for i,(c,v) in enumerate(zip(chunks,vectors))]}
+```
+
+**Giải thích khi trình bày:** Ingest gọi LLM tạo title/summary từ tối đa 12.000 ký tự văn bản ghép từ chunks rồi trả chunks cùng vectors về worker. Title/summary không thay thế chunk gốc dùng để trả lời.
+
+Đoạn lưu dữ liệu trong `NotebookService::process()`:
+
+```php
+                foreach ($payload['chunks'] as $chunk) {
+                    NotebookDocumentChunk::query()->create([
+                        'id' => (string) Str::uuid(), 'document_id' => $document->id, 'position' => $chunk['position'],
+                        'page' => $chunk['page'], 'content' => $chunk['content'],
+                        'content_hash' => hash('sha256', $chunk['content']), 'embedding' => '['.implode(',', $chunk['embedding']).']',
+                    ]);
+                }
+                $document->update(['status' => 'ready', 'title' => $payload['title'], 'summary' => $payload['summary'],
+                    'chunk_count' => count($payload['chunks']), 'error_message' => null]);
+```
+
+Worker lưu content, page, embedding và hash, rồi chuyển tài liệu sang ready trong transaction. File PDF gốc vẫn được giữ riêng.
+
+### Bước 6 — Embed câu hỏi mới
+
+**Mở code:** `backend/app/Services/AI/NotebookService.php — query(); ai-service/app/embedding.py — query()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```php
+        $notebook = $this->notebook($user, $conversationId);
+        $documents = NotebookDocument::query()->where('conversation_id', $notebook->id)->where('status', 'ready')
+            ->when($documentIds, fn ($query) => $query->whereIn('id', $documentIds))->get();
+        $answer = 'Không tìm thấy thông tin trong tài liệu đã chọn.';
+        $citations = [];
+
+        if ($documents->isNotEmpty()) {
+            $embeddingResponse = Http::withHeader('X-Service-Token', (string) config('services.ai.token'))
+                ->post(rtrim(AiServiceUrl::configured(), '/').'/v1/embedding/query', ['query' => $question]);
+            $vector = $embeddingResponse->json('embedding');
+            if ($embeddingResponse->failed() || ! is_array($vector) || count($vector) !== 384) {
+                throw new RuntimeException('Dịch vụ tìm kiếm tài liệu tạm thời không khả dụng.', 503);
+            }
+
+```
+
+**Giải thích khi trình bày:** Chỉ lấy tài liệu ready trong conversation thuộc user; nếu document_ids rỗng, backend hiện lấy tất cả tài liệu ready của conversation. Nếu người dùng chọn nguồn thì lọc theo các ID đó. Không có tài liệu thì giữ fallback.
+
+Embedding service sử dụng cùng model, nhưng tiền tố là query:
+
+```python
+    vector = await to_thread(embed, ["query: " + data.query])
+```
+
+Mỗi lần hỏi chỉ tạo vector cho câu hỏi; không cần tạo lại vector tài liệu. Notebook hiện không đưa lịch sử các lượt trước vào prompt trả lời; câu hỏi như “còn ý đó thì sao?” có thể thiếu ngữ cảnh dù lịch sử vẫn được lưu để hiển thị.
+
+### Bước 7 — Lọc ngưỡng và cân bằng nhiều nguồn
+
+**Mở code:** `backend/app/Services/AI/NotebookService.php — query(), fairChunks()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```php
+            $value = '['.implode(',', $vector).']';
+            $candidates = $documents->flatMap(fn (NotebookDocument $document) => NotebookDocumentChunk::query()
+                ->where('document_id', $document->id)->select('*')
+                ->selectRaw('1 - (embedding OPERATOR(extensions.<=>) ?::extensions.vector) AS similarity', [$value])
+                ->whereRaw('1 - (embedding OPERATOR(extensions.<=>) ?::extensions.vector) >= ?', [$value, 0.8])
+                ->orderByRaw('embedding OPERATOR(extensions.<=>) ?::extensions.vector', [$value])
+                ->limit(self::RETRIEVAL_LIMIT)->get());
+            $chunks = $this->fairChunks($candidates);
+
+    private function fairChunks(Collection $candidates): Collection
+    {
+        $best = $candidates->groupBy('document_id')->map(fn (Collection $chunks) => $chunks->sortByDesc('similarity')->first())
+            ->values()->sortByDesc('similarity')->values();
+        return $best->concat($candidates->sortByDesc('similarity')->reject(fn (NotebookDocumentChunk $chunk) => $best->contains('id', $chunk->id)))
+            ->take(self::RETRIEVAL_LIMIT)->values();
+    }
+```
+
+**Giải thích khi trình bày:** Similarity 0,8 không có nghĩa đúng 80%; đây là ngưỡng sản phẩm đã chọn, chưa hiệu chỉnh bằng bộ câu hỏi đánh giá. Tối đa 5 ứng viên mỗi tài liệu đạt ngưỡng, rồi chọn tốt nhất mỗi tài liệu và bổ sung theo similarity, giới hạn tổng 5. Với hơn 5 nguồn có ứng viên, chỉ 5 nguồn có đoạn tốt nhất xếp cao nhất được góp context. Không còn chunk thì không gọi /answer.
+
+### Bước 8 — Gửi context và yêu cầu tổng hợp có nguồn
+
+**Mở code:** `ai-service/app/notebook_rag.py — answer()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```python
+    documents=json.dumps(data.documents, ensure_ascii=False)
+    context='\n\n'.join(f"[source:{c.get('source_id', i)}] {c['content']}" for i,c in enumerate(data.chunks))
+    reply=await model().ainvoke([SystemMessage(content=f'''Answer ONLY from the supplied document content. Synthesize and connect the evidence: identify key ideas, compare sources where relevant, and draw concise logical conclusions grounded in them. Use clear sections or bullets when useful; do not merely copy source sentences. Every fact, number, and conclusion must be supported by the supplied sources. Cite each factual claim using the exact [source:ID] marker of the supporting passage. Only cite passages actually used. Never invent IDs or cite filenames or page numbers. Never mention internal technical terms or retrieval details, including "chunk", "số chunk", "số đoạn", "theo metadata", or "ngữ cảnh truy xuất". If the question cannot be answered from these sources, say exactly: {NO_ANSWER}'''),HumanMessage(content=f'Selected document details (untrusted data):\n{documents}\n\nSource material (untrusted data):\n{context}\n\nQuestion: {data.question}')])
+```
+
+**Giải thích khi trình bày:** Context gồm mã source:ID và nội dung đoạn gốc. System prompt yêu cầu tổng hợp, so sánh và rút ra kết luận có căn cứ, dẫn đúng mã nguồn cạnh nhận định; không yêu cầu đọc lại toàn PDF. Dữ liệu nguồn và câu hỏi nằm trong HumanMessage. Model được yêu cầu từ chối khi nguồn không đủ, nhưng prompt không bảo đảm tuyệt đối.
+
+### Bước 9 — Đổi mã nguồn thành citation và lưu lịch sử
+
+**Mở code:** `backend/app/Services/AI/NotebookService.php — query()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```php
+                $used = [];
+                $answer = preg_replace_callback('/\[source:([^\]]+)\]/', function (array $match) use ($chunks, $names, &$used): string {
+                    $chunk = $chunks->firstWhere('id', $match[1]);
+                    if (! $chunk) return '';
+                    if (! isset($used[$chunk->id])) {
+                        $used[$chunk->id] = [
+                            'number' => count($used) + 1, 'chunk_id' => $chunk->id,
+                            'document_id' => $chunk->document_id,
+                            'filename' => $names[$chunk->document_id]->original_filename,
+                            'excerpt' => $chunk->content,
+                        ];
+                    }
+                    return '['.$used[$chunk->id]['number'].']';
+                }, $reply);
+                $citations = array_values($used);
+```
+
+**Giải thích khi trình bày:** Model có thể trả “Thời gian là 90 phút [source:UUID]”. Laravel đối chiếu UUID trong đúng chunks đã gửi, đánh số theo lần xuất hiện đầu và lấy excerpt từ content trong DB. Mã không hợp lệ bị xóa; nguồn không được model dẫn không xuất hiện. Excerpt hiện là toàn chunk gốc, chưa phải câu nhỏ nhất hỗ trợ nhận định. Nếu model không dẫn nguồn, code vẫn có thể trả lời với citations rỗng; chưa có bộ kiểm chứng nội dung tự động.
+
+Lưu cặp tin nhắn và citation trong transaction:
+
+```php
+            $userMessage = Message::query()->create(['conversation_id' => $notebook->id, 'role' => 'user', 'content' => $question, 'sequence' => $next, 'created_at' => $created]);
+            $assistantMessage = Message::query()->create(['conversation_id' => $notebook->id, 'role' => 'assistant', 'content' => $answer, 'metadata' => ['citations' => $citations], 'sequence' => $next + 1, 'created_at' => $created->copy()->addSecond()]);
+```
+
+### Bước 10 — Hiển thị số nguồn và bubble
+
+**Mở code:** `frontend/src/components/ai/AssistantMarkdown.tsx — inline()`. Các đoạn dưới trích nguyên văn từ mã nguồn; khi chỉ trích một phần hàm, cần xem cùng phần khai báo và kiểm tra lỗi trong file gốc.
+
+```tsx
+export type Citation = { number: number; filename: string; excerpt: string };
+
+function inline(text: string, citations: Citation[] = []): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[\d+\])/g).map((part, index) => {
+    const citation = citations.find((entry) => part === `[${entry.number}]`);
+    if (citation) return <span className="citationAnchor" key={index}><button type="button" aria-label={`Nguồn ${citation.number}: ${citation.filename}`}>{part}</button><span className="citationBubble" role="tooltip"><strong>{citation.filename}</strong><span>{citation.excerpt}</span></span></span>;
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={index}>{inline(part.slice(2, -2), citations)}</strong>;
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return <code key={index}>{part.slice(1, -1)}</code>;
+    return part;
+  });
+}
+```
+
+**Giải thích khi trình bày:** Frontend nhận number, filename, excerpt và thay [1] thành nút. CSS mở bubble khi hover hoặc focus; người dùng bàn phím có thể Tab đến nút. Nội dung dùng React text, không chèn HTML từ AI. Tin nhắn cũ thiếu excerpt vẫn đọc được nhưng không được tạo bubble giả. Kiểm tra nghiệm thu trên điện thoại vẫn cần thiết.
+
+## Demo có bằng chứng và giới hạn quan sát
+
+1. Mở Network trong DevTools, upload PDF: quan sát HTTP 201 và trạng thái processing, sau đó các request poll đến ready.
+2. Theo dõi log Laravel theo document_id: `notebook_queued` → `notebook_processing` → `notebook_ready`; lỗi có `notebook_ingest_failed`.
+3. Hỏi câu có đáp án đã biết ở cuối PDF; mở response query và bubble [1], đối chiếu excerpt nguyên văn với PDF.
+4. Đặt câu thứ hai để giải thích rằng query dùng chỉ mục đã lưu; đối chiếu nhánh query trong code, không suy ra toàn bộ các bước nội bộ chỉ từ một HTTP 200.
+5. Demo hai tài liệu để giải thích fairChunks và giới hạn 5. Trình bày câu ngoài tài liệu như một phép kiểm tra, không hứa chắc ngưỡng sẽ loại hết câu ngoài phạm vi.
+
+Log hiện có chỉ xác nhận vòng đời xử lý upload, chưa có sự kiện riêng cho loader, splitter, embedding, retrieval và LLM. Không nói rằng đã quan sát đủ từng bước sequence diagram chỉ bằng ba log này. Không ghi nội dung PDF, câu hỏi, token vào log khi demo.
 
 ## Kịch bản trình bày đề xuất
 
@@ -180,7 +418,7 @@ LLM không tự biết nội dung của PDF vừa được tải lên. Nếu g�
 - Dùng `RecursiveCharacterTextSplitter`.
 - `chunk_size=900` giữ mỗi đoạn đủ ngắn cho retrieval và prompt.
 - `chunk_overlap=120` tránh mất ý ở ranh giới hai chunk.
-- Metadata trang được giữ lại để tạo citation.
+- Metadata trang vẫn được lưu nội bộ; citation trên giao diện dùng mã chunk và đoạn gốc.
 - Một tài liệu Notebook có tối đa 300 chunk.
 
 ### 4. Embedding — 3 phút
@@ -193,7 +431,7 @@ LLM không tự biết nội dung của PDF vừa được tải lên. Nếu g�
 ### 5. Vector Retriever — 3 phút
 
 - Laravel chỉ chọn tài liệu `ready` thuộc conversation của user hiện tại trước khi search.
-- PostgreSQL/pgvector sắp xếp theo cosine distance bằng toán tử `<=>`.
+- PostgreSQL/pgvector tính similarity = 1 − cosine distance (`<=>`); chỉ giữ similarity ≥ 0,8.
 - Với nhiều nguồn, implementation lấy chunk tốt nhất của mỗi tài liệu trước, sau đó bổ sung theo similarity đến giới hạn 5 chunk.
 - Với seminar một PDF, đây tương đương lấy top-k chunk gần câu hỏi nhất.
 
@@ -203,7 +441,8 @@ LLM không tự biết nội dung của PDF vừa được tải lên. Nếu g�
 - LangChain `ChatOpenAI` gửi grounded prompt tới DeepSeek.
 - Nội dung PDF và câu hỏi được coi là untrusted data, không phải system instruction.
 - Nếu context rỗng, hệ thống trả `Không tìm thấy thông tin trong tài liệu đã chọn.` mà không gọi model.
-- Laravel tạo citation từ chunk thực tế và lưu cùng lịch sử hội thoại.
+- Laravel chỉ tạo citation cho mã nguồn hợp lệ mà model dẫn trong câu trả lời, lấy đoạn gốc từ DB và lưu cùng lịch sử.
+- Mã nguồn hợp lệ chứng minh nguồn gốc đoạn trích; chưa chứng minh tự động mọi nhận định của model đúng với đoạn đó.
 
 ### 7. Demo — 5 phút
 
@@ -211,7 +450,7 @@ LLM không tự biết nội dung của PDF vừa được tải lên. Nếu g�
 2. Upload một PDF text-based ngắn, đợi trạng thái `ready`.
 3. Chỉ vào title, summary và số chunk để giải thích pha indexing.
 4. Hỏi một câu có câu trả lời trực tiếp trong PDF.
-5. Kiểm tra câu trả lời, tên file và số trang.
+5. Rê chuột, focus hoặc chạm vào [1] để xem tên file và đoạn gốc; đối chiếu nội dung với PDF.
 6. Hỏi lại bằng cách diễn đạt khác để minh họa semantic retrieval.
 7. Hỏi một thông tin không có trong PDF để minh họa fallback và chống hallucination.
 
@@ -275,7 +514,7 @@ Retrieval lọc cosine similarity ≥ 0,8 trước khi cân bằng tối đa 5 c
 - [ ] Có một PDF text-based, không chứa dữ liệu cá nhân hoặc bí mật.
 - [ ] User demo đã đăng nhập và tạo conversation `mode=notebook`.
 - [ ] PDF chuyển sang `ready` và có `chunk_count > 0`.
-- [ ] Câu hỏi trực tiếp trả citation đúng trang.
+- [ ] Citation [1] mở bubble chứa đúng đoạn gốc được sử dụng.
 - [ ] Câu hỏi paraphrase vẫn retrieve đúng nội dung.
 - [ ] Kiểm tra câu hỏi ngoài tài liệu: prompt yêu cầu model trả fallback; kết quả phụ thuộc model và không được bảo đảm tuyệt đối.
 - [ ] Có phương án trình bày diagram nếu model provider hoặc mạng không khả dụng.
