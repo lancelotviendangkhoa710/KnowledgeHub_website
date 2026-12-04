@@ -29,7 +29,7 @@ function inline(text: string, citations: Citation[] = []): ReactNode[] {
 type Block =
   | { kind: 'p'; text: string }
   | { kind: 'h'; text: string }
-  | { kind: 'ul' | 'ol'; items: string[] }
+  | { kind: 'ul' | 'ol'; items: string[]; start?: number }
   | { kind: 'math'; text: string; citations: string }
   | { kind: 'code'; text: string };
 
@@ -82,7 +82,7 @@ function parse(source: string): Block[] {
       const kind = item[1] ? 'ul' : 'ol';
       const last = blocks[blocks.length - 1];
       if (last && last.kind === kind) last.items.push(item[3]);
-      else blocks.push({ kind, items: [item[3]] });
+      else blocks.push({ kind, items: [item[3]], start: item[2] ? Number(item[2]) : undefined });
       continue;
     }
     if (!line.trim()) { flush(); continue; }
@@ -101,7 +101,7 @@ export default function AssistantMarkdown({ content, citations = [] }: { content
         if (block.kind === 'math') return <div className={styles.formula} key={index}><div className={styles.equation}><MathExpression text={block.text} display /></div><span className={styles.sources}>{inline(block.citations, citations)}</span></div>;
         if ('items' in block) {
           const items = block.items.map((text, i) => <li key={i}>{inline(text, citations)}</li>);
-          return block.kind === 'ul' ? <ul key={index}>{items}</ul> : <ol key={index}>{items}</ol>;
+          return block.kind === 'ul' ? <ul key={index}>{items}</ul> : <ol key={index} start={block.start}>{items}</ol>;
         }
         return <p key={index}>{inline(block.text, citations)}</p>;
       })}
