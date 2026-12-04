@@ -66,6 +66,6 @@ class GoogleAuthController extends Controller
 
     private function toLogin(?string $error = null): RedirectResponse
     {
-        return new RedirectResponse($error ? '/login?error='.$error : '/login');
+        return new RedirectResponse($error ? '/login?error='.$error : '/login?from=google');
     }
 }

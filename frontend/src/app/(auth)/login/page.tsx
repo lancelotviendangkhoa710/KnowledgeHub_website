@@ -63,8 +63,10 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_not_configured: 'Máy chủ này chưa cấu hình đăng nhập bằng Google.',
 };
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: { searchParams?: { from?: string } }) {
   const router = useRouter();
+  // Read during server render so the form never flashes before the redirect.
+  const [signingIn, setSigningIn] = useState(searchParams?.from === 'google');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -84,6 +86,7 @@ export default function LoginPage() {
 
     void probeSession().then((user) => {
       if (user) router.replace(wanted);
+      else setSigningIn(false);
     });
   }, [router]);
 
@@ -104,6 +107,15 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (signingIn) {
+    return (
+      <AuthShell>
+        <h1>Đăng nhập</h1>
+        <p className={styles.lead} role="status">Đang đăng nhập...</p>
+      </AuthShell>
+    );
   }
 
   return (

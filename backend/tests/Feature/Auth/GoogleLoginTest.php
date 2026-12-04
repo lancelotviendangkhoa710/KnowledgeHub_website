@@ -63,7 +63,7 @@ class GoogleLoginTest extends TestCase
     {
         $this->mockGoogle('New.Person@Example.com', 'New Person');
 
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
 
         $user = User::where('email', 'new.person@example.com')->firstOrFail();
         $this->assertSame('active', $user->status);
@@ -91,7 +91,7 @@ class GoogleLoginTest extends TestCase
         $existing = $this->createUser('member@example.com', 'active', 'contributor');
         $this->mockGoogle('member@example.com', 'Member');
 
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
 
         $this->assertDatabaseCount('users', 1);
         $this->assertAuthenticatedAs($existing, 'web');
@@ -138,7 +138,7 @@ class GoogleLoginTest extends TestCase
 
         // A managed account whose hosted domain matches is vouched for.
         $this->mockGoogle('boss@example.com', 'Real Owner');
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
         $this->assertAuthenticatedAs($admin, 'web');
     }
 
@@ -146,14 +146,14 @@ class GoogleLoginTest extends TestCase
     {
         config(['services.google.allowed_domains' => 'gmail.com,example.com']);
         $this->mockGoogle('person@gmail.com', 'Person', hosted: null);
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
         $this->assertDatabaseHas('users', ['email' => 'person@gmail.com']);
 
         $this->flushSession();
         $this->app['auth']->forgetGuards();
         config(['services.google.require_authoritative_email' => false]);
         $this->mockGoogle('plain@example.com', 'Plain', hosted: null);
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
     }
 
     public function test_someone_already_signed_in_is_sent_back_without_touching_google_or_accounts(): void
@@ -161,7 +161,7 @@ class GoogleLoginTest extends TestCase
         $member = $this->createUser('member2@example.com', 'active');
         Socialite::shouldReceive('driver')->never();
 
-        $this->actingAs($member, 'web')->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->actingAs($member, 'web')->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
 
         $this->assertDatabaseCount('users', 1);
     }
@@ -180,7 +180,7 @@ class GoogleLoginTest extends TestCase
     public function test_new_accounts_are_limited_to_the_allowed_domains(): void
     {
         $this->mockGoogle('student@hcmus.edu.vn', 'Student');
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
         $this->assertDatabaseHas('users', ['email' => 'student@hcmus.edu.vn', 'status' => 'active']);
 
         $this->flushSession();
@@ -196,7 +196,7 @@ class GoogleLoginTest extends TestCase
         $existing = $this->createUser('old.member@legacy-domain.org', 'active');
         $this->mockGoogle('old.member@legacy-domain.org', 'Old Member');
 
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
 
         $this->assertAuthenticatedAs($existing, 'web');
     }
@@ -213,7 +213,7 @@ class GoogleLoginTest extends TestCase
             $this->flushSession();
             $this->app['auth']->forgetGuards();
             $this->mockGoogle($email, 'X');
-            $this->get('/api/auth/google/callback')->assertRedirect('/login');
+            $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
         }
     }
 
@@ -222,7 +222,7 @@ class GoogleLoginTest extends TestCase
         config(['services.google.allowed_domains' => '']);
         $this->mockGoogle('anyone@anywhere.test', 'Anyone');
 
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
 
         $this->assertDatabaseHas('users', ['email' => 'anyone@anywhere.test']);
     }
@@ -236,7 +236,7 @@ class GoogleLoginTest extends TestCase
             $this->flushSession();
             $this->app['auth']->forgetGuards();
             $this->mockGoogle($email, 'New');
-            $this->withServerVariables($ip)->get('/api/auth/google/callback')->assertRedirect('/login');
+            $this->withServerVariables($ip)->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
         }
 
         $this->flushSession();
@@ -249,11 +249,11 @@ class GoogleLoginTest extends TestCase
         $this->flushSession();
         $this->app['auth']->forgetGuards();
         $this->mockGoogle('a@example.com', 'New');
-        $this->withServerVariables($ip)->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->withServerVariables($ip)->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
         $this->flushSession();
         $this->app['auth']->forgetGuards();
         $this->mockGoogle('c@example.com', 'Third');
-        $this->withServerVariables(['REMOTE_ADDR' => '1.1.1.1'])->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->withServerVariables(['REMOTE_ADDR' => '1.1.1.1'])->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
     }
 
     public function test_a_sign_up_wave_is_stopped_whatever_the_addresses(): void
@@ -264,7 +264,7 @@ class GoogleLoginTest extends TestCase
             $this->flushSession();
             $this->app['auth']->forgetGuards();
             $this->mockGoogle($email, 'W');
-            $this->get('/api/auth/google/callback')->assertRedirect('/login'); // internal address: only the overall limit counts
+            $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google'); // internal address: only the overall limit counts
         }
 
         $this->flushSession();
@@ -283,7 +283,7 @@ class GoogleLoginTest extends TestCase
         RateLimiter::clearResolvedInstance(LimiterStore::class);
         $this->mockGoogle('resilient@example.com', 'Resilient');
 
-        $this->withServerVariables(['REMOTE_ADDR' => '8.8.4.4'])->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->withServerVariables(['REMOTE_ADDR' => '8.8.4.4'])->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
 
         $this->assertAuthenticatedAs(User::where('email', 'resilient@example.com')->firstOrFail(), 'web');
     }
@@ -302,7 +302,7 @@ class GoogleLoginTest extends TestCase
         $this->flushSession();
         $this->app['auth']->forgetGuards();
         $this->mockGoogle('late@example.com', 'Late');
-        $this->get('/api/auth/google/callback')->assertRedirect('/login'); // free again: the same sign-up works
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google'); // free again: the same sign-up works
         $this->assertDatabaseHas('users', ['email' => 'late@example.com']);
     }
 
@@ -314,7 +314,7 @@ class GoogleLoginTest extends TestCase
             $this->flushSession();
             $this->app['auth']->forgetGuards();
             $this->mockGoogle($email, 'P');
-            $this->get('/api/auth/google/callback')->assertRedirect('/login');
+            $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
         }
 
         config(['services.google.max_new_accounts_per_ip_per_day' => 0]);
@@ -322,7 +322,7 @@ class GoogleLoginTest extends TestCase
             $this->flushSession();
             $this->app['auth']->forgetGuards();
             $this->mockGoogle($email, 'Q');
-            $this->withServerVariables(['REMOTE_ADDR' => '9.9.9.9'])->get('/api/auth/google/callback')->assertRedirect('/login');
+            $this->withServerVariables(['REMOTE_ADDR' => '9.9.9.9'])->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
         }
     }
 
@@ -332,7 +332,7 @@ class GoogleLoginTest extends TestCase
         $old->delete(); // soft delete frees the email
         $this->mockGoogle('back@example.com', 'Back Again');
 
-        $this->get('/api/auth/google/callback')->assertRedirect('/login');
+        $this->get('/api/auth/google/callback')->assertRedirect('/login?from=google');
 
         $this->assertNotSame($old->id, User::where('email', 'back@example.com')->value('id'));
     }
