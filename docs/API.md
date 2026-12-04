@@ -133,7 +133,7 @@ Errors use `{status: "error", code, message}`; validation errors use Laravel's
 | Method and path | Body | Success | Error codes |
 | --- | --- | --- | --- |
 | POST `/api/auth/email/verification-notification` | `email`, `captcha_token` | `202`, `data: null` | `captcha_failed`, `captcha_unavailable`, `resend_cooldown` |
-| POST `/api/auth/email/verify` | `id`, `hash`, `expires`, `signature` | `200`, `data.result`: `verified` or `already_verified` | `link_invalid`, `link_expired` (`422`) |
+| POST `/api/auth/email/verify` | `id`, `hash`, `expires`, `signature`, `password` | `200`, `data.result`: `verified` or `already_verified` | `link_invalid`, `link_expired`, `password_required`, `wrong_password` (`422`), `too_many_attempts` (`429`) |
 | POST `/api/auth/forgot-password` | `email`, `captcha_token` | `200`, `data: null` | `captcha_failed`, `captcha_unavailable`, `resend_cooldown` |
 | POST `/api/auth/reset-password/check` | `email`, `token` | `200`, `data: null` | `link_expired` (`422`) |
 | POST `/api/auth/reset-password` | `email`, `token`, `password`, `password_confirmation` | `200`, `data: null` | `link_expired` (`422`) |
@@ -142,6 +142,11 @@ Errors use `{status: "error", code, message}`; validation errors use Laravel's
   same CAPTCHA. Without a secret on a local or test machine the check is off.
 - `resend_cooldown` is `429` with `retry_after`: one email per address and per
   public IP every 60 seconds.
+- A `pending` account is activated only with the password set at registration.
+  `password` may be left out to learn the state of a link (`password_required`
+  means the form should ask for it; that answer carries the account `email`). 10 wrong passwords block for 15 minutes.
+- Forgot-password sends a `pending` account a reset link; completing it sets the
+  new password and activates the account.
 - Resend and forgot-password answer the same whether or not the account exists.
 - Links last 60 minutes. A reset signs out other sessions and deletes tokens;
   changing the password in the profile also cancels a pending reset link.

@@ -6,7 +6,7 @@ export type VerifyLink = { id: string; hash: string; expires: string; signature:
 export const resendVerification = (email: string, captcha_token?: string) =>
   api.post('/auth/email/verification-notification', { email, captcha_token });
 
-export const verifyEmail = (link: VerifyLink) =>
+export const verifyEmail = (link: VerifyLink & { password?: string }) =>
   api.post<{ data: { result: 'verified' | 'already_verified' } }>('/auth/email/verify', link);
 
 export const forgotPassword = (email: string, captcha_token?: string) =>

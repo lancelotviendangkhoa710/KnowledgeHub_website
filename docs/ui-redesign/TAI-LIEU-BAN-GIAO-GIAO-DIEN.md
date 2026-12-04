@@ -200,7 +200,15 @@ Các màn:
 - Đăng nhập (`/login`): thêm liên kết Quên mật khẩu cạnh nhãn mật khẩu. Tài khoản chưa xác thực email thấy thông báo kèm nút Gửi lại thư xác thực. CAPTCHA chỉ hiện khi máy chủ báo đã nhập sai nhiều lần. Thử quá nhiều lần thì khóa tạm và báo đợi 15 phút.
 - Quên mật khẩu (`/forgot-password`): ô email và CAPTCHA. Luôn hiện cùng một thông báo dù email có đăng ký hay không, để không lộ tài khoản nào tồn tại. Có nút Gửi lại thư chờ 60 giây.
 - Đặt lại mật khẩu (`/reset-password`): mở từ liên kết trong thư, có mật khẩu mới và nhập lại, ít nhất 8 ký tự. Gợi ý chỉ chuyển đỏ sau khi rời ô hoặc sau khi bấm Đổi mật khẩu. Thành công thì nói rõ các thiết bị khác đã bị đăng xuất. Liên kết hết hạn hoặc đã dùng thì có nút Yêu cầu liên kết mới.
-- Xác thực email (`/verify-email`): mở từ liên kết trong thư, có bốn trạng thái: đang xác thực, thành công, liên kết hết hạn (nhập email và CAPTCHA để nhận thư mới), đã xác thực trước đó. Thư mới cũng dùng thông báo không lộ tài khoản.
+- Xác thực email (`/verify-email`): mở từ liên kết trong thư. Mở liên kết không kích hoạt ngay: trang kiểm tra liên kết trước, rồi yêu cầu nhập mật khẩu đã đặt khi đăng ký, để người khác lấy được thư cũng không kích hoạt được tài khoản. Các trạng thái:
+  - Đang kiểm tra liên kết.
+  - Nhập mật khẩu: tiêu đề Xác thực email, một câu giải thích kèm email của tài khoản, ô Mật khẩu đã đặt khi đăng ký, nút Xác thực email, liên kết Đặt lại mật khẩu tới `/forgot-password` cho người quên mật khẩu hoặc không tạo tài khoản này.
+  - Mật khẩu sai: thông báo lỗi ở đầu biểu mẫu, ô mật khẩu viền đỏ, giữ nguyên trang để nhập lại.
+  - Thử quá nhiều lần: báo đợi 15 phút, khóa nút Xác thực email.
+  - Thành công: tài khoản đã kích hoạt, nút Đăng nhập.
+  - Liên kết không còn hiệu lực: nhập email và CAPTCHA để nhận thư mới. Thư mới dùng thông báo không lộ tài khoản.
+  - Đã xác thực trước đó: nút Đăng nhập.
+  Trong mockup, nhập chữ `sai` vào ô mật khẩu rồi bấm Xác thực email để xem trạng thái mật khẩu sai.
 
 CAPTCHA: ô Turnstile do Cloudflare vẽ, mockup chỉ đặt ô giữ chỗ nét đứt, giống cách làm với nút Google. Dùng chủ đề tự động theo giao diện sáng tối và ngôn ngữ tiếng Việt, rộng 300px, cao 65px. Nút gửi vẫn bấm được; nếu chưa có mã xác nhận thì hiện thông báo Chưa xác nhận CAPTCHA ở đầu biểu mẫu.
 

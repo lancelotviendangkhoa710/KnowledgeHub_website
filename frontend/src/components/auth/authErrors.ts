@@ -13,6 +13,7 @@ export function authErrorText(error: unknown): string {
     case 'captcha_required': return 'Bạn đã nhập sai nhiều lần. Hãy xác nhận CAPTCHA để tiếp tục.';
     case 'email_not_verified': return 'Email này chưa được xác thực. Hãy mở thư xác thực để kích hoạt tài khoản.';
     case 'too_many_attempts': return `Bạn thử quá nhiều lần. Hãy đợi ${Math.ceil(wait / 60)} phút rồi thử lại.`;
+    case 'wrong_password': return 'Mật khẩu không đúng. Hãy nhập lại mật khẩu bạn đã đặt khi đăng ký.';
     case 'resend_cooldown': return `Vui lòng đợi ${wait} giây rồi gửi lại.`;
     default: return GENERIC_ERROR;
   }
