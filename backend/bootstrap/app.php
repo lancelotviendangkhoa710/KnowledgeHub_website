@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnforceSessionPolicy;
+use App\Http\Middleware\VerifyTurnstile;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -26,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: $trusted === ['*'] ? '*' : ($trusted ?: null));
 
         $middleware->statefulApi();
-        $middleware->alias(['turnstile' => \App\Http\Middleware\VerifyTurnstile::class]);
+        $middleware->alias(['turnstile' => VerifyTurnstile::class]);
         $middleware->appendToGroup('api', EnforceSessionPolicy::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
