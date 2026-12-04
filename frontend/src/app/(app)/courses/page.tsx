@@ -19,6 +19,7 @@ import { accountClient } from '@/lib/accountClient';
 import { api } from '@/lib/api';
 import { popularTagNames } from '@/lib/courseDisplay';
 import GhostWord from '@/components/ui/GhostWord';
+import CourseGridSkeleton from './CourseGridSkeleton';
 import s from './courses.module.css';
 
 /** Page size requested from `GET /api/v1/articles` (matches the backend default). */
@@ -54,7 +55,7 @@ export default function CoursesPage() {
   // useSearchParams() needs a Suspense boundary so the route can still be prerendered at build time.
   return (
     <Suspense
-      fallback={<div className={s.loading}>Đang tải khóa học...</div>}
+      fallback={<div className={s.wrap}><span className={s.srOnly}>Đang tải khóa học...</span><CourseGridSkeleton /></div>}
     >
       <CoursesCatalog />
     </Suspense>
@@ -436,8 +437,10 @@ function CoursesCatalog() {
           <ServerWakingStatus active={wakingUp} />
           {/* Always mounted so screen readers announce each final result range; no transient loading text. */}
           <p aria-live="polite" className={s.summary}>{summaryText}</p>
+          {/* Mounted before the text appears, or some screen readers skip it. */}
+          <p role="status" className={s.srOnly}>{loading && articles.length === 0 && !wakingUp ? 'Đang tải khóa học...' : ''}</p>
           {loading && articles.length === 0 ? (
-            wakingUp ? null : <div className={s.loading}>Đang tải khóa học...</div>
+            wakingUp ? null : <CourseGridSkeleton />
           ) : loadError && articles.length === 0 ? (
             <LoadErrorBanner message={loadError} onRetry={retryLoad} retrying={loading} />
           ) : (
