@@ -156,13 +156,14 @@ class NotebookService
             $candidates = $documents->flatMap(fn (NotebookDocument $document) => NotebookDocumentChunk::query()
                 ->where('document_id', $document->id)->select('*')
                 ->selectRaw('1 - (embedding OPERATOR(extensions.<=>) ?::extensions.vector) AS similarity', [$value])
+                ->whereRaw('1 - (embedding OPERATOR(extensions.<=>) ?::extensions.vector) >= ?', [$value, 0.8])
                 ->orderByRaw('embedding OPERATOR(extensions.<=>) ?::extensions.vector', [$value])
                 ->limit(self::RETRIEVAL_LIMIT)->get());
             $chunks = $this->fairChunks($candidates);
             if ($chunks->isNotEmpty()) {
                 $names = $documents->keyBy('id');
                 $chunkPayload = $chunks->map(fn (NotebookDocumentChunk $chunk) => [
-                    'content' => $chunk->content, 'page' => $chunk->page,
+                    'source_id' => $chunk->id, 'content' => $chunk->content, 'page' => $chunk->page,
                     'filename' => $names[$chunk->document_id]->original_filename,
                 ])->values()->all();
                 $metadata = $chunks->pluck('document_id')->unique()->map(fn (string $documentId) => [
@@ -177,11 +178,21 @@ class NotebookService
                 if ($answerResponse->failed() || ! is_string($reply) || trim($reply) === '') {
                     throw new RuntimeException('Dịch vụ trả lời tài liệu tạm thời không khả dụng.', 503);
                 }
-                $answer = $reply;
-                $citations = $chunks->map(fn (NotebookDocumentChunk $chunk) => [
-                    'document_id' => $chunk->document_id, 'filename' => $names[$chunk->document_id]->original_filename,
-                    'page' => $chunk->page,
-                ])->unique(fn (array $citation) => $citation['document_id'].'|'.$citation['page'])->values()->all();
+                $used = [];
+                $answer = preg_replace_callback('/\[source:([^\]]+)\]/', function (array $match) use ($chunks, $names, &$used): string {
+                    $chunk = $chunks->firstWhere('id', $match[1]);
+                    if (! $chunk) return '';
+                    if (! isset($used[$chunk->id])) {
+                        $used[$chunk->id] = [
+                            'number' => count($used) + 1, 'chunk_id' => $chunk->id,
+                            'document_id' => $chunk->document_id,
+                            'filename' => $names[$chunk->document_id]->original_filename,
+                            'excerpt' => $chunk->content,
+                        ];
+                    }
+                    return '['.$used[$chunk->id]['number'].']';
+                }, $reply);
+                $citations = array_values($used);
             }
         }
 

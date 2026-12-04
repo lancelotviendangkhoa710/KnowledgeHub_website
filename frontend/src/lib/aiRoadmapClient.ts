@@ -72,7 +72,7 @@ export interface NotebookDocument {
 
 export interface NotebookQueryResult {
   answer: string;
-  citations: Array<{ document_id: string; filename: string; page: number }>;
+  citations: Array<{ number: number; chunk_id: string; document_id: string; filename: string; excerpt: string }>;
   chat_history: AIMessage[];
   conversation_title: string | null;
 }

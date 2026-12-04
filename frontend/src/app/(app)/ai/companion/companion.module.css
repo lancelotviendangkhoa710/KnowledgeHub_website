@@ -254,3 +254,14 @@
   .list { transition: none; }
   .dots i, .spinner, .spinnerSmall { animation-duration: 2s; }
 }
+.conversationHead { flex: 1; min-width: 0; max-width: none; justify-content: space-between; }
+.chatHeading { text-align: left; }
+.drawerModeToggle { display: flex; gap: 4px; padding: 5px; border-radius: 14px; background: #eef2ff; border-color: #dce3fb; }
+.drawerModeToggle button { flex: 1; min-height: 42px; font-size: 14px; font-weight: 600; border-radius: 10px; }
+.drawerModeToggle .modeToggleActive { background: #283fe0 !important; box-shadow: 0 3px 9px #283fe026; }
+.botTxt :global(.citationAnchor) { display: inline-block; position: relative; }
+.botTxt :global(.citationAnchor button) { border: 0; padding: 1px 4px; color: #243ed0; background: #e9edff; border-radius: 5px; font: inherit; font-size: .8em; cursor: pointer; }
+.botTxt :global(.citationBubble) { display: none; position: absolute; bottom: 100%; left: 0; width: min(300px, 65vw); max-height: 260px; overflow: auto; padding: 14px; background: var(--surface, white); color: var(--ink, #17223b); border: 1px solid var(--line, #dce2ed); border-radius: 12px; box-shadow: 0 8px 30px #15244026; z-index: 20; font-size: 14px; font-weight: normal; line-height: 1.6; white-space: pre-wrap; }
+.botTxt :global(.citationBubble strong), .botTxt :global(.citationBubble span) { display: block; }
+.botTxt :global(.citationBubble strong) { margin-bottom: 8px; overflow-wrap: anywhere; }
+.botTxt :global(.citationAnchor:hover .citationBubble), .botTxt :global(.citationAnchor:focus-within .citationBubble) { display: block; }

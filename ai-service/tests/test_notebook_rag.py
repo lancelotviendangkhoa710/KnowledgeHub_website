@@ -75,6 +75,8 @@ class NotebookRagTests(unittest.IsolatedAsyncioTestCase):
         prompt = model.return_value.ainvoke.call_args.args[0][1].content
         self.assertIn('"one.pdf"', prompt)
         self.assertIn('"two.pdf"', prompt)
+        self.assertIn('[source:0]', prompt)
+        self.assertIn('[source:1]', prompt)
         self.assertNotIn('chunk_count', prompt)
         system_prompt = model.return_value.ainvoke.call_args.args[0][0].content
         self.assertIn('Never mention internal technical terms', system_prompt)

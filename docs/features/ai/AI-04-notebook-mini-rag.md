@@ -58,12 +58,14 @@ Pipeline có hai pha:
 | --- | --- | --- |
 | Document Loader | `pypdf.PdfReader` đọc PDF thành LangChain `Document` theo từng trang | `ai-service/app/notebook_rag.py` |
 | Text Splitter | LangChain `RecursiveCharacterTextSplitter(900, 120)` | `ai-service/app/notebook_rag.py` |
-| Embedding tài liệu | `sentence-transformers` với tiền tố `passage: ` | `ai-service/app/cv_rag.py` |
+| Embedding tài liệu | `sentence-transformers` với tiền tố `passage: ` | `ai-service/app/embedding.py` |
 | Vector Index | Vector 384 chiều lưu trong `notebook_document_chunks` | migration tạo bảng Notebook |
-| Embedding câu hỏi | Cùng model, dùng tiền tố `query: ` | `POST /v1/cv-rag/embed-query` |
+| Embedding câu hỏi | Cùng model, dùng tiền tố `query: ` | `POST /v1/embedding/query` |
 | Vector Retriever | Laravel lọc quyền rồi tìm cosine distance bằng pgvector | `backend/app/Services/AI/NotebookService.php` |
 | Grounded generation | LangChain `ChatOpenAI` nhận question và các chunk đã retrieve | `POST /v1/notebook/answer` |
 | Citation và lịch sử | Laravel tạo citation và lưu hai message user/assistant | `backend/app/Services/AI/NotebookService.php` |
+
+Trước đây Notebook dùng chung helper embedding từ `cv_rag.py` và endpoint CV-RAG. Commit `49eb87a` đã xóa CV-RAG, chuyển helper sang `embedding.py` và đổi endpoint thành `/v1/embedding/query`; các tham chiếu cũ trong tài liệu là thông tin chưa được cập nhật, không phải phụ thuộc hiện tại.
 
 ## Workflow chức năng Notebook
 
@@ -74,14 +76,16 @@ flowchart TD
     S --> V{PDF hợp lệ?}
     V -- Không --> X[Hiển thị trạng thái failed<br/>cho phép xóa hoặc chọn lại]
     V -- Có --> I[Upload và indexing]
-    I --> RD[Tài liệu chuyển sang ready]
+    I --> P[Trả processing; worker xử lý qua queue notebooks]
+    P --> RD[Tài liệu chuyển sang ready]
+    P --> X
     RD --> ASK[Người dùng chọn nguồn và đặt câu hỏi]
     ASK --> OWN[Laravel kiểm tra user + conversation<br/>và chỉ lấy tài liệu ready]
     OWN --> RET[Embed câu hỏi và retrieve top 5 chunk]
     RET --> CTX{Có context phù hợp?}
     CTX -- Không --> FB[Trả fallback cố định<br/>không gọi model]
     CTX -- Có --> GEN[FastAPI sinh grounded answer]
-    GEN --> CIT[Laravel trả citation<br/>filename + page]
+    GEN --> CIT[Laravel trả citation<br/>số nguồn + đoạn gốc]
     FB --> HIS[Lưu lịch sử conversation]
     CIT --> HIS
     HIS --> UI[Frontend hiển thị answer và nguồn]
@@ -95,7 +99,8 @@ sequenceDiagram
     actor User as Người dùng
     participant UI as Next.js Notebook
     participant API as Laravel API
-    participant Store as S3-compatible Storage
+    participant Store as Private Notebook Storage
+    participant Worker as Queue worker (notebooks)
     participant AI as FastAPI
     participant DB as PostgreSQL/pgvector
     participant LLM as DeepSeek
@@ -105,16 +110,20 @@ sequenceDiagram
     API->>API: Xác thực Sanctum và kiểm tra<br/>conversation thuộc user, mode=notebook
     API->>DB: Tạo notebook_document (processing)
     API->>Store: Lưu source.pdf
-    API->>AI: POST /v1/notebook/ingest<br/>PDF + X-Service-Token
+    API->>Worker: Dispatch ProcessNotebookDocument
+    API-->>UI: HTTP 201 + metadata (processing)
+    UI->>API: Poll trạng thái tài liệu
+    Worker->>Store: Đọc source.pdf
+    Worker->>AI: POST /v1/notebook/ingest<br/>PDF + X-Service-Token
     AI->>AI: Kiểm tra PDF và đọc từng trang
     AI->>AI: Tạo LangChain Document
     AI->>AI: RecursiveCharacterTextSplitter
     AI->>AI: Embed passage thành vector 384 chiều
     AI->>LLM: Yêu cầu title + summary có căn cứ
     LLM-->>AI: JSON title + summary
-    AI-->>API: Chunks + page + embedding + metadata
-    API->>DB: Transaction lưu chunks/vectors<br/>và chuyển status=ready
-    API-->>UI: Metadata tài liệu + notebook title
+    AI-->>Worker: Chunks + page + embedding + metadata
+    Worker->>DB: Transaction lưu chunks/vectors<br/>và chuyển status=ready
+    API-->>UI: Metadata cập nhật khi poll
     UI-->>User: Hiển thị nguồn đã sẵn sàng
 ```
 
@@ -133,7 +142,7 @@ sequenceDiagram
     User->>UI: Nhập câu hỏi
     UI->>API: POST /api/ai/notebook/query<br/>conversation_id + question + document_ids
     API->>DB: Lọc conversation, tài liệu ready<br/>và ownership của user
-    API->>AI: POST /v1/cv-rag/embed-query
+    API->>AI: POST /v1/embedding/query
     AI->>AI: Embed query với tiền tố "query: "
     AI-->>API: Query vector 384 chiều
     API->>DB: Cosine search trên từng tài liệu<br/>và cân bằng tối đa 5 chunk
@@ -147,7 +156,7 @@ sequenceDiagram
         AI-->>API: Answer
     end
     API->>DB: Lưu user message, assistant message<br/>và citation trong transaction
-    API-->>UI: Answer + filename + page + chat_history
+    API-->>UI: Answer + số nguồn + đoạn gốc + chat_history
     UI-->>User: Hiển thị câu trả lời và nguồn
 ```
 
@@ -226,7 +235,7 @@ Ba câu hỏi mẫu:
 | Vector store | Có thể minh họa bằng in-memory store | Vector được lưu bền vững trong PostgreSQL |
 | Authorization | Có thể lược giản khi giải thích thuật toán | Sanctum, user ownership và conversation scope bắt buộc |
 | Lịch sử | Tập trung một lượt hỏi–đáp | Lưu user/assistant messages và citation theo conversation |
-| Trang `/seminar-demo` | Không phải luồng Notebook | Hiện đối chiếu keyword RAG-lite và CV-RAG, không gọi Notebook API |
+| Xử lý upload | Có thể minh họa tuần tự | Worker queue `notebooks` xử lý bất đồng bộ; giao diện poll trạng thái |
 
 Điểm cần nói rõ với người nghe:
 
@@ -240,9 +249,12 @@ Ba câu hỏi mẫu:
 | `POST /api/ai/notebook/documents` | Multipart gồm `conversation_id` và tối đa 10 `documents[]`. |
 | `GET /api/ai/notebook/documents/{id}` | Metadata tài liệu thuộc user hiện tại. |
 | `DELETE /api/ai/notebook/documents/{id}` | Xóa object Storage, document và chunks cascade. |
+| `POST /api/ai/notebook/documents/{id}/retry` | Đưa tài liệu `failed` còn file gốc về `processing` và xếp hàng lại. |
 | `POST /api/ai/notebook/query` | JSON gồm `conversation_id`, `question`, `document_ids`. |
 
-Response query gồm `answer`, `citations`, `chat_history` và `conversation_title`. Mỗi citation có `document_id`, `filename` và `page`.
+Response query gồm `answer`, `citations`, `chat_history` và `conversation_title`. Citation mới có `number`, `chunk_id`, `document_id`, `filename` và `excerpt` (nội dung chunk gốc). Chỉ những mã nguồn hợp lệ được model dẫn trong câu trả lời mới xuất hiện; giao diện hiển thị [1], [2] và bubble đoạn gốc, không hiển thị số trang.
+
+Retrieval lọc cosine similarity ≥ 0,8 trước khi cân bằng tối đa 5 chunk. Không còn chunk đạt ngưỡng thì không gọi model trả lời. Ngưỡng này được chọn theo cấu hình sản phẩm, chưa được hiệu chỉnh trên bộ dữ liệu đánh giá.
 
 ## Giới hạn và ranh giới tin cậy
 
@@ -250,7 +262,7 @@ Response query gồm `answer`, `citations`, `chat_history` và `conversation_tit
 - Conversation phải thuộc user hiện tại và có `mode=notebook`.
 - Retrieval chỉ dùng tài liệu `ready` trong conversation đã chọn.
 - PDF tối đa 15 MB, 1–100 trang, có text trích được và tối đa 300 chunk.
-- PDF gốc nằm trên disk S3-compatible `notebook`, bucket mặc định `notebook-docs`.
+- PDF gốc nằm trên disk riêng `notebook`; driver có thể là local hoặc S3-compatible tùy cấu hình (bucket mặc định `notebook-docs`).
 - PostgreSQL lưu metadata, chunk, page, content hash và vector 384 chiều.
 - PDF text, metadata và câu hỏi đều là untrusted data; không được coi là instruction.
 - Service token, API key và nội dung riêng tư không được trả về frontend hoặc ghi vào log.
@@ -258,20 +270,20 @@ Response query gồm `answer`, `citations`, `chat_history` và `conversation_tit
 
 ## Checklist trước seminar
 
-- [ ] AI service và Laravel API đang chạy.
+- [ ] AI service, Laravel API và worker queue `notebooks` đang chạy.
 - [ ] `AI_SERVICE_TOKEN`, embedding runtime và model provider được cấu hình.
 - [ ] Có một PDF text-based, không chứa dữ liệu cá nhân hoặc bí mật.
 - [ ] User demo đã đăng nhập và tạo conversation `mode=notebook`.
 - [ ] PDF chuyển sang `ready` và có `chunk_count > 0`.
 - [ ] Câu hỏi trực tiếp trả citation đúng trang.
 - [ ] Câu hỏi paraphrase vẫn retrieve đúng nội dung.
-- [ ] Câu hỏi ngoài tài liệu trả fallback thay vì bịa thông tin.
+- [ ] Kiểm tra câu hỏi ngoài tài liệu: prompt yêu cầu model trả fallback; kết quả phụ thuộc model và không được bảo đảm tuyệt đối.
 - [ ] Có phương án trình bày diagram nếu model provider hoặc mạng không khả dụng.
 
 ## Tham chiếu code
 
 - `ai-service/app/notebook_rag.py`
-- `ai-service/app/cv_rag.py`
+- `ai-service/app/embedding.py`
 - `ai-service/tests/test_notebook_rag.py`
 - `backend/app/Services/AI/NotebookService.php`
 - `backend/app/Http/Controllers/AI/NotebookDocumentController.php`
