@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,13 @@ Route::post('/auth/email/verification-notification', [EmailVerificationControlle
     ->middleware('turnstile');
 Route::post('/auth/email/verify', [EmailVerificationController::class, 'verify'])
     ->name('verification.verify');
+
+// Identity/Auth - TEAM_MEMBER_A (AUTH-09 password recovery)
+Route::post('/auth/forgot-password', [PasswordResetController::class, 'forgot'])
+    ->middleware('turnstile');
+Route::post('/auth/reset-password/check', [PasswordResetController::class, 'check'])
+    ->name('password.check');
+Route::post('/auth/reset-password', [PasswordResetController::class, 'reset']);
 
 // Identity/Auth - TEAM_MEMBER_A (AUTH-02 profile)
 Route::middleware('auth:sanctum')->prefix('me')->group(function () {
