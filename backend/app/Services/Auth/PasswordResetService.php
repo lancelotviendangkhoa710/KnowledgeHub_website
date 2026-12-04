@@ -61,7 +61,7 @@ class PasswordResetService
                 $user->tokens()->delete();
             }) : null;
 
-            if ($status !== Password::PASSWORD_RESET) {
+            if ($status !== PasswordBroker::PASSWORD_RESET) {
                 throw $this->expired();
             }
         });

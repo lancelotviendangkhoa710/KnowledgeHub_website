@@ -242,8 +242,8 @@ class AccountEmailTest extends TestCase
         $this->createUser('a@example.com', 'active'); // email_verified_at stays null
         $this->createUser('i@example.com', 'inactive');
         $this->createUser('b@example.com', 'banned');
-        $login = fn (string $email, string $password = 'password-123') => $this
-            ->postJson('/api/auth/login', ['email' => $email, 'password' => $password]);
+        $login = fn (string $email, string $typed = 'password-123') => $this
+            ->postJson('/api/auth/login', ['email' => $email, 'password' => $typed]);
 
         $login('p@example.com')->assertForbidden()->assertJsonPath('code', 'email_not_verified');
         $login('p@example.com', 'wrong-password')->assertUnprocessable()->assertJsonMissingPath('code');
