@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <div className={`kh-wrap ${s.page}`}>
       <h1>Chính sách quyền riêng tư</h1>
-      <p className={s.updated}>Cập nhật ngày 04/12/2026</p>
+      <p className={s.updated}>Cập nhật ngày 05/12/2026</p>
       <p className={s.note}>KnowledgeHub là đồ án học phần, không phải sản phẩm thương mại. Trang này cho biết chúng tôi thu thập dữ liệu nào, dùng vào việc gì và bạn có những quyền gì với dữ liệu đó.</p>
       <article className={s.text}>
         <h2>Dữ liệu thu thập</h2>
@@ -39,10 +39,12 @@ export default function PrivacyPage() {
           <li>DeepSeek: khi bạn dùng trợ lý AI, câu hỏi, một phần lịch sử trò chuyện, ghi nhớ đã lưu và các đoạn trích từ tài liệu liên quan được gửi tới DeepSeek để tạo câu trả lời.</li>
           <li>YouTube: bài học có video sẽ tải trình phát từ YouTube ở chế độ tăng cường quyền riêng tư. Công cụ tạo khóa học của người đóng góp có thể gửi từ khóa tìm kiếm tới YouTube.</li>
           <li>Google: xử lý việc đăng nhập nếu bạn chọn đăng nhập bằng Google.</li>
+          <li>Gmail: gửi thư xác thực và thư đặt lại mật khẩu tới địa chỉ email của bạn.</li>
+          <li>Cloudflare Turnstile: kiểm tra yêu cầu đăng ký, đăng nhập và gửi thư không đến từ chương trình tự động.</li>
         </ul>
 
         <h2>Cookie</h2>
-        <p>Chúng tôi dùng cookie phiên để giữ bạn đăng nhập và cookie chống giả mạo yêu cầu. Trình duyệt của bạn cũng lưu một số thiết lập, ví dụ giao diện sáng tối và bản nháp đang soạn. Chúng tôi không dùng cookie quảng cáo hay công cụ theo dõi.</p>
+        <p>Chúng tôi dùng cookie phiên để giữ bạn đăng nhập và cookie chống giả mạo yêu cầu. Trình duyệt của bạn cũng lưu một số thiết lập, ví dụ giao diện sáng tối và bản nháp đang soạn. Ô CAPTCHA của Cloudflare có thể dùng cookie hoặc công nghệ tương tự để chống robot. Chúng tôi không dùng cookie quảng cáo hay công cụ theo dõi.</p>
 
         <h2>Quyền của bạn</h2>
         <p>Bạn có quyền xem, sửa và yêu cầu xóa dữ liệu của mình. Bạn sửa được hồ sơ trong trang Tài khoản và xóa được cuộc trò chuyện, tài liệu, ghi nhớ hoặc lộ trình trong ứng dụng. Ghi nhớ đã xóa không còn được trợ lý sử dụng nhưng bản ghi vẫn được giữ trong hệ thống.</p>
