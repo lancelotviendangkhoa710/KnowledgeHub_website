@@ -51,6 +51,10 @@ export default function SiteFooter() {
             </>
           )}
         </div>
+        <div>
+          <b>Thông tin</b>
+          <Link href="/privacy">Chính sách quyền riêng tư</Link>
+        </div>
       </nav>
     </div>
   );

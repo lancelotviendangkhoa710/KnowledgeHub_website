@@ -19,3 +19,8 @@
 }
 
 .sources { flex-shrink: 0; }
+
+.formula .sources :global(.citationBubble) {
+  left: auto;
+  right: 0;
+}

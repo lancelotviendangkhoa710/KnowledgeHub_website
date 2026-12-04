@@ -282,6 +282,11 @@ body[data-screen="dang-nhap"] .nav,body[data-screen="dang-nhap"] .studio,body[da
 .sec-h a{margin-left:auto;color:var(--brand);font-weight:500;font-size:14px}
 .sec-h a:hover{text-decoration:underline}
 .pg-end{padding-bottom:72px}
+.policy .ph p.upd{color:var(--ink-3);font-size:14px;margin-top:10px}
+.policy .note{margin-top:20px;max-width:68ch;padding:14px 16px;border-radius:var(--r-card);background:var(--surface-2);color:var(--ink-2);font-size:14px}
+.policy .prose{margin-top:8px}
+.policy .prose h2{font-size:22px}
+.policy .prose a{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
 
 /* Form */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
@@ -1407,12 +1412,43 @@ body[data-screen="quen-mat-khau"] .top .wrap,body[data-screen="dat-lai-mat-khau"
   </div>
 </main>
 
+<!-- ============ CHÍNH SÁCH QUYỀN RIÊNG TƯ ============ -->
+<main class="screen policy" id="s-quyen-rieng-tu">
+  <div class="wrap">
+    <div class="ph"><h1>Chính sách quyền riêng tư</h1><p class="upd">Cập nhật ngày 04/12/2026</p></div>
+    <p class="note">KnowledgeHub là đồ án học phần, không phải sản phẩm thương mại. Trang này cho biết chúng tôi thu thập dữ liệu nào, dùng vào việc gì và bạn có những quyền gì với dữ liệu đó.</p>
+    <article class="prose">
+      <h2 id="pr-thu-thap">Dữ liệu thu thập</h2>
+      <p>Chữ mẫu. Khi bạn tạo tài khoản, chúng tôi lưu tên và địa chỉ email. Mật khẩu chỉ được lưu ở dạng đã băm, không ai đọc được mật khẩu gốc.</p>
+      <ul><li>Thông tin tài khoản: tên, email, ảnh hồ sơ nếu bạn đăng nhập bằng Google.</li><li>Dữ liệu học tập: khóa học đã lưu, tiến độ, lộ trình của bạn.</li><li>Nội dung trò chuyện và ghi nhớ của trợ lý AI.</li><li>Nhật ký kỹ thuật để xử lý lỗi.</li></ul>
+      <h2 id="pr-muc-dich">Mục đích sử dụng</h2>
+      <p>Chữ mẫu. Dữ liệu dùng để đăng nhập, lưu tiến độ học, gợi ý bước học tiếp theo và giữ an toàn cho hệ thống. Chúng tôi không dùng dữ liệu cho quảng cáo.</p>
+      <h2 id="pr-noi-luu">Nơi lưu trữ</h2>
+      <p>Chữ mẫu. Dữ liệu được lưu trong cơ sở dữ liệu và máy chủ mà nhóm đang dùng để triển khai. Tên nhà cung cấp cụ thể sẽ ghi theo cấu hình thật.</p>
+      <h2 id="pr-thoi-gian">Thời gian lưu và xóa tài khoản</h2>
+      <p>Chữ mẫu. Dữ liệu được giữ trong thời gian tài khoản còn hoạt động. Bạn có thể xóa tài khoản trong trang Tài khoản, hoặc gửi yêu cầu qua email ở mục Liên hệ.</p>
+      <h2 id="pr-google">Đăng nhập bằng Google</h2>
+      <p>Chữ mẫu. Khi bạn đăng nhập bằng Google, chúng tôi chỉ nhận email, tên và ảnh hồ sơ. Chúng tôi không đọc hay thay đổi dữ liệu nào khác trong tài khoản Google của bạn, và không chia sẻ dữ liệu này cho bên thứ ba vì mục đích quảng cáo.</p>
+      <h2 id="pr-ben-thu-ba">Dịch vụ bên thứ ba</h2>
+      <ul><li>Cloudflare Turnstile: kiểm tra yêu cầu không đến từ chương trình tự động.</li><li>Dịch vụ gửi thư: gửi thư xác thực và thư đặt lại mật khẩu.</li><li>Dịch vụ AI: xử lý câu hỏi bạn gửi cho trợ lý.</li></ul>
+      <h2 id="pr-cookie">Cookie</h2>
+      <p>Chữ mẫu. Chúng tôi dùng cookie phiên để giữ bạn đăng nhập và cookie của Turnstile để chống robot. Chúng tôi không dùng cookie quảng cáo hay theo dõi.</p>
+      <h2 id="pr-quyen">Quyền của bạn</h2>
+      <p>Chữ mẫu. Bạn có quyền xem, sửa và xóa dữ liệu của mình. Phần lớn có thể làm ngay trong trang Tài khoản.</p>
+      <h2 id="pr-lien-he">Liên hệ</h2>
+      <p>Chữ mẫu. Mọi câu hỏi về dữ liệu, gửi về <a href="mailto:lienhe@example.com">lienhe@example.com</a>.</p>
+    </article>
+    <div class="pg-end"></div>
+  </div>
+</main>
+
 <footer class="site-foot" id="foot">
   <div class="wrap">
     <div><a class="logo" href="#trang-chu"><svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#logo"/></svg><span>KnowledgeHub</span></a><p>Nền tảng học tập có chọn lọc, kèm trợ lý AI. Do đội ngũ nội dung KnowledgeHub vận hành.</p></div>
     <nav aria-label="Chân trang">
       <div><b>Học tập</b><a href="#khoa-hoc">Khóa học</a><a href="#lo-trinh">Lộ trình</a><a href="#tro-ly">Trợ lý AI</a></div>
       <div><b>Tài khoản</b><a href="#dang-nhap">Đăng nhập</a><a href="#da-luu">Đã lưu</a><a href="#tai-khoan">Tài khoản</a></div>
+      <div><b>Thông tin</b><a href="#quyen-rieng-tu">Chính sách quyền riêng tư</a></div>
     </nav>
   </div>
 </footer>
@@ -1626,7 +1662,7 @@ var first=true;
 function route(){
   var h=(location.hash||'').slice(1), anchor=null;
   if(/^h[1-4]$/.test(h)){anchor=h;h='bai-hoc'}
-  if(['trang-chu','khoa-hoc','bai-hoc','tro-ly','dang-nhap','lo-trinh','lo-trinh-cua-toi','da-luu','tai-khoan','studio','quan-tri','soan-khoa-hoc','lich-su-phien-ban','quen-mat-khau','dat-lai-mat-khau','xac-thuc-email','thu-email'].indexOf(h)<0) h='trang-chu';
+  if(['trang-chu','khoa-hoc','bai-hoc','tro-ly','dang-nhap','lo-trinh','lo-trinh-cua-toi','da-luu','tai-khoan','studio','quan-tri','soan-khoa-hoc','lich-su-phien-ban','quen-mat-khau','dat-lai-mat-khau','xac-thuc-email','thu-email','quyen-rieng-tu'].indexOf(h)<0) h='trang-chu';
   document.body.dataset.screen=h;
   $$('.screen').forEach(function(s){s.classList.toggle('on',s.id==='s-'+h)});
   $$('.nav a').forEach(function(a){var key=({'bai-hoc':'khoa-hoc','lich-su-phien-ban':'khoa-hoc','lo-trinh-cua-toi':'lo-trinh','soan-khoa-hoc':'studio'})[h]||h;var on=a.dataset.nav===key;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
