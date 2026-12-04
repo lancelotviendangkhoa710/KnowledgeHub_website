@@ -47,7 +47,8 @@ KnowledgeHub is a **curated learning platform**, not a social or user-generated-
 ### A – Identity
 | Table | Responsibility |
 |-------|---------------|
-| `users` | Accounts. Soft-deletable. Email unique per active account. |
+| `users` | Accounts. Soft-deletable. Email unique per active account. `has_password` (boolean, NOT NULL, default true) is false for Google-only accounts. |
+| `password_reset_tokens` | Laravel password broker: `email` (PK), hashed `token`, `created_at` timestamptz. Framework-defined shape, so no UUID PK or FK. |
 | `roles` | Named roles. Seeded: `user`, `contributor`, `admin`. |
 | `user_roles` | Many-to-many join. Composite PK = uniqueness. |
 
@@ -268,12 +269,14 @@ Planned: full-text search, pgvector, article analytics, notifications, audit log
 | 16 | CV-02 migration | Add owner-scoped `user_cvs` metadata, RLS and active-CV partial unique index |
 | 17 | 2026-11-15-000001 | Add `user_cvs.assessment`, `ai_agent_approvals`, and `ai_cv_confirmations` for bounded agent workflows |
 | 18 | 2026-11-21-000003 | Persist Notebook title/summary and add `processing` CV-RAG state |
+| 19 | 2026-12-04-000001 | `password_reset_tokens` (AUTH-09) |
+| 20 | 2026-12-05-000001 | Add `users.has_password` and backfill Google-only accounts (AUTH-09) |
 
 > `article_reviews` table exists in migration 000006 (old model). It will be dropped in a future
 > migration once the team approves the schema cleanup task. Until then it is dormant — no application
 > code should reference it.
 
-Total active conceptual tables: 25 (26 in DB until `article_reviews` is formally dropped)
+Total active conceptual tables: 26 (27 in DB until `article_reviews` is formally dropped)
 
 ---
 

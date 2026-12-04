@@ -18,6 +18,7 @@ erDiagram
         string name
         string email "unique partial (deleted_at IS NULL)"
         string password "hash only"
+        boolean has_password "false = Google-only"
         string status "active|inactive|banned|pending"
         timestamptz email_verified_at
         timestamptz created_at
@@ -34,6 +35,11 @@ erDiagram
     user_roles {
         uuid user_id PK,FK
         uuid role_id PK,FK
+        timestamptz created_at
+    }
+    password_reset_tokens {
+        string email PK "matches users.email, no FK"
+        string token "hashed"
         timestamptz created_at
     }
     users ||--o{ user_roles : "holds"

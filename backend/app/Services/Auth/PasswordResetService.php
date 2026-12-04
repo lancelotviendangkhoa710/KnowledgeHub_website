@@ -58,7 +58,7 @@ class PasswordResetService
 
             $status = $active ? Password::broker()->reset($credentials, function (User $user, string $password): void {
                 // The new hash ends cookie sessions (Sanctum AuthenticateSession).
-                $user->forceFill(['password' => $password])->save();
+                $user->forceFill(['password' => $password, 'has_password' => true])->save();
                 $user->tokens()->delete();
             }) : null;
 

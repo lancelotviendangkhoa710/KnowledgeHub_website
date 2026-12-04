@@ -47,11 +47,10 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class, 'user_roles');
     }
 
-    // shortcut: nothing records the sign-up method; only Google sets email_verified_at at creation. Add a column when a schema change is approved.
     public function isGoogleOnly(): bool
     {
-        return $this->email_verified_at !== null && $this->created_at !== null
-            && abs($this->created_at->diffInSeconds($this->email_verified_at)) <= 1;
+        // Strict: a just-created model has no value loaded and means the database default (true).
+        return $this->has_password === false;
     }
 
     /**
@@ -63,6 +62,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'has_password' => 'boolean',
             'password' => 'hashed',
         ];
     }

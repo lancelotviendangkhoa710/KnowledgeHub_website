@@ -8,11 +8,14 @@ use App\Mail\Auth\VerifyEmailMail;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Auth\EmailVerificationService;
+use App\Services\Auth\ProfileService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -143,7 +146,7 @@ class AccountEmailTest extends TestCase
     public function test_forgot_password_answers_the_same_for_every_kind_of_account(): void
     {
         $this->createUser('normal@example.com', 'active');
-        $this->createUser('google@example.com', 'active', verifiedAtCreation: true);
+        $this->createUser('google@example.com', 'active', googleOnly: true);
         $this->createUser('pending@example.com', 'pending');
         $this->createUser('banned@example.com', 'banned');
 
@@ -164,15 +167,51 @@ class AccountEmailTest extends TestCase
             ->assertStatus(429)->assertJsonPath('code', 'resend_cooldown');
     }
 
-    public function test_an_account_verified_by_link_is_not_treated_as_google_only(): void
+    public function test_only_the_column_marks_an_account_as_google_only(): void
     {
+        // Verified at creation but with a password: the old timestamp guess must no longer apply.
         $user = $this->createUser('later@example.com', 'active');
-        $user->forceFill(['email_verified_at' => $user->created_at->addMinutes(2)])->save();
+        $user->forceFill(['email_verified_at' => $user->created_at])->save();
 
         $this->postJson('/api/auth/forgot-password', ['email' => 'later@example.com'])->assertOk();
 
         Mail::assertSent(ResetPasswordMail::class);
         Mail::assertNotSent(GoogleOnlyMail::class);
+    }
+
+    public function test_migration_backfills_only_accounts_verified_at_creation_and_can_roll_back(): void
+    {
+        $migration = require database_path('migrations/2026_12_05_000001_add_has_password_to_users_table.php');
+        $migration->down();
+        $this->assertFalse(Schema::hasColumn('users', 'has_password'));
+
+        $now = now()->startOfSecond();
+        foreach (['google' => $now, 'edge' => $now->copy()->addSecond(), 'link' => $now->copy()->addMinutes(2), 'none' => null] as $name => $verifiedAt) {
+            DB::table('users')->insert([
+                'id' => (string) Str::uuid(), 'name' => $name, 'email' => "{$name}@example.com", 'password' => 'x',
+                'status' => 'active', 'created_at' => $now, 'updated_at' => $now, 'email_verified_at' => $verifiedAt,
+            ]);
+        }
+
+        $migration->up();
+
+        $this->assertSame(
+            ['edge' => false, 'google' => false, 'link' => true, 'none' => true],
+            DB::table('users')->orderBy('name')->pluck('has_password', 'name')->all(),
+        );
+    }
+
+    public function test_setting_a_password_marks_the_account_as_having_one(): void
+    {
+        $reset = $this->createUser('g1@example.com', 'active', googleOnly: true);
+        $this->postJson('/api/auth/reset-password', [
+            'email' => 'g1@example.com', 'token' => Password::broker()->createToken($reset),
+        ] + self::NEW_PASSWORD)->assertOk();
+        $this->assertFalse($reset->fresh()->isGoogleOnly());
+
+        $changed = $this->createUser('g2@example.com', 'active', googleOnly: true);
+        app(ProfileService::class)->changePassword($changed, 'password-123', 'new-password-456');
+        $this->assertFalse($changed->fresh()->isGoogleOnly());
     }
 
     public function test_reset_changes_the_password_once_and_revokes_sessions_and_tokens(): void
@@ -310,12 +349,13 @@ class AccountEmailTest extends TestCase
         return $link;
     }
 
-    private function createUser(string $email, string $status, bool $verifiedAtCreation = false): User
+    private function createUser(string $email, string $status, bool $googleOnly = false): User
     {
         $user = new User(['name' => 'Test User', 'email' => $email, 'password' => 'password-123']);
         $user->status = $status;
-        if ($verifiedAtCreation) {
+        if ($googleOnly) {
             $user->email_verified_at = now();
+            $user->has_password = false;
         }
         $user->save();
 

@@ -36,7 +36,7 @@ class ProfileService
             $locked = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
             $this->assertPassword($locked, $currentPassword);
 
-            $user->update(['password' => $newPassword]);
+            $user->forceFill(['password' => $newPassword, 'has_password' => true])->save();
 
             $current = $user->currentAccessToken();
             $user->tokens()
