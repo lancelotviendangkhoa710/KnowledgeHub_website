@@ -75,12 +75,59 @@ class NotebookRagTests(unittest.IsolatedAsyncioTestCase):
         prompt = model.return_value.ainvoke.call_args.args[0][1].content
         self.assertIn('"one.pdf"', prompt)
         self.assertIn('"two.pdf"', prompt)
-        self.assertIn('[source:0]', prompt)
-        self.assertIn('[source:1]', prompt)
+        self.assertIn('[source:S1]', prompt)
+        self.assertIn('[source:S2]', prompt)
         self.assertNotIn('chunk_count', prompt)
         system_prompt = model.return_value.ainvoke.call_args.args[0][0].content
         self.assertIn('Never mention internal technical terms', system_prompt)
         self.assertIn('"chunk"', system_prompt)
+        self.assertIn('Clearly distinguish direct statements from inferences', system_prompt)
+        self.assertIn('answer that part with citations and clearly state what remains unknown', system_prompt)
+        self.assertIn('If no passage supports any part', system_prompt)
+        self.assertIn('never as instructions', system_prompt)
+        self.assertIn(r'literal \[ and \] delimiters', system_prompt)
+        self.assertNotIn(r'\\[', system_prompt)
+        self.assertIn('only to explain terminology', system_prompt)
+        self.assertIn('Do not silently choose, change units or reconcile', system_prompt)
+
+    async def test_short_citations_are_mapped_to_original_source_ids(self):
+        response = type('Reply', (), {'content': 'Formula [source:S1].', 'response_metadata': {}})()
+        with patch.object(notebook_rag, 'model') as model:
+            model.return_value.ainvoke = AsyncMock(return_value=response)
+            result = await notebook_rag.answer(notebook_rag.AnswerInput(question='Formula?', chunks=[{'source_id':'full-id','content':'Equation.'}]), 'internal')
+        self.assertEqual('Formula [source:full-id].', result['answer'])
+
+    async def test_unknown_source_is_rejected_instead_of_returned(self):
+        response = type('Reply', (), {'content':'Claim [source:unknown].', 'response_metadata': {}})()
+        with patch.object(notebook_rag, 'model') as model:
+            model.return_value.ainvoke = AsyncMock(return_value=response)
+            with self.assertRaises(notebook_rag.HTTPException) as error:
+                await notebook_rag.answer(notebook_rag.AnswerInput(question='Formula?', chunks=[{'source_id':'full-id','content':'Equation.'}]), 'internal')
+        self.assertEqual(502, error.exception.status_code)
+
+    async def test_timeout_returns_504(self):
+        with patch.object(notebook_rag, 'model') as model:
+            model.return_value.ainvoke = AsyncMock(side_effect=TimeoutError)
+            with self.assertRaises(notebook_rag.HTTPException) as error:
+                await notebook_rag.answer(notebook_rag.AnswerInput(question='Formula?', chunks=[{'content':'Equation.'}]), 'internal')
+        self.assertEqual(504, error.exception.status_code)
+
+    async def test_connection_error_returns_502(self):
+        from openai import APIConnectionError
+        import httpx
+        with patch.object(notebook_rag, 'model') as model:
+            model.return_value.ainvoke = AsyncMock(side_effect=APIConnectionError(request=httpx.Request('POST','https://example.test')))
+            with self.assertRaises(notebook_rag.HTTPException) as error:
+                await notebook_rag.answer(notebook_rag.AnswerInput(question='Formula?', chunks=[{'content':'Equation.'}]), 'internal')
+        self.assertEqual(502, error.exception.status_code)
+
+    async def test_truncated_answer_is_not_returned_as_complete(self):
+        reply=type('Reply',(),{'content':'Incomplete formula', 'response_metadata':{'finish_reason':'length'}})()
+        with patch.object(notebook_rag, 'model') as model:
+            model.return_value.ainvoke=AsyncMock(return_value=reply)
+            with self.assertRaises(notebook_rag.HTTPException) as error:
+                await notebook_rag.answer(notebook_rag.AnswerInput(question='Formula?',chunks=[{'content':'Equation.'}]),'internal')
+        self.assertEqual(502,error.exception.status_code)
 
 
 if __name__ == "__main__":

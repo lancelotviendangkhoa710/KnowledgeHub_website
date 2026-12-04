@@ -32,6 +32,8 @@ def embed(texts: list[str]) -> list[list[float]]:
 
 class QueryInput(BaseModel):
     query: str = Field(min_length=3, max_length=500)
+    expand: bool = False
+    titles: list[str] = Field(default_factory=list, max_length=50)
 
 
 @router.post("/query")
@@ -41,5 +43,10 @@ async def query(data: QueryInput, x_service_token: str | None = Header(default=N
         raise HTTPException(401, {"code": "unauthorized"})
     from asyncio import to_thread
 
-    vector = await to_thread(embed, ["query: " + data.query])
-    return {"model": MODEL, "revision": REVISION, "embedding": vector[0]}
+    queries = [{'text': data.query, 'terms': []}]
+    if data.expand:
+        from .notebook_search import search_queries
+        queries = await search_queries(data.query, [t[:255] for t in data.titles])
+    vectors = await to_thread(embed, ["query: " + q['text'] for q in queries])
+    return {"model": MODEL, "revision": REVISION, "embedding": vectors[0],
+            "queries": [q | {'embedding': v} for q, v in zip(queries, vectors)]}

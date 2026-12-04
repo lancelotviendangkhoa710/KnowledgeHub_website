@@ -223,7 +223,7 @@ class ConversationApiTest extends TestCase
             '*/v1/embedding/query' => Http::response(['embedding' => $vector]),
             '*/v1/notebook/answer' => function ($request) {
                 $source = collect($request['chunks'])->firstWhere('content', 'Exact original passage');
-                return Http::response(['answer' => 'Answer [source:'.$source['source_id'].'] [source:invented]']);
+                return Http::response(['answer' => 'Answer [source:'.$source['source_id'].']']);
             },
         ]);
         Sanctum::actingAs($owner);
@@ -231,20 +231,95 @@ class ConversationApiTest extends TestCase
             ->assertOk()->assertJsonCount(1, 'data.citations')
             ->assertJsonPath('data.citations.0.document_id', $first->id)
             ->assertJsonPath('data.citations.0.excerpt', 'Exact original passage')
-            ->assertJsonPath('data.answer', 'Answer [1] ');
+            ->assertJsonPath('data.answer', 'Answer [1]');
     }
 
-    public function test_notebook_below_similarity_threshold_skips_generation(): void
+    public function test_notebook_passes_below_old_threshold_to_answer_model(): void
+    {
+        config()->set('services.ai.url', 'http://ai-service:8000');
+        $owner = $this->createUser();
+        $notebook = $this->conversationFor($owner, 'Sources', 'notebook');
+        $query = array_fill(0, 384, 0.0);
+        $query[0] = 1.0;
+        $passage = $query;
+        $passage[0] = 0.75;
+        $passage[1] = sqrt(1 - 0.75 ** 2);
+        $this->readyDocument($owner, $notebook, 'paper.pdf', 'Relevant passage', $passage);
+        Http::fake([
+            '*/v1/embedding/query' => Http::response(['embedding' => $query]),
+            '*/v1/notebook/answer' => fn ($request) => Http::response(['answer' => 'Supported [source:'.$request['chunks'][0]['source_id'].']']),
+        ]);
+        Sanctum::actingAs($owner);
+        $this->postJson('/api/ai/notebook/query', ['conversation_id' => $notebook->id, 'question' => 'Which passage?'])
+            ->assertOk()->assertJsonPath('data.answer', 'Supported [1]')->assertJsonCount(1, 'data.citations');
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v1/notebook/answer') && $request['chunks'][0]['content'] === 'Relevant passage');
+    }
+
+    public function test_notebook_accepts_no_answer_from_model_for_unrelated_passages(): void
     {
         config()->set('services.ai.url', 'http://ai-service:8000');
         $owner = $this->createUser();
         $notebook = $this->conversationFor($owner, 'Sources', 'notebook');
         $this->readyDocument($owner, $notebook, 'unrelated.pdf', 'Unrelated', array_fill(0, 384, -0.1));
-        Http::fake(['*/v1/embedding/query' => Http::response(['embedding' => array_fill(0, 384, 0.1)])]);
+        Http::fake([
+            '*/v1/embedding/query' => Http::response(['embedding' => array_fill(0, 384, 0.1)]),
+            '*/v1/notebook/answer' => Http::response(['answer' => 'Không tìm thấy thông tin trong tài liệu đã chọn.']),
+        ]);
         Sanctum::actingAs($owner);
         $this->postJson('/api/ai/notebook/query', ['conversation_id' => $notebook->id, 'question' => 'Which passage?'])
-            ->assertOk()->assertJsonCount(0, 'data.citations');
-        Http::assertNotSent(fn ($request) => str_ends_with($request->url(), '/v1/notebook/answer'));
+            ->assertOk()->assertJsonPath('data.answer', 'Không tìm thấy thông tin trong tài liệu đã chọn.')->assertJsonCount(0, 'data.citations');
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v1/notebook/answer'));
+    }
+
+    public function test_notebook_hybrid_retrieval_keeps_equation_with_low_vector_score(): void
+    {
+        config()->set('services.ai.url', 'http://ai-service:8000');
+        $owner = $this->createUser();
+        $notebook = $this->conversationFor($owner, 'Paper', 'notebook');
+        $vector = array_fill(0, 384, 0.1);
+        $doc = $this->readyDocument($owner, $notebook, 'paper.pdf', 'Equation (17): forecast = change + previous observation', array_fill(0, 384, -0.1));
+        NotebookDocumentChunk::query()->create(['document_id'=>$doc->id,'position'=>1,'page'=>1,'content_hash'=>hash('sha256','Daily closing values.'),'content'=>'Daily closing values.','embedding'=>'['.implode(',',array_fill(0,384,-0.1)).']']);
+        foreach (range(2, 26) as $position) {
+            NotebookDocumentChunk::query()->create(['document_id'=>$doc->id,'position'=>$position,'page'=>2,'content_hash'=>hash('sha256', 'Other '.$position),'content'=>'Unrelated '.$position,'embedding'=>'['.implode(',', $vector).']']);
+        }
+        Http::fake([
+            '*/v1/embedding/query' => Http::response(['embedding'=>$vector,'queries'=>[['embedding'=>$vector,'terms'=>['(17)']]]]),
+            '*/v1/notebook/answer' => function ($request) {
+                $source = collect($request['chunks'])->first(fn ($c) => str_contains($c['content'], '(17)'));
+                $this->assertNotNull($source);
+                $this->assertTrue(collect($request['chunks'])->contains('content', 'Daily closing values.'));
+                return Http::response(['answer'=>'Formula [source:'.$source['source_id'].']']);
+            },
+        ]);
+        Sanctum::actingAs($owner);
+        $this->postJson('/api/ai/notebook/query', ['conversation_id'=>$notebook->id,'question'=>'Eq. (17)?'])
+            ->assertOk()->assertJsonPath('data.answer','Formula [1]');
+    }
+
+    public function test_notebook_unknown_citation_fails_without_saving_messages(): void
+    {
+        config()->set('services.ai.url', 'http://ai-service:8000');
+        $owner = $this->createUser();
+        $notebook = $this->conversationFor($owner, 'Paper', 'notebook');
+        $vector = array_fill(0,384,0.1);
+        $this->readyDocument($owner,$notebook,'paper.pdf','Source',$vector);
+        Http::fake(['*/v1/embedding/query'=>Http::response(['embedding'=>$vector]),'*/v1/notebook/answer'=>Http::response(['answer'=>'Claim [source:invented]'])]);
+        Sanctum::actingAs($owner);
+        $this->postJson('/api/ai/notebook/query',['conversation_id'=>$notebook->id,'question'=>'Explain'])->assertStatus(502);
+        $this->assertDatabaseMissing('messages',['conversation_id'=>$notebook->id]);
+    }
+
+    public function test_notebook_provider_timeout_returns_504_without_saving_messages(): void
+    {
+        config()->set('services.ai.url', 'http://ai-service:8000');
+        $owner=$this->createUser();
+        $notebook=$this->conversationFor($owner,'Paper','notebook');
+        $vector=array_fill(0,384,0.1);
+        $this->readyDocument($owner,$notebook,'paper.pdf','Source',$vector);
+        Http::fake(['*/v1/embedding/query'=>Http::response(['embedding'=>$vector]),'*/v1/notebook/answer'=>Http::response(['detail'=>['code'=>'notebook_answer_timeout']],504)]);
+        Sanctum::actingAs($owner);
+        $this->postJson('/api/ai/notebook/query',['conversation_id'=>$notebook->id,'question'=>'Explain'])->assertStatus(504);
+        $this->assertDatabaseMissing('messages',['conversation_id'=>$notebook->id]);
     }
 
     public function test_list_orders_conversations_newest_first(): void
