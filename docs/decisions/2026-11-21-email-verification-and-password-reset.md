@@ -43,6 +43,15 @@ Today a user who registers with email and password gets an account in status `pe
 - Tokens in links can leak through browser history or a forwarded email; the 60-minute single-use limit bounds this.
 - `config:cache` on Render reads env at start: changing `MAIL_*` needs a restart.
 
+## Update 2026-12-05: verification also needs the registration password
+
+This changes decisions 1, 2 and 3.
+
+- **Problem:** anyone could register another person's address with their own password. If the owner then clicked the verification email (or asked for a new one), the account became active with a password the other person knew.
+- **Now:** activating through a verification link also requires the password set at registration (10 wrong tries block for 15 minutes). The link alone only shows its state.
+- **Owner recovery:** "Forgot password" on a `pending` account sends a reset link instead of a verification email; a successful reset sets the new password, sets `email_verified_at` and makes the account `active`. `inactive` and `banned` are never changed.
+- **Cost:** one extra step for real users on the verification screen (needs an approved mockup before the frontend change).
+
 ## Alternatives Considered
 
 1. **Activate immediately without verification.** Simplest, but anyone can register with someone else's address and spam can not be tied to a real mailbox; rejected.

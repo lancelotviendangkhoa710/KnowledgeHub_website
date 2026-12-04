@@ -50,7 +50,9 @@ class AccountEmailTest extends TestCase
         $mail->assertSeeInHtml('Xác thực email')->assertSeeInText($mail->url);
         parse_str(parse_url($mail->url, PHP_URL_QUERY), $link);
 
-        $this->postJson('/api/auth/email/verify', $link)->assertOk()->assertJsonPath('data.result', 'verified');
+        $this->postJson('/api/auth/email/verify', $link)->assertUnprocessable()->assertJsonPath('code', 'password_required');
+        $this->postJson('/api/auth/email/verify', $link + ['password' => 'password-123'])
+            ->assertOk()->assertJsonPath('data.result', 'verified');
 
         $user = User::where('email', 'an@example.com')->firstOrFail();
         $this->assertSame('active', $user->status);
@@ -157,11 +159,12 @@ class AccountEmailTest extends TestCase
 
         $this->assertCount(1, array_unique($bodies, SORT_REGULAR));
         Mail::assertSentCount(3);
+        Mail::assertNotSent(VerifyEmailMail::class);
         Mail::assertSent(ResetPasswordMail::class, fn ($mail) => $mail->hasTo('normal@example.com')
             && str_starts_with($mail->url, 'http://localhost:3000/reset-password?token='));
         Mail::assertSent(GoogleOnlyMail::class, fn ($mail) => $mail->hasTo('google@example.com'));
-        Mail::assertSent(VerifyEmailMail::class, fn ($mail) => $mail->hasTo('pending@example.com'));
-        $this->assertDatabaseCount('password_reset_tokens', 1);
+        Mail::assertSent(ResetPasswordMail::class, fn ($mail) => $mail->hasTo('pending@example.com'));
+        $this->assertDatabaseCount('password_reset_tokens', 2);
 
         $this->postJson('/api/auth/forgot-password', ['email' => 'normal@example.com'])
             ->assertStatus(429)->assertJsonPath('code', 'resend_cooldown');
@@ -252,6 +255,39 @@ class AccountEmailTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withCredentials()->withUnencryptedCookie(config('session.cookie'), $cookie)->withHeaders(self::WEB)
             ->getJson('/api/me')->assertUnauthorized();
+    }
+
+    public function test_a_verification_link_alone_does_not_activate_a_pending_account(): void
+    {
+        // Someone else registered this address with a password the mailbox owner does not know.
+        $user = $this->createUser('victim@example.com', 'pending');
+        $link = $this->verificationLink($user);
+
+        foreach ([[], ['password' => ['password-123']]] as $extra) {
+            $this->postJson('/api/auth/email/verify', $link + $extra)->assertJsonPath('code', 'password_required');
+        }
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/auth/email/verify', $link + ['password' => 'guess-'.$i])
+                ->assertUnprocessable()->assertJsonPath('code', 'wrong_password');
+        }
+        $this->postJson('/api/auth/email/verify', $link + ['password' => 'password-123'])
+            ->assertStatus(429)->assertJsonPath('code', 'too_many_attempts');
+
+        $this->assertSame('pending', $user->fresh()->status);
+        $this->assertNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_the_mailbox_owner_takes_over_a_pending_account_by_resetting_the_password(): void
+    {
+        $user = $this->createUser('victim@example.com', 'pending');
+        $data = ['email' => 'victim@example.com', 'token' => Password::broker()->createToken($user)];
+
+        $this->postJson('/api/auth/reset-password/check', $data)->assertOk();
+        $this->postJson('/api/auth/reset-password', $data + self::NEW_PASSWORD)->assertOk();
+
+        $this->assertSame('active', $user->fresh()->status);
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->assertFalse(Hash::check('password-123', $user->fresh()->password));
     }
 
     public function test_changing_the_password_cancels_a_pending_reset_link(): void

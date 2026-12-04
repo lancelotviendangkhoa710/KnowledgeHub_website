@@ -7,6 +7,8 @@ use App\Mail\Auth\VerifyEmailMail;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
@@ -56,7 +58,9 @@ class EmailVerificationService
             throw AuthApiError::make('link_expired', 'Liên kết xác thực đã hết hạn.', 422);
         }
 
-        return DB::transaction(function () use ($query, $invalid): string {
+        $password = $link['password'] ?? null;
+
+        return DB::transaction(function () use ($query, $invalid, $password): string {
             // Locked so a concurrent admin status change is not overwritten.
             $user = User::query()->whereKey($query['id'])->lockForUpdate()->first();
             if (! $user || ! hash_equals(sha1($user->email), $query['hash'])) {
@@ -65,6 +69,11 @@ class EmailVerificationService
 
             if ($user->email_verified_at && $user->status !== 'pending') {
                 return 'already_verified';
+            }
+
+            // The mailbox alone is not enough: whoever registered may not be its owner.
+            if ($user->status === 'pending') {
+                $this->assertRegistrationPassword($user, $password);
             }
 
             $user->email_verified_at ??= now();
@@ -76,5 +85,23 @@ class EmailVerificationService
 
             return 'verified';
         });
+    }
+
+    private function assertRegistrationPassword(User $user, mixed $password): void
+    {
+        if (! is_string($password) || $password === '') {
+            throw AuthApiError::make('password_required', 'Nhập mật khẩu đã đặt khi đăng ký.', 422);
+        }
+
+        $key = 'verify-password:'.$user->id;
+        if (RateLimiter::tooManyAttempts($key, 10)) {
+            throw LoginAttempts::tooMany(RateLimiter::availableIn($key));
+        }
+        if (! Hash::check($password, $user->password)) {
+            RateLimiter::hit($key, 900);
+
+            throw AuthApiError::make('wrong_password', 'Mật khẩu không đúng.', 422);
+        }
+        RateLimiter::clear($key);
     }
 }
