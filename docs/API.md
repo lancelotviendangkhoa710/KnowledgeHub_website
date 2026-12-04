@@ -91,7 +91,7 @@ separate PR, and the endpoint sections after it describe the Bearer behavior.
 - **Lifetime**: idle timeout 30 minutes (renewed on activity, value to be confirmed)
   and absolute lifetime 12 hours; an expired session returns `401`. Personal access
   tokens expire after 720 minutes.
-- **Revocation**: password change, status change away from `active`, role change and
+- **Revocation**: password change, password reset, status change away from `active`, role change and
   account deletion end the affected user's other sessions and tokens, as they do for
   tokens today.
 - **Error format**: unchanged (`401` unauthenticated, `403` forbidden, `419` CSRF,
@@ -100,25 +100,52 @@ separate PR, and the endpoint sections after it describe the Bearer behavior.
 ### IMPLEMENTED - POST `/api/auth/register`
 
 Guest-only registration accepts `name`, `email`, `password`, and
-`password_confirmation`. Email is trimmed and lowercased before validation. A
-successful request returns `201` with `data.user` containing `id`, `name`,
-`email`, `status`, and `roles`; the new account has `status=pending` and only
-the `user` role. No token is issued. Requests that already carry an
+`password_confirmation` (and `captcha_token`, see AUTH-09). Email is trimmed and
+lowercased before validation. A successful request returns `201` with
+`data.email`; the new account has `status=pending`, only the `user` role, and is
+sent a verification email. No token is issued. Requests that already carry an
 authenticated credential are rejected with `403`. Validation failures return
 `422` with Laravel's `errors` object, including duplicate active emails.
 
 ### IMPLEMENTED - POST `/api/auth/login`
 
-Guest login accepts `email` and `password`. Only a non-deleted user with
+Guest login accepts `email`, `password` and, when asked for, `captcha_token`. Only a non-deleted user with
 `status=active` and a matching password receives `200` with `data.user` and a
 one-time plain token in `data.token`; the stored token is hashed. Invalid
-credentials and non-active accounts return `422` with a generic credentials
-error. Login is throttled: five attempts per minute per email + source IP pair,
+credentials and `inactive` or `banned` accounts return `422` with a generic
+credentials error. A `pending` account with the right password returns `403`
+`email_not_verified`. After 3 failures for one email and IP the request needs
+`captcha_token` (`422` `captcha_required`); the 10th failure locks that pair for
+15 minutes (`429` `too_many_attempts` with `retry_after`). Login is throttled: five attempts per minute per email + source IP pair,
 and twenty-five attempts per minute per public source IP (not applied to a private or
 internal address: behind a proxy that does not forward the client IP it stands for
 every visitor); a throttled request returns
 `429`. Requests that already carry an authenticated credential are rejected
-with `403`. Token expiration and activation delivery remain deferred decisions.
+with `403`.
+
+### IMPLEMENTED - Email verification and password recovery (AUTH-09)
+
+Public routes (Guest, User, Contributor and Admin alike); the signed link or the
+reset token is the proof. Success answers use `{status: "success", message, data}`.
+Errors use `{status: "error", code, message}`; validation errors use Laravel's
+`errors` object (`422`).
+
+| Method and path | Body | Success | Error codes |
+| --- | --- | --- | --- |
+| POST `/api/auth/email/verification-notification` | `email`, `captcha_token` | `202`, `data: null` | `captcha_failed`, `captcha_unavailable`, `resend_cooldown` |
+| POST `/api/auth/email/verify` | `id`, `hash`, `expires`, `signature` | `200`, `data.result`: `verified` or `already_verified` | `link_invalid`, `link_expired` (`422`) |
+| POST `/api/auth/forgot-password` | `email`, `captcha_token` | `200`, `data: null` | `captcha_failed`, `captcha_unavailable`, `resend_cooldown` |
+| POST `/api/auth/reset-password/check` | `email`, `token` | `200`, `data: null` | `link_expired` (`422`) |
+| POST `/api/auth/reset-password` | `email`, `token`, `password`, `password_confirmation` | `200`, `data: null` | `link_expired` (`422`) |
+
+- `captcha_failed` is `422`, `captcha_unavailable` is `503`. Registration takes the
+  same CAPTCHA. Without a secret on a local or test machine the check is off.
+- `resend_cooldown` is `429` with `retry_after`: one email per address and per
+  public IP every 60 seconds.
+- Resend and forgot-password answer the same whether or not the account exists.
+- Links last 60 minutes. A reset signs out other sessions and deletes tokens;
+  changing the password in the profile also cancels a pending reset link.
+- Verification never lifts `inactive` or `banned`.
 
 ### IMPLEMENTED - POST `/api/auth/logout`
 

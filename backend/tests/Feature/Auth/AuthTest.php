@@ -34,8 +34,8 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertCreated()
-            ->assertJsonPath('email', 'new@example.com')
-            ->assertJsonMissingPath('data');
+            ->assertJsonPath('data.email', 'new@example.com')
+            ->assertJsonMissingPath('data.user')->assertJsonMissingPath('data.token');
         $this->assertGuest('web');
         $this->assertSame(['user'], User::where('email', 'new@example.com')->firstOrFail()->roles->pluck('name')->all());
 

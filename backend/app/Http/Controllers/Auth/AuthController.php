@@ -35,8 +35,9 @@ class AuthController extends Controller
         defer(fn () => $this->verification->send($user));
 
         return response()->json([
+            'status' => 'success',
             'message' => 'Đã tạo tài khoản. Hãy mở thư xác thực để kích hoạt tài khoản.',
-            'email' => $user->email,
+            'data' => ['email' => $user->email],
         ], 201);
     }
 

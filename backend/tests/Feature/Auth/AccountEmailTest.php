@@ -50,14 +50,14 @@ class AccountEmailTest extends TestCase
         $mail->assertSeeInHtml('Xác thực email')->assertSeeInText($mail->url);
         parse_str(parse_url($mail->url, PHP_URL_QUERY), $link);
 
-        $this->postJson('/api/auth/email/verify', $link)->assertOk()->assertJsonPath('status', 'verified');
+        $this->postJson('/api/auth/email/verify', $link)->assertOk()->assertJsonPath('data.result', 'verified');
 
         $user = User::where('email', 'an@example.com')->firstOrFail();
         $this->assertSame('active', $user->status);
         $this->assertNotNull($user->email_verified_at);
         $this->assertGuest('web');
 
-        $this->postJson('/api/auth/email/verify', $link)->assertOk()->assertJsonPath('status', 'already_verified');
+        $this->postJson('/api/auth/email/verify', $link)->assertOk()->assertJsonPath('data.result', 'already_verified');
     }
 
     public function test_the_other_two_emails_render_in_html_and_text(): void
@@ -254,6 +254,26 @@ class AccountEmailTest extends TestCase
             ->getJson('/api/me')->assertUnauthorized();
     }
 
+    public function test_changing_the_password_cancels_a_pending_reset_link(): void
+    {
+        $user = $this->createUser('c@example.com', 'active');
+        $data = ['email' => 'c@example.com', 'token' => Password::broker()->createToken($user)];
+
+        app(ProfileService::class)->changePassword($user, 'password-123', 'changed-password-1');
+
+        $this->postJson('/api/auth/reset-password', $data + self::NEW_PASSWORD)
+            ->assertUnprocessable()->assertJsonPath('code', 'link_expired');
+        $this->assertTrue(Hash::check('changed-password-1', $user->fresh()->password));
+    }
+
+    public function test_a_non_string_email_is_a_validation_error(): void
+    {
+        foreach (['forgot-password', 'email/verification-notification', 'reset-password'] as $path) {
+            $this->postJson("/api/auth/{$path}", ['email' => ['x']])
+                ->assertUnprocessable()->assertJsonValidationErrors('email');
+        }
+    }
+
     public function test_expired_wrong_or_banned_reset_tokens_are_refused(): void
     {
         $user = $this->createUser('e@example.com', 'active');
@@ -338,7 +358,7 @@ class AccountEmailTest extends TestCase
             $login();
         }
 
-        $login()->assertStatus(429)->assertJsonPath('code', 'too_many_attempts')->assertJsonStructure(['retry_after']);
+        $login()->assertStatus(429)->assertHeader('Retry-After')->assertJsonPath('code', 'too_many_attempts')->assertJsonStructure(['retry_after']);
     }
 
     private function verificationLink(User $user): array

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\EmailRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Models\User;
 use App\Services\Auth\EmailCooldown;
 use App\Services\Auth\PasswordResetService;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,7 @@ class PasswordResetController extends Controller
 
     public function forgot(EmailRequest $request): JsonResponse
     {
+        $this->authorize('recoverAccess', User::class);
         $email = $request->validated('email');
         EmailCooldown::claim('forgot-password', $email, $request->ip());
 
@@ -35,6 +37,7 @@ class PasswordResetController extends Controller
 
     public function reset(ResetPasswordRequest $request): JsonResponse
     {
+        $this->authorize('recoverAccess', User::class);
         $this->passwords->reset($request->safe()->only(['email', 'token', 'password']));
 
         return $this->success('Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.');
@@ -42,6 +45,6 @@ class PasswordResetController extends Controller
 
     private function success(string $message): JsonResponse
     {
-        return response()->json(['status' => 'success', 'message' => $message]);
+        return response()->json(['status' => 'success', 'message' => $message, 'data' => null]);
     }
 }

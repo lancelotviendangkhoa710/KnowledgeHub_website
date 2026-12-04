@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
             $email = strtolower(trim((string) $request->input('email')));
             $ip = (string) $request->ip();
 
-            $refuse = fn (Request $request, array $headers) => LoginAttempts::tooMany((int) ($headers['Retry-After'] ?? 60))->getResponse();
+            $refuse = fn (Request $request, array $headers) => LoginAttempts::tooMany((int) ($headers['Retry-After'] ?? 60))->getResponse()->withHeaders($headers);
 
             $limits = [Limit::perMinute(5)->by('auth-login:account:'.$email.'|'.$ip)->response($refuse)];
 

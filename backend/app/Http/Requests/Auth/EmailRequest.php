@@ -14,7 +14,10 @@ class EmailRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['email' => strtolower(trim((string) $this->input('email')))]);
+        // Anything but a string is left for the validator to refuse.
+        if (is_string($email = $this->input('email'))) {
+            $this->merge(['email' => strtolower(trim($email))]);
+        }
     }
 
     public function rules(): array
