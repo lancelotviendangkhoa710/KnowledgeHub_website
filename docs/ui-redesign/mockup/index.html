@@ -1011,11 +1011,19 @@ body[data-screen="quen-mat-khau"] .top .wrap,body[data-screen="dat-lai-mat-khau"
   <div class="auth">
     <aside class="auth-art" aria-hidden="true" data-art></aside>
     <div class="auth-form">
-      <label class="state-sel auth-sel">Xem thử trạng thái <select class="sel" id="vfState" aria-label="Xem thử trạng thái của trang xác thực email"><option value="checking">Đang xác thực</option><option value="ok">Xác thực thành công</option><option value="expired">Liên kết hết hạn</option><option value="already">Đã xác thực trước đó</option><option value="resent">Đã gửi thư mới</option></select></label>
+      <label class="state-sel auth-sel">Xem thử trạng thái <select class="sel" id="vfState" aria-label="Xem thử trạng thái của trang xác thực email"><option value="checking">Đang kiểm tra liên kết</option><option value="password">Nhập mật khẩu</option><option value="wrong">Mật khẩu sai</option><option value="toomany">Thử quá nhiều lần</option><option value="ok">Xác thực thành công</option><option value="expired">Liên kết hết hạn</option><option value="already">Đã xác thực trước đó</option><option value="resent">Đã gửi thư mới</option></select></label>
       <div class="auth-box" id="vfChecking" role="status">
-        <h1>Đang xác thực email</h1>
+        <h1>Đang kiểm tra liên kết</h1>
         <p>Vui lòng đợi trong giây lát.</p>
       </div>
+      <form class="auth-box" id="vfPassword" hidden novalidate>
+        <h1>Xác thực email</h1>
+        <p>Nhập mật khẩu bạn đã đặt khi đăng ký tài khoản <b>an@truong.edu.vn</b> để xác nhận bạn là chủ tài khoản này.</p>
+        <div class="auth-alert err" id="vfAlert" role="alert" hidden></div>
+        <div class="field" id="vfPassField"><label for="vf-pass">Mật khẩu đã đặt khi đăng ký</label><input id="vf-pass" type="password" autocomplete="current-password" aria-describedby="vfAlert"></div>
+        <button class="btn" type="submit" id="vfBtn">Xác thực email</button>
+        <p class="sw">Quên mật khẩu, hoặc bạn không tạo tài khoản này? <a href="#quen-mat-khau" class="lnk">Đặt lại mật khẩu</a></p>
+      </form>
       <div class="auth-box" id="vfOk" hidden>
         <h1>Email đã được xác thực</h1>
         <p>Tài khoản của bạn đã được kích hoạt. Bạn có thể đăng nhập ngay.</p>
@@ -1808,11 +1816,17 @@ $('#rsForm').addEventListener('submit',function(e){e.preventDefault();var a=$('#
 
 /* Xác thực email */
 function vfState(v){
-  ['checking','ok','expired','already','resent'].forEach(function(k){var el=$('#vf'+k.charAt(0).toUpperCase()+k.slice(1));el.hidden=k!==v});
+  var box=(v==='wrong'||v==='toomany')?'password':v;
+  ['checking','password','ok','expired','already','resent'].forEach(function(k){var el=$('#vf'+k.charAt(0).toUpperCase()+k.slice(1));el.hidden=k!==box});
+  var a=$('#vfAlert'),fd=$('#vfPassField'),inp=$('#vf-pass');
+  a.hidden=true;a.textContent='';fd.classList.remove('bad');inp.removeAttribute('aria-invalid');$('#vfBtn').disabled=false;
+  if(v==='wrong'){a.hidden=false;a.textContent='Mật khẩu không đúng. Hãy nhập lại mật khẩu bạn đã đặt khi đăng ký.';fd.classList.add('bad');inp.setAttribute('aria-invalid','true')}
+  if(v==='toomany'){a.hidden=false;a.textContent='Bạn thử quá nhiều lần. Hãy đợi 15 phút rồi thử lại.';$('#vfBtn').disabled=true}
   $('#vfState').value=v;
 }
 $('#vfState').addEventListener('change',function(){vfState(this.value)});
 $('#vfExpired').addEventListener('submit',function(e){e.preventDefault();vfState('resent')});
+$('#vfPassword').addEventListener('submit',function(e){e.preventDefault();var p=$('#vf-pass');if(!p.value){p.focus();return}vfState(p.value==='sai'?'wrong':'ok');p.value=''});
 
 /* Ảnh nền của các trang xác thực lấy lại từ màn đăng nhập */
 $$('[data-art]').forEach(function(a){a.innerHTML=$('#s-dang-nhap .auth-art').innerHTML});
