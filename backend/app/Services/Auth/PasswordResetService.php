@@ -6,6 +6,7 @@ use App\Exceptions\Auth\AuthApiError;
 use App\Mail\Auth\GoogleOnlyMail;
 use App\Mail\Auth\ResetPasswordMail;
 use App\Models\User;
+use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
