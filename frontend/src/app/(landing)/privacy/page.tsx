@@ -3,8 +3,7 @@ import s from './privacy.module.css';
 
 export const metadata: Metadata = { title: 'Chính sách quyền riêng tư' };
 
-// Thay bằng email công khai của dự án trước khi merge.
-const CONTACT_EMAIL = '<EMAIL-LIEN-HE>';
+const CONTACT_EMAIL = 'knowledgehub.uit.vn@gmail.com';
 
 export default function PrivacyPage() {
   return (
