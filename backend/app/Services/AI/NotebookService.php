@@ -12,7 +12,6 @@ use RuntimeException;
 
 class NotebookService
 {
-    private const RETRIEVAL_LIMIT = 5;
 
     public function list(User $user, string $conversationId): Collection
     {
@@ -146,20 +145,12 @@ class NotebookService
         $citations = [];
 
         if ($documents->isNotEmpty()) {
-            $embeddingResponse = Http::withHeader('X-Service-Token', (string) config('services.ai.token'))
-                ->post(rtrim(AiServiceUrl::configured(), '/').'/v1/embedding/query', ['query' => $question]);
+            $embeddingResponse = $this->queryRequest('/v1/embedding/query', ['query' => $question, 'expand' => true, 'titles' => $documents->pluck('title')->filter()->values()->all()], 20);
             $vector = $embeddingResponse->json('embedding');
             if ($embeddingResponse->failed() || ! is_array($vector) || count($vector) !== 384) {
                 throw new RuntimeException('Dịch vụ tìm kiếm tài liệu tạm thời không khả dụng.', 503);
             }
-            $value = '['.implode(',', $vector).']';
-            $candidates = $documents->flatMap(fn (NotebookDocument $document) => NotebookDocumentChunk::query()
-                ->where('document_id', $document->id)->select('*')
-                ->selectRaw('1 - (embedding OPERATOR(extensions.<=>) ?::extensions.vector) AS similarity', [$value])
-                ->whereRaw('1 - (embedding OPERATOR(extensions.<=>) ?::extensions.vector) >= ?', [$value, 0.8])
-                ->orderByRaw('embedding OPERATOR(extensions.<=>) ?::extensions.vector', [$value])
-                ->limit(self::RETRIEVAL_LIMIT)->get());
-            $chunks = $this->fairChunks($candidates);
+            $chunks = app(NotebookRetriever::class)->retrieve($documents, $embeddingResponse->json('queries') ?: [['embedding' => $vector, 'terms' => []]]);
             if ($chunks->isNotEmpty()) {
                 $names = $documents->keyBy('id');
                 $chunkPayload = $chunks->map(fn (NotebookDocumentChunk $chunk) => [
@@ -170,10 +161,9 @@ class NotebookService
                     'id' => $documentId, 'filename' => $names[$documentId]->original_filename,
                     'title' => $names[$documentId]->title,
                 ])->values()->all();
-                $answerResponse = Http::withHeader('X-Service-Token', (string) config('services.ai.token'))
-                    ->post(rtrim(AiServiceUrl::configured(), '/').'/v1/notebook/answer', [
+                $answerResponse = $this->queryRequest('/v1/notebook/answer', [
                         'question' => $question, 'documents' => $metadata, 'chunks' => $chunkPayload,
-                    ]);
+                    ], 45);
                 $reply = $answerResponse->json('answer');
                 if ($answerResponse->failed() || ! is_string($reply) || trim($reply) === '') {
                     throw new RuntimeException('Dịch vụ trả lời tài liệu tạm thời không khả dụng.', 503);
@@ -181,7 +171,7 @@ class NotebookService
                 $used = [];
                 $answer = preg_replace_callback('/\[source:([^\]]+)\]/', function (array $match) use ($chunks, $names, &$used): string {
                     $chunk = $chunks->firstWhere('id', $match[1]);
-                    if (! $chunk) return '';
+                    abort_unless($chunk, 502, 'Dịch vụ trả lời trả nguồn không hợp lệ. Vui lòng thử lại.');
                     if (! isset($used[$chunk->id])) {
                         $used[$chunk->id] = [
                             'number' => count($used) + 1, 'chunk_id' => $chunk->id,
@@ -213,11 +203,15 @@ class NotebookService
         return Conversation::query()->whereKey($id)->where('user_id', $user->id)->where('mode', 'notebook')->firstOrFail();
     }
 
-    private function fairChunks(Collection $candidates): Collection
+    private function queryRequest(string $path, array $payload, int $timeout): \Illuminate\Http\Client\Response
     {
-        $best = $candidates->groupBy('document_id')->map(fn (Collection $chunks) => $chunks->sortByDesc('similarity')->first())
-            ->values()->sortByDesc('similarity')->values();
-        return $best->concat($candidates->sortByDesc('similarity')->reject(fn (NotebookDocumentChunk $chunk) => $best->contains('id', $chunk->id)))
-            ->take(self::RETRIEVAL_LIMIT)->values();
+        try {
+            $response = Http::withHeader('X-Service-Token', (string) config('services.ai.token'))
+                ->connectTimeout(3)->timeout($timeout)->post(rtrim(AiServiceUrl::configured(), '/').$path, $payload);
+        } catch (\Illuminate\Http\Client\ConnectionException) {
+            abort(504, 'Dịch vụ AI chưa phản hồi kịp. Vui lòng thử lại.');
+        }
+        if ($response->failed()) abort($response->status() === 504 ? 504 : 503, 'Dịch vụ AI tạm thời chưa thể trả lời. Vui lòng thử lại.');
+        return $response;
     }
 }
