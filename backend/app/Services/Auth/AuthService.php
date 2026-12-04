@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Exceptions\Auth\AuthApiError;
 use App\Exceptions\Auth\GoogleSignInRefused;
 use App\Models\PersonalAccessToken;
 use App\Models\Role;
@@ -259,7 +260,14 @@ class AuthService
 
         // Slow hash check runs without any lock, so wrong-password attempts cannot queue behind a row lock.
         $candidate = User::query()->where('email', $email)->first();
-        if (! $candidate || $candidate->status !== 'active' || ! $this->hash->check($password, $candidate->password)) {
+        if (! $candidate || ! $this->hash->check($password, $candidate->password)) {
+            throw $invalid();
+        }
+        // Told only after the right password; email_verified_at is deliberately not checked.
+        if ($candidate->status === 'pending') {
+            throw AuthApiError::make('email_not_verified', 'Bạn chưa xác thực email. Hãy mở thư xác thực hoặc yêu cầu gửi lại.', 403);
+        }
+        if ($candidate->status !== 'active') {
             throw $invalid();
         }
 

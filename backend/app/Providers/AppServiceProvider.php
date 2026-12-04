@@ -8,6 +8,7 @@ use App\Models\RoadmapItem;
 use App\Models\User;
 use App\Policies\RoadmapPolicy;
 use App\Policies\UserPolicy;
+use App\Services\Auth\LoginAttempts;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -51,14 +52,16 @@ class AppServiceProvider extends ServiceProvider
             $email = strtolower(trim((string) $request->input('email')));
             $ip = (string) $request->ip();
 
-            $limits = [Limit::perMinute(5)->by('auth-login:account:'.$email.'|'.$ip)];
+            $refuse = fn (Request $request, array $headers) => LoginAttempts::tooMany((int) ($headers['Retry-After'] ?? 60))->getResponse();
+
+            $limits = [Limit::perMinute(5)->by('auth-login:account:'.$email.'|'.$ip)->response($refuse)];
 
             // The per-address cap only makes sense for a real client address. Behind a proxy that does not
             // forward the client IP (the Next.js /api rewrite) every visitor shares one internal address,
             // and the cap would become 25 logins per minute for the whole site. The per-account limit above
             // still stops password guessing; for a per-address cap list the edge proxy in TRUSTED_PROXIES.
             if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
-                $limits[] = Limit::perMinute(25)->by('auth-login:ip:'.$ip);
+                $limits[] = Limit::perMinute(25)->by('auth-login:ip:'.$ip)->response($refuse);
             }
 
             return $limits;

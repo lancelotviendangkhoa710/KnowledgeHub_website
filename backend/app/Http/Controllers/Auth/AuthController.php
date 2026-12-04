@@ -7,15 +7,24 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Services\Auth\AuthService;
+use App\Services\Auth\EmailVerificationService;
+use App\Services\Auth\LoginAttempts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Laravel\Sanctum\TransientToken;
 
+use function Illuminate\Support\defer;
+
 class AuthController extends Controller
 {
-    public function __construct(private AuthService $authService) {}
+    public function __construct(
+        private AuthService $authService,
+        private EmailVerificationService $verification,
+        private LoginAttempts $attempts,
+    ) {}
 
     public function register(RegisterRequest $request): JsonResponse
     {
@@ -23,10 +32,11 @@ class AuthController extends Controller
 
         $user = $this->authService->register($request->validated());
 
+        defer(fn () => $this->verification->send($user));
+
         return response()->json([
-            'status' => 'success',
-            'message' => 'Account created. It is pending verification before sign in.',
-            'data' => ['user' => $this->userData($user)],
+            'message' => 'Đã tạo tài khoản. Hãy mở thư xác thực để kích hoạt tài khoản.',
+            'email' => $user->email,
         ], 201);
     }
 
@@ -34,11 +44,22 @@ class AuthController extends Controller
     {
         $this->authorize('login', User::class);
 
-        $result = $this->authService->login(
-            $request->validated('email'),
-            $request->validated('password'),
-            ! $this->isCookieSession($request),
-        );
+        $email = $request->validated('email');
+        $captcha = $request->input('captcha_token');
+        $this->attempts->guard($email, $request->ip(), $captcha);
+
+        try {
+            $result = $this->authService->login(
+                $email,
+                $request->validated('password'),
+                ! $this->isCookieSession($request),
+            );
+        } catch (ValidationException $exception) {
+            $this->attempts->failed($email, $request->ip(), $captcha);
+
+            throw $exception;
+        }
+        $this->attempts->clear($email, $request->ip());
 
         // Web app (stateful request): the session cookie is the credential, no token in JSON.
         if ($this->isCookieSession($request)) {
