@@ -23,6 +23,15 @@ Today a user who registers with email and password gets an account in status `pe
 10. **Links point at the frontend.** The email contains `${FRONTEND_URL}/verify-email?...` and `${FRONTEND_URL}/reset-password?...`; the page calls the API. The frontend host is the only host in the link, so it works behind the Vercel `/api` proxy.
 11. **Mail delivery.** Laravel `smtp` mailer configured by `MAIL_*`. Deployment: Brevo SMTP relay. Development: Mailpit (catches all mail, nothing leaves the machine). Templates are plain, with inline styles, as in the handoff document section 7C.
 
+## Update 2026-12-05: Gmail SMTP replaces Brevo
+
+This replaces the Brevo parts of decision 11 and of the risks below.
+
+- **Why:** the Brevo account could not be used because its phone number verification failed.
+- **Now:** Gmail SMTP, `smtp.gmail.com` port 587 (STARTTLS). `MAIL_PASSWORD` is an **app password** of a Google account with 2-Step Verification turned on, not the account password. Development still uses Mailpit.
+- **Limit:** about 500 emails per day.
+- **Risks:** if the Gmail account is locked or the app password is revoked (a password change revokes it), mail stops. If the server's provider blocks outgoing port 587, mail cannot be sent at all (Render's free tier does block it).
+
 ## Consequences
 
 ### Positive
