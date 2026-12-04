@@ -24,6 +24,8 @@ foreach ([
     'CACHE_STORE' => 'array',
     'SESSION_DRIVER' => 'array',
     'LOG_CHANNEL' => 'stderr',
+    // A developer's Turnstile key must not switch CAPTCHA on in tests; tests that need it set the config.
+    'TURNSTILE_SECRET_KEY' => '',
 ] as $key => $value) {
     putenv("{$key}={$value}");
     $_ENV[$key] = $_SERVER[$key] = $value;

@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: $trusted === ['*'] ? '*' : ($trusted ?: null));
 
         $middleware->statefulApi();
+        $middleware->alias(['turnstile' => \App\Http\Middleware\VerifyTurnstile::class]);
         $middleware->appendToGroup('api', EnforceSessionPolicy::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
