@@ -59,13 +59,13 @@ Email Google chưa có tài khoản sẽ tạo tài khoản `active`, nhưng ch�
 
 Xem ADR `docs/decisions/2026-11-21-email-verification-and-password-reset.md` và `2026-11-21-captcha-turnstile.md`.
 
-**Thư với Mailpit.** Mailpit nhận mọi thư gửi đi và không gửi ra ngoài. Lưu ý: `docker-compose.yml` hiện **chưa có dịch vụ Mailpit**, nên cần chạy riêng một container trong cùng mạng của Compose (tên mạng thường là `<tên-thư-mục>_knowledgehub`, xem bằng `docker network ls`):
+**Thư với Mailpit.** Mailpit nhận mọi thư gửi đi và không gửi ra ngoài. Dịch vụ `mailpit` có sẵn trong `docker-compose.yml`, được bật cùng `docker compose up -d`; bật riêng bằng:
 
 ```powershell
-docker run -d --name mailpit --network <tên-mạng> -p 8025:8025 axllent/mailpit
+docker compose up -d mailpit
 ```
 
-`backend/.env` giữ `MAIL_HOST=mailpit`, `MAIL_PORT=1025` (cổng SMTP mặc định của Mailpit, chỉ dùng trong mạng Docker). Mở hộp thư tại http://localhost:8025 (cổng web mặc định của Mailpit). Nếu nhóm thêm Mailpit vào `docker-compose.yml` thì dùng đúng cổng ở đó.
+`backend/.env` giữ `MAIL_HOST=mailpit`, `MAIL_PORT=1025` (cổng SMTP chỉ dùng trong mạng Docker, không mở ra máy). Mở hộp thư tại http://localhost:8025 (chỉ truy cập được từ chính máy này). Nếu trước đây đã tự chạy container tên `mailpit` bằng `docker run`, xóa nó bằng `docker rm -f mailpit` để giải phóng cổng 8025.
 
 **CAPTCHA với khóa thử công khai của Cloudflare** (luôn cho qua, không dùng ở bản triển khai):
 
