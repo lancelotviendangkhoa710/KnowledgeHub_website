@@ -32,8 +32,8 @@ export default function RegisterPage() {
     setSubmitting(true);
 
     try {
-      const { email } = await register({ ...form, ...captcha.fields });
-      setSentTo(email);
+      const { data } = await register({ ...form, ...captcha.fields });
+      setSentTo(data.email);
       setForm({ name: '', email: '', password: '', password_confirmation: '' });
     } catch (error) {
       const fieldErrors = (error as { errors?: FieldErrors }).errors ?? {};

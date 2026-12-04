@@ -7,7 +7,7 @@ export const resendVerification = (email: string, captcha_token?: string) =>
   api.post('/auth/email/verification-notification', { email, captcha_token });
 
 export const verifyEmail = (link: VerifyLink) =>
-  api.post<{ status: 'verified' | 'already_verified' }>('/auth/email/verify', link);
+  api.post<{ data: { result: 'verified' | 'already_verified' } }>('/auth/email/verify', link);
 
 export const forgotPassword = (email: string, captcha_token?: string) =>
   api.post('/auth/forgot-password', { email, captcha_token });

@@ -23,7 +23,7 @@ export default function VerifyEmailPage({ searchParams }: { searchParams?: Parti
     setView('checking');
     setMessage('');
     verifyEmail({ id, hash, expires, signature }).then(
-      (result) => setView(result.status === 'already_verified' ? 'already' : 'ok'),
+      ({ data }) => setView(data.result === 'already_verified' ? 'already' : 'ok'),
       (error: { code?: string; errors?: object }) => {
         if (error.code === 'link_expired' || error.code === 'link_invalid' || error.errors) return setView('expired');
         setMessage(authErrorText(error));

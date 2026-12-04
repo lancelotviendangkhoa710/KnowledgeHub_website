@@ -40,7 +40,7 @@ export async function register(input: {
   password: string;
   password_confirmation: string;
   captcha_token?: string;
-}): Promise<{ message: string; email: string }> {
+}): Promise<{ message: string; data: { email: string } }> {
   return api.post('/auth/register', input);
 }
 
