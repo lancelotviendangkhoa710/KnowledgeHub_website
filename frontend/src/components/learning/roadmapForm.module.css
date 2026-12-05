@@ -1,36 +1,36 @@
 .formShell,.result,.saved { width: 100%; max-width: 820px; margin: 0 auto; }
 .formShell { padding: 1.6rem 1.4rem 2rem; }
 .intro { margin-bottom: 1.5rem; }
-.intro h2 { color: var(--color-charcoal); font-size: clamp(1.5rem, 3vw, 2rem); margin: .45rem 0; }
-.intro p { color: var(--color-gray); font-size: .9rem; line-height: 1.6; margin: 0; }
+.intro h2 { color: var(--ink); font-size: clamp(1.5rem, 3vw, 2rem); margin: .45rem 0; }
+.intro p { color: var(--ink-2); font-size: .9rem; line-height: 1.6; margin: 0; }
 .form { display: grid; gap: 1rem; }
-.field { display: block; color: var(--color-charcoal); font-size: .84rem; font-weight: 700; }
-.field span { color: var(--color-primary); }
-.field input,.field select,.field textarea { display: block; width: 100%; margin-top: .4rem; padding: .75rem .85rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-charcoal); background-color: var(--color-white); font: inherit; font-weight: 400; }
-.field input:focus,.field select:focus,.field textarea:focus { outline: 2px solid var(--color-primary-pale); border-color: var(--color-primary); }
+.field { display: block; color: var(--ink); font-size: .84rem; font-weight: 700; }
+.field span { color: var(--brand); }
+.field input,.field select,.field textarea { display: block; width: 100%; margin-top: .4rem; padding: .75rem .85rem; border: 1px solid var(--line); border-radius: var(--radius-md); color: var(--ink); background-color: var(--surface); font: inherit; font-weight: 400; }
+.field input:focus,.field select:focus,.field textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
 .field input[type=file] { padding: .6rem; }
-.field small { display: block; margin-top: .4rem; color: var(--color-gray); font-weight: 400; font-size: .76rem; overflow-wrap: anywhere; }
-.consent { display: flex; align-items: flex-start; gap: .65rem; color: var(--color-charcoal); font-size: .83rem; line-height: 1.5; font-weight: 600; }
+.field small { display: block; margin-top: .4rem; color: var(--ink-2); font-weight: 400; font-size: .76rem; overflow-wrap: anywhere; }
+.consent { display: flex; align-items: flex-start; gap: .65rem; color: var(--ink); font-size: .83rem; line-height: 1.5; font-weight: 600; }
 .consent input { flex: 0 0 auto; width: 18px; height: 18px; margin: .15rem 0 0; accent-color: var(--brand); }
-.cvManager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; padding: .9rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-off-white); }
+.cvManager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; padding: .9rem; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg); }
 .cvManager strong,.cvManager small { display: block; }
-.cvManager strong { color: var(--color-charcoal); font-size: .82rem; }
-.cvManager small { margin-top: .25rem; color: var(--color-gray); font-size: .76rem; overflow-wrap: anywhere; }
+.cvManager strong { color: var(--ink); font-size: .82rem; }
+.cvManager small { margin-top: .25rem; color: var(--ink-2); font-size: .76rem; overflow-wrap: anywhere; }
 .cvActions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .cvSaveRow { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
-.cvSaveRow small { color: var(--color-gray); font-size: .76rem; }
+.cvSaveRow small { color: var(--ink-2); font-size: .76rem; }
 .numberRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .error { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--line)); padding: .75rem; border-radius: var(--radius-md); font-size: .84rem; }
-.loading { display: flex; align-items: center; gap: .6rem; color: var(--color-primary); font-size: .82rem; }
-.spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid var(--color-primary-pale); border-top-color: var(--color-primary); border-radius: 50%; animation: spin .75s linear infinite; }
+.loading { display: flex; align-items: center; gap: .6rem; color: var(--brand); font-size: .82rem; }
+.spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%; animation: spin .75s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .result { padding: 1rem 1.2rem 2rem; }
-.resultToolbar { display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin-bottom: .75rem; color: var(--color-gray); font-size: .82rem; font-weight: 700; }
+.resultToolbar { display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin-bottom: .75rem; color: var(--ink-2); font-size: .82rem; font-weight: 700; }
 .saved { text-align: center; padding: 4rem 1rem; }
-.savedIcon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--color-primary-faint); color: var(--color-primary); font-size: 1.5rem; }
-.saved h2 { color: var(--color-charcoal); margin: 1rem 0 .4rem; }
-.saved p { color: var(--color-gray); }
+.savedIcon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-size: 1.5rem; }
+.saved h2 { color: var(--ink); margin: 1rem 0 .4rem; }
+.saved p { color: var(--ink-2); }
 .saved .actions { justify-content: center; margin-top: 1.25rem; }
 @media (max-width: 640px) { .formShell,.result { padding: 1rem .75rem 1.5rem; } .numberRow { grid-template-columns: 1fr; } .actions > * { flex: 1 1 100%; text-align: center; } }
 .select { margin-top: .4rem; font-weight: 400; }

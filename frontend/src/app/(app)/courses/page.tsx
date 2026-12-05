@@ -512,11 +512,11 @@ function CoursesCatalog() {
             </p>
           </div>
           {isContributorOrAdmin ? (
-            <Link href="/courses/create" className={s.btn}>Mở Studio &rarr;</Link>
+            <Link href="/courses/create" className={s.btn}>Mở Studio</Link>
           ) : isGuest ? (
-            <Link href="/login?redirect=/courses" className={s.btn}>Đăng nhập để yêu cầu quyền &rarr;</Link>
+            <Link href="/login?redirect=/courses" className={s.btn}>Đăng nhập để yêu cầu quyền</Link>
           ) : (
-            <Link href="/account" className={`${s.btn} ${s.btnGhost}`}>Yêu cầu quyền trong tài khoản &rarr;</Link>
+            <Link href="/account" className={`${s.btn} ${s.btnGhost}`}>Yêu cầu quyền trong tài khoản</Link>
           )}
         </section>
       </div>

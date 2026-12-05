@@ -99,7 +99,7 @@ export default function MyRoadmapsPage() {
       <header className={styles.head}>
         <div className={styles.titleRow}>
           <h1>Lộ trình của tôi</h1>
-          <Link href="/learning/roadmaps" className={styles.subLink}>Xem lộ trình mẫu →</Link>
+          <Link href="/learning/roadmaps" className={styles.subLink}>Xem lộ trình mẫu</Link>
         </div>
         <p>Mọi lộ trình bạn đã tạo, tự tạo hay nhờ trợ lý AI, ở cùng một chỗ.</p>
       </header>
@@ -112,7 +112,10 @@ export default function MyRoadmapsPage() {
         </div>
         <div className={styles.btns}>
           <Link className={`${styles.btn} ${styles.btnGhost}`} href="/ai/companion">Tạo bằng AI</Link>
-          <Link className={styles.btn} href="/learning/my-roadmaps/new">＋ Tạo lộ trình</Link>
+          <Link className={styles.btn} href="/learning/my-roadmaps/new">
+            <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+            Tạo lộ trình
+          </Link>
         </div>
       </div>
 

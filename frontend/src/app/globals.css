@@ -16,6 +16,7 @@
   --ink:#101214; --ink-2:#4A5162; --ink-3:#737B8E;
   --brand:#2443E0; --brand-soft:#E3E8FF; --hero:#1F3ACF; --hero-deep:#172A9C;
   --mark:#FFD84A; --mark-ink:#3A2E00;
+  --on-hero:#FFFFFF; /* chữ trên nền --hero, trắng ở cả hai chế độ */
   --btn:#101214; --btn-ink:#FFFFFF;
   --ok:#168A5B; --danger:#C9372C;
   --c-sys:#3D5AFE; --c-prog:#FFCB3D; --c-data:#22B07D; --c-career:#FF7A59;

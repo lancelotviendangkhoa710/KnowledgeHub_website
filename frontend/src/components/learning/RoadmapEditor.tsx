@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import Select from '@/components/ui/Select';
 import { formatHours, importanceTier, LEVEL_LABELS } from '@/components/profile/roadmapMeta';
 import { fetchArticlesPage } from '@/lib/contentClient';
 import { roadmapClient, RoadmapItemWrite } from '@/lib/roadmapClient';
@@ -277,11 +278,9 @@ export default function RoadmapEditor({ roadmap, templateId }: { roadmap?: Learn
             </div>
             <div className={s.row2}>
               <div className={s.field}>
-                <label htmlFor="rm-level">Trình độ <span className={s.optional}>(không bắt buộc)</span></label>
-                <select id="rm-level" value={level} onChange={(event) => setLevel(event.target.value as RoadmapLevel | '')}>
-                  <option value="">Chưa chọn</option>
-                  {(Object.keys(LEVEL_LABELS) as RoadmapLevel[]).map((key) => <option key={key} value={key}>{LEVEL_LABELS[key]}</option>)}
-                </select>
+                <span className={s.fieldLabel}>Trình độ <span className={s.optional}>(không bắt buộc)</span></span>
+                <Select ariaLabel="Trình độ" value={level} onChange={(value) => setLevel(value as RoadmapLevel | '')}
+                  options={[{ value: '', label: 'Chưa chọn' }, ...(Object.keys(LEVEL_LABELS) as RoadmapLevel[]).map((key) => ({ value: key, label: LEVEL_LABELS[key] }))]} />
               </div>
               <div className={s.field}>
                 <label htmlFor="rm-weeks">Thời lượng dự kiến (tuần)</label>
@@ -363,8 +362,8 @@ export default function RoadmapEditor({ roadmap, templateId }: { roadmap?: Learn
               })}
             </ol>
             <div className={s.addRow}>
-              <button type="button" className={s.btnDashed} onClick={() => setPicker({ open: true, forKey: null })} disabled={courses === null}>＋ Thêm khóa học</button>
-              <button type="button" className={s.btnDashed} onClick={() => setSteps((current) => [...current, blankStep({ title: 'Bước mới' })])}>＋ Thêm bước tự do</button>
+              <button type="button" className={s.btnDashed} onClick={() => setPicker({ open: true, forKey: null })} disabled={courses === null}>Thêm khóa học</button>
+              <button type="button" className={s.btnDashed} onClick={() => setSteps((current) => [...current, blankStep({ title: 'Bước mới' })])}>Thêm bước tự do</button>
             </div>
           </section>
 

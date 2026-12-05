@@ -12,16 +12,13 @@
 .hint { color: var(--ink-2); font-size: 14px; margin-top: -8px; }
 .optional { color: var(--ink-3); font-weight: 400; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.field label { font-size: 14px; font-weight: 600; }
+.field label, .fieldLabel { font-size: 14px; font-weight: 600; }
 .field small { color: var(--ink-3); font-size: 13px; }
-.field input, .field select, .field textarea, .box input, .box textarea, .stepHead input, .search {
+.field input, .field textarea, .box input, .box textarea, .stepHead input, .search {
   font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%;
 }
 .field textarea, .box textarea { resize: vertical; line-height: 1.5; }
-.field select { appearance: none; padding-right: 40px; cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
-  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
-.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible, .box input:focus-visible, .box textarea:focus-visible, .stepHead input:focus-visible, .search:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+.field input:focus-visible, .field textarea:focus-visible, .box input:focus-visible, .box textarea:focus-visible, .stepHead input:focus-visible, .search:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
 .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -141,7 +138,7 @@
 
 /* Nút bật/tắt chi tiết: dạng nhãn như label của GitHub, aria-pressed thể hiện trạng thái */
 .toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.togglesLabel { font-size: 12px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 2px; }
+.togglesLabel { font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.04em; margin-right: 2px; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
 .toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .toggle:hover { border-color: var(--ink-3); color: var(--ink); background: var(--surface); }

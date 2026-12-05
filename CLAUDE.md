@@ -17,7 +17,7 @@ Khi làm chức năng mới hoặc màn hình mới, không tự code. Phải c�
 - Dùng CSS module cho từng màn. Class của CSS module có mã băm, nên trong TSX phải viết `styles.tenClass`.
 - Mọi chữ hiển thị cho người dùng bằng tiếng Việt, kể cả placeholder, aria-label, thông báo lỗi và thông báo thành công. Chỉ giữ tiếng Anh cho tên riêng kỹ thuật.
 - Dùng lại thành phần có sẵn: `components/ui/Select` và `DatePicker`; `ConfirmDialog` nằm ở `components/content/admin/`. Phân trang chưa có thành phần dùng chung, tạm theo mẫu ở màn Đã lưu, không tự viết kiểu mới. Trong bảng có cuộn ngang, dùng Select với portal để danh sách không bị cắt.
-- Nút đã có chữ thì không thêm biểu tượng. Biểu tượng chỉ dùng cho nút không có chữ hoặc khi mang thông tin thật. Không dùng viền trái dày làm điểm nhấn, không nền gradient, không bóng đổ nhiều lớp.
+- Nút đã có chữ thì không thêm biểu tượng. Biểu tượng chỉ dùng cho nút không có chữ hoặc khi mang thông tin thật. Ngoại lệ duy nhất cho nút có chữ là biểu tượng dấu cộng trên nút tạo mới chính của trang, mỗi trang tối đa một nút; ô kéo thả tệp được dùng biểu tượng tải lên. Không dùng viền trái dày làm điểm nhấn, không nền gradient, không bóng đổ nhiều lớp.
 - Giữ nguyên logic và API khi chỉ đổi giao diện. Trang dài hơn khoảng 400 dòng thì tách thành thành phần nhỏ.
 - Mỗi màn phải chạy đúng ở 1360px và 390px, chế độ sáng và tối, không tràn ngang, có focus nhìn thấy, một h1, mọi ô nhập có nhãn.
 - Việc ngoài giao diện (API, cơ sở dữ liệu, cấu hình) không làm lẫn trong PR giao diện.
