@@ -8,6 +8,7 @@ import { aiRoadmapClient } from '@/lib/aiRoadmapClient';
 import type { CompanionPreviewResult } from '@/lib/aiRoadmapClient';
 import Select from '@/components/ui/Select';
 import CompanionRoadmapPreview from './CompanionRoadmapPreview';
+import ai from '@/app/(app)/ai/companion/companion.module.css';
 import styles from './roadmapForm.module.css';
 
 type ReadyPreview = Extract<CompanionPreviewResult, { state: 'ready' }>;
@@ -125,14 +126,14 @@ export default function RoadmapForm({ onBack }: Props) {
       <h2>Đã lưu lộ trình</h2>
       <p>Lộ trình dành riêng cho bạn đã sẵn sàng để xem lại và theo dõi tiến độ.</p>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <div className={styles.actions}><Link className="btn btn-primary" href={`/learning/my-roadmaps/${encodeURIComponent(savedId)}`}>Xem lộ trình AI của tôi</Link><button className="btn btn-secondary" type="button" onClick={() => { setSavedId(null); setPreview(null); setError(null); }}>Tạo lộ trình khác</button><button className="btn btn-secondary" type="button" onClick={onBack}>Quay lại trò chuyện</button></div>
+      <div className={styles.actions}><Link className={ai.btn} href={`/learning/my-roadmaps/${encodeURIComponent(savedId)}`}>Xem lộ trình AI của tôi</Link><button className={`${ai.btn} ${ai.btnGhost}`} type="button" onClick={() => { setSavedId(null); setPreview(null); setError(null); }}>Tạo lộ trình khác</button><button className={`${ai.btn} ${ai.btnGhost}`} type="button" onClick={onBack}>Quay lại trò chuyện</button></div>
     </div>;
   }
 
   if (preview) {
     return <div ref={viewRef} className={styles.result}>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <div className={styles.resultToolbar}><span>Xem lại kế hoạch trước khi lưu</span><button className="btn btn-secondary" type="button" disabled={saving} onClick={() => { setPreview(null); setError(null); }}>Sửa thông tin</button></div>
+      <div className={styles.resultToolbar}><span>Xem lại kế hoạch trước khi lưu</span><button className={`${ai.btn} ${ai.btnGhost}`} type="button" disabled={saving} onClick={() => { setPreview(null); setError(null); }}>Sửa thông tin</button></div>
       <CompanionRoadmapPreview draft={preview.draft} saving={saving} onSave={() => void save()} onClose={onBack} closeLabel="Quay lại trò chuyện" />
     </div>;
   }
@@ -151,7 +152,7 @@ export default function RoadmapForm({ onBack }: Props) {
         <label className={styles.field}>Số giờ mỗi tuần <span>*</span><input required type="number" min={1} max={80} value={hoursPerWeek} onChange={(event) => setHoursPerWeek(event.target.value)} disabled={loading} /></label>
       </div>
       {loading && <p className={styles.loading} role="status"><span className={styles.spinner} aria-hidden="true" /> Đang phân tích mục tiêu, ghép khóa học và kiểm tra tài nguyên học tập...</p>}
-      <div className={styles.actions}><button className="btn btn-primary" type="submit" disabled={loading}>{loading ? 'Đang tạo lộ trình...' : 'Xem trước lộ trình'}</button><button className="btn btn-secondary" type="button" onClick={onBack}>Quay lại trò chuyện</button></div>
+      <div className={styles.actions}><button className={ai.btn} type="submit" disabled={loading}>{loading ? 'Đang tạo lộ trình...' : 'Xem trước lộ trình'}</button><button className={`${ai.btn} ${ai.btnGhost}`} type="button" onClick={onBack}>Quay lại trò chuyện</button></div>
     </form>
   </div>;
 }

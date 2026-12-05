@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { CompanionRoadmapDraft } from '@/lib/aiRoadmapClient';
+import ai from '@/app/(app)/ai/companion/companion.module.css';
 import styles from './companionRoadmapPreview.module.css';
 
 type Props = {
@@ -99,8 +100,8 @@ export default function CompanionRoadmapPreview({ draft, saving, onSave, onClose
       </ol>
 
       <div className={styles.actions}>
-        <button className="btn btn-primary" type="button" onClick={onSave} disabled={saving}>{saving ? 'Đang lưu lộ trình...' : 'Xác nhận và lưu lộ trình'}</button>
-        <button className="btn btn-secondary" type="button" onClick={onClose} disabled={saving}>{closeLabel}</button>
+        <button className={ai.btn} type="button" onClick={onSave} disabled={saving}>{saving ? 'Đang lưu lộ trình...' : 'Xác nhận và lưu lộ trình'}</button>
+        <button className={`${ai.btn} ${ai.btnGhost}`} type="button" onClick={onClose} disabled={saving}>{closeLabel}</button>
       </div>
     </section>
   );
