@@ -169,7 +169,9 @@ export default function ActivityHeatmap({ userId, joinedAt, selected, onSelect, 
         <div className={s.stats}>
           {loading ? <p className={s.muted} role="status">Đang tải hoạt động…</p> : load.status === 'error' ? null : (
             <>
-              <div className={s.key}><b>{activeDays}</b>ngày đã học trong {range.label}</div>
+              {/* Một ngày có thể có nhiều hoạt động (vd. 2 khóa học), nên hiện cả hai con số. */}
+              <div className={s.key}><b>{total}</b>hoạt động trong {range.label}</div>
+              <div><b>{activeDays}</b>ngày đã học</div>
             </>
           )}
         </div>
