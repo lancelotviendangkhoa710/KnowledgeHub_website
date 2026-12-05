@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import ConfirmDialog from '@/components/content/admin/ConfirmDialog';
 import { Article } from '@/types/content';
 import { archiveArticle, fetchMyArticles, publishArticle } from '@/lib/contentClient';
-import { AuthUser, getCurrentUser, setCurrentUser as setGlobalCurrentUser, subscribeCurrentUser } from '@/lib/auth';
+import { AuthUser, getCurrentUser, setCurrentUser as setGlobalCurrentUser, subscribeCurrentUser, canCreateCourses } from '@/lib/auth';
 import { getAccessToken } from '@/lib/authToken';
 import { accountClient } from '@/lib/accountClient';
 import StudioHeader from './StudioHeader';
@@ -125,8 +125,7 @@ export default function ContributorCourseManagementPage() {
 
   useEffect(() => {
     if (!authChecked || !user) return;
-    const canWrite = user.roles?.includes('contributor') || user.roles?.includes('admin');
-    if (!canWrite) {
+    if (!canCreateCourses(user)) {
       setLoading(false);
       return;
     }
@@ -209,8 +208,7 @@ export default function ContributorCourseManagementPage() {
     );
   }
 
-  const canWrite = Boolean(user?.roles?.includes('contributor') || user?.roles?.includes('admin'));
-  if (!canWrite) {
+  if (!canCreateCourses(user)) {
     return (
       <div className={styles.wrap}>
         <StudioHeader canCreate={false} />
@@ -221,7 +219,7 @@ export default function ContributorCourseManagementPage() {
 
   return (
     <div className={styles.wrap}>
-      <StudioHeader canCreate canUseAgent={Boolean(user?.roles?.includes('contributor') && !user?.roles?.includes('admin'))} />
+      <StudioHeader canCreate />
 
       {toastNotice && <div role="status" className={styles.notice}>{toastNotice}</div>}
       {actionError && (

@@ -58,10 +58,8 @@ class AgentCourseService
 
         return DB::transaction(function () use ($actor, $input, $title, $content, $validated, $playlistId, $playlistTitle): array {
             $actor->refresh();
-            // A Contributor deleted while the draft was generated must not publish.
+            // An author deactivated or deleted while the draft was generated must not publish.
             abort_unless(! $actor->trashed() && $actor->status === 'active', 403);
-            abort_unless($actor->roles()->where('name', 'contributor')->exists()
-                && ! $actor->roles()->where('name', 'admin')->exists(), 403);
             Gate::forUser($actor)->authorize('create', Article::class);
             $article = $this->articles->create(['title' => $title, 'content' => $content,
                 'slug' => Str::slug($title) ?: 'course-'.Str::uuid(),

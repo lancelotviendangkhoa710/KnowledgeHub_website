@@ -10,8 +10,6 @@ class CreateAgentCourseRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->status === 'active'
-            && $this->user()->roles()->where('name', 'contributor')->exists()
-            && ! $this->user()->roles()->where('name', 'admin')->exists()
             && $this->user()->can('create', Article::class);
     }
 
