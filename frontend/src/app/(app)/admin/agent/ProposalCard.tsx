@@ -29,7 +29,7 @@ export default function ProposalCard({ proposal, target, password, busy, onPassw
         <dl className={styles.details}>
           <div><dt>Tài khoản</dt><dd><b>{proposal.target_name}</b><small>{target.email}</small></dd></div>
           <div><dt>Thay đổi</dt><dd>{field} từ <b>{from}</b> sang <b>{to}</b></dd></div>
-          <div><dt>Tóm tắt</dt><dd>{effect(proposal)}</dd></div>
+          <div><dt>Tóm tắt</dt><dd>{effect(proposal, target)}</dd></div>
         </dl>
         {withPassword && (
           <div className={admin.field}>

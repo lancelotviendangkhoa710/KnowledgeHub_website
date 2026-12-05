@@ -12,8 +12,12 @@ export function change(proposal: AdminAgentProposal, target: AccountUser) {
     : { field: 'Trạng thái', from: statusName(target.status), to: statusName(proposal.value) };
 }
 
-export function effect(proposal: AdminAgentProposal): string {
-  if (proposal.action === 'change_user_role') return 'Người này sẽ bị đăng xuất để nhận quyền mới.';
+export function effect(proposal: AdminAgentProposal, target: AccountUser): string {
+  if (proposal.action === 'change_user_role') {
+    const grant = proposal.value === 'admin' ? 'Cấp toàn quyền quản trị. '
+      : proposal.value === 'contributor' && !target.roles.includes('admin') ? 'Cấp quyền viết khóa học. ' : '';
+    return `${grant}Người này sẽ bị đăng xuất để nhận quyền mới.`;
+  }
   return proposal.value === 'active' ? 'Người này sẽ đăng nhập được.' : 'Người này sẽ bị đăng xuất và không đăng nhập được.';
 }
 

@@ -125,7 +125,7 @@ export default function AdminAgentPage() {
           searching={searching}
           selected={target}
           disabled={busy !== null}
-          onSearch={(value) => { setSearch(value); setTargetId(''); discard(); }}
+          onSearch={(value) => { setSearch(value); setTargetId(''); setError(null); discard(); }}
           onSelect={(id) => { setTargetId(id); setNotice(null); discard(); }}
         />
         <form className={admin.panel} onSubmit={(event) => void plan(event)} noValidate>

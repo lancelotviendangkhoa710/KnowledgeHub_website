@@ -5,7 +5,7 @@
 .aside { font-weight: 400; color: var(--ink-3); overflow-wrap: anywhere; }
 .search { max-width: none; width: 100%; }
 .hint { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-2); }
-.list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; max-height: 300px; overflow-y: auto; }
+.list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 300px; overflow-y: auto; }
 .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--r-card); cursor: pointer; }
 .row:hover { background: var(--surface-2); }
 .row:has(input:checked) { background: var(--brand-soft); border-color: var(--brand); }
