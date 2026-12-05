@@ -214,6 +214,22 @@ CAPTCHA: ô Turnstile do Cloudflare vẽ, mockup chỉ đặt ô giữ chỗ né
 
 Thư tự động (màn `thu-email`) có ba mẫu: xác thực email, đặt lại mật khẩu, tài khoản Google không có mật khẩu riêng. Liên kết trong thư có hiệu lực 60 phút và chỉ dùng một lần. Thư dùng màu cố định của chế độ sáng và kiểu dáng viết trực tiếp trong thẻ, vì Gmail và Outlook không đọc biến CSS. Đây là ngoại lệ duy nhất của quy tắc cấm mã màu cứng. Tên thương hiệu là chữ, không dùng ảnh logo, nút là liên kết có nền.
 
+## 7D. Trợ lý quản trị và tạo khóa học từ YouTube
+
+Hai trang này đã có code nhưng còn theo kiểu cũ (file CSS riêng dùng biến màu cũ, nhãn viết hoa tiếng Anh, ô chọn gốc của trình duyệt, nút chữ nhật màu tím). Mockup đưa chúng về đúng phong cách hiện tại, không đổi chức năng.
+
+Trợ lý quản trị (màn `quan-tri`, tab Trợ lý quản trị, thay cho trang riêng `/admin/agent`):
+- Nằm trong thanh tab Quản trị như Người dùng, Danh mục, Thẻ. Nút Trợ lý Admin trên đầu trang được bỏ, đầu trang chỉ còn một nút Studio như mockup.
+- Khối Tài khoản: một ô tìm theo tên hoặc email, kết quả hiện thành danh sách từng dòng có tên, email, vai trò và nhãn trạng thái bằng tiếng Việt, bấm một dòng để chọn. Bỏ bước tìm xong rồi chọn lại trong ô xổ. Tài khoản đang đăng nhập không có trong danh sách.
+- Khối Yêu cầu: ô Bạn muốn thay đổi gì, nút Lập đề xuất chỉ bấm được khi đã chọn tài khoản và yêu cầu có ít nhất 5 ký tự.
+- Thẻ Đề xuất cần bạn xác nhận: tài khoản, thay đổi viết bằng tiếng Việt (ví dụ Vai trò từ Người học sang Người viết, không hiện mã như role hay contributor), tóm tắt, giờ hết hạn. Khi cấp hoặc thu hồi quyền Quản trị viên thì có thêm ô mật khẩu. Nút Thực hiện thay đổi và Hủy đề xuất.
+- Lỗi và kết quả dùng khung thông báo có sẵn (viền đỏ hoặc viền xanh lá), không dùng màu nền đặt cứng.
+
+Tạo khóa học từ YouTube (màn `tao-tu-youtube`, đường dẫn `/courses/agent-create`):
+- Thuộc khu Studio: có đường dẫn Studio / Tạo từ YouTube, và nút Tạo từ YouTube cạnh Tạo khóa học ở đầu trang Studio. Người viết và Quản trị viên đều dùng được, giống quyền tạo khóa học thông thường.
+- Biểu mẫu: Chủ đề khóa học, Số video tối đa (dùng component Select), một dòng nói rõ khóa học được xuất bản ngay, nút Tạo và đăng khóa học, nút Về Studio.
+- Trạng thái: đang tạo (khóa biểu mẫu, báo có thể mất một đến hai phút), lỗi, đã đăng (tên khóa học, số video, playlist gốc, danh sách video kèm mục tiêu học và liên kết Xem video trên YouTube, nút Mở khóa học và Tạo khóa học khác).
+
 ## 8. Trang chưa có mockup
 
 Áp dụng cho mọi trang chưa có trong mockup. Các trang người dùng, danh mục, thẻ và xác thực đã có mockup (mục 7B và 7C); nếu còn trang quản trị khác (contributor, phân quyền) thì áp dụng mục này.
