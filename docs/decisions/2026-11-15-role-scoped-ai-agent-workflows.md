@@ -107,3 +107,9 @@ is deferred. The existing chat and roadmap endpoints must keep working.
   assessment; deletion removes both.
 - Measure agent latency, tool attempts, model calls, tokens, and rollback using
   feature flags without changing existing chat or roadmap behavior.
+
+## Update 2026-12-05: Admin may also create agent courses
+
+- This changes decision 2: an Admin may use the course-creation workflow, not only a Contributor.
+- Reason: consistency with `ArticlePolicy::create`, which already allows both roles.
+- The course belongs to whoever created it. No other permission changes.
