@@ -101,3 +101,8 @@ export function restoreSession(): Promise<void> {
 export function getCurrentUser(): AuthUser | null {
   return currentUser;
 }
+
+/** Contributor and Admin may write courses, YouTube generation included. Display only: the API decides. */
+export function canCreateCourses(user: AuthUser | null): boolean {
+  return Boolean(user?.roles?.some((role) => role === 'contributor' || role === 'admin'));
+}
