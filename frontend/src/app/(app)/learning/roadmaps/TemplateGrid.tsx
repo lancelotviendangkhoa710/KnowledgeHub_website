@@ -66,7 +66,10 @@ export default function TemplateGrid() {
         </form>
         <div className={styles.actions}>
           <Link href="/ai/companion" className={`${styles.btn} ${styles.btnGhost}`}>Tạo bằng AI</Link>
-          <Link href="/learning/my-roadmaps/new" className={styles.btn}>＋ Tạo lộ trình</Link>
+          <Link href="/learning/my-roadmaps/new" className={styles.btn}>
+            <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+            Tạo lộ trình
+          </Link>
         </div>
       </div>
       <p className={styles.count} aria-live="polite">{shown.length} lộ trình mẫu</p>

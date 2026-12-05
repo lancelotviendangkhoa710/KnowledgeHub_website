@@ -5,6 +5,7 @@
 .head p { color: var(--ink-2); margin-top: 8px; max-width: 62ch; }
 .btns { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: var(--r-pill); font-weight: 600; font-size: 14px; background: var(--btn); color: var(--btn-ink); white-space: nowrap; }
+.icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .btnGhost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 .btnGhost:hover { border-color: var(--ink-3); }
 
