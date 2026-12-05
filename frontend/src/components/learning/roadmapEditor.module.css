@@ -56,7 +56,6 @@
 .btnSm, .btnDashed, .btnGhost, .btnPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-weight: 600; border-radius: var(--r-pill); cursor: pointer; white-space: nowrap; text-decoration: none; }
 .btnSm { min-height: 36px; padding: 0 14px; font-size: 13px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 .btnDashed { min-height: 36px; padding: 0 14px; font-size: 13px; background: transparent; color: var(--ink-2); border: 1px dashed var(--line); }
-.btnDashed svg, .btnDashed:hover svg { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
 .btnDashed:hover, .btnSm:hover:not(:disabled), .btnGhost:hover { border-color: var(--ink-3); color: var(--ink); }
 .btnGhost { min-height: 44px; padding: 0 20px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 .btnPrimary { min-height: 44px; padding: 0 22px; background: var(--btn, var(--brand)); color: var(--btn-ink, #fff); border: 1px solid transparent; }
