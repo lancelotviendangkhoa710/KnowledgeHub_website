@@ -277,21 +277,11 @@ erDiagram
         uuid roadmap_item_id PK,FK
         uuid prerequisite_item_id PK,FK "CHECK != self"
     }
-    article_completions {
-        uuid id PK
-        uuid user_id FK "unique with article_id"
-        uuid article_id FK
-        timestamptz completed_at
-        timestamptz created_at
-        timestamptz updated_at
-    }
     users ||--o{ learning_roadmaps : "owns"
     learning_roadmaps ||--o{ roadmap_items : "contains"
     articles ||--o{ roadmap_items : "referenced by"
     roadmap_items ||--|| learning_progress : "1:1 progress"
     roadmap_items ||--o{ roadmap_item_prerequisites : "depends on"
-    users ||--o{ article_completions : "completes"
-    articles ||--o{ article_completions : "completed by"
 ```
 
 ---
@@ -377,8 +367,6 @@ erDiagram
 | roadmap_item_id | learning_progress | roadmap_items | CASCADE |
 | roadmap_item_id | roadmap_item_prerequisites | roadmap_items | CASCADE |
 | prerequisite_item_id | roadmap_item_prerequisites | roadmap_items | CASCADE |
-| user_id | article_completions | users | CASCADE |
-| article_id | article_completions | articles | CASCADE |
 | user_id | subscriptions | users | RESTRICT |
 | plan_id | subscriptions | plans | RESTRICT |
 | subscription_id | payments | subscriptions | RESTRICT |
