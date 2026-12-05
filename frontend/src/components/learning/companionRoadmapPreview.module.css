@@ -27,7 +27,7 @@
 .steps { flex: 1 1 auto; list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .9rem; }
 .step { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .8rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
 .stepIndex { color: var(--brand); font-weight: 800; }
-.stepMeta { display: flex; gap: .7rem; flex-wrap: wrap; font-size: .72rem; color: var(--brand); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.stepMeta { display: flex; gap: .7rem; flex-wrap: wrap; font-size: .72rem; color: var(--brand); font-weight: 700; letter-spacing: .05em; }
 .step h3 { font-size: 1rem; margin: .35rem 0; }
 .step p { color: var(--ink-2); margin: 0 0 .6rem; line-height: 1.5; font-size: .86rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .65rem 0; }
