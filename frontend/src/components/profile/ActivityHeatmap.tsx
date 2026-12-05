@@ -221,7 +221,7 @@ export default function ActivityHeatmap({ userId, joinedAt, selected, onSelect, 
         {load.status === 'ready' && total === 0 && (
           <div className={s.empty}>
             {range.rolling
-              ? <>Bạn chưa có hoạt động nào. Hoàn thành bước đầu tiên trong một lộ trình và ô của hôm nay sẽ được tô màu.<Link className={s.btn} href="/courses">Xem khóa học</Link></>
+              ? <>Bạn chưa có hoạt động nào. Hoàn thành một khóa học hoặc một bước lộ trình và ô của hôm nay sẽ được tô màu.<Link className={s.btn} href="/courses">Xem khóa học</Link></>
               : <>Không có hoạt động nào trong {range.label}.</>}
           </div>
         )}
