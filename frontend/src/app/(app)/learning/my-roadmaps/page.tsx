@@ -99,7 +99,7 @@ export default function MyRoadmapsPage() {
       <header className={styles.head}>
         <div className={styles.titleRow}>
           <h1>Lộ trình của tôi</h1>
-          <Link href="/learning/roadmaps" className={styles.subLink}>Xem lộ trình mẫu →</Link>
+          <Link href="/learning/roadmaps" className={styles.subLink}>Xem lộ trình mẫu</Link>
         </div>
         <p>Mọi lộ trình bạn đã tạo, tự tạo hay nhờ trợ lý AI, ở cùng một chỗ.</p>
       </header>

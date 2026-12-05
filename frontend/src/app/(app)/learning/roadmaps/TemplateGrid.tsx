@@ -82,7 +82,7 @@ export default function TemplateGrid() {
             <p>{template.summary}</p>
             <TemplateTopics topics={templateTopics(template)} />
             <div className={styles.cardFoot}>
-              <Link className={styles.more} href={`/learning/roadmaps/${encodeURIComponent(template.id)}`}>Xem chi tiết →</Link>
+              <Link className={styles.more} href={`/learning/roadmaps/${encodeURIComponent(template.id)}`}>Xem chi tiết</Link>
               <Link className={styles.useTemplate} href={`/learning/my-roadmaps/new?template=${encodeURIComponent(template.id)}`}>
                 Dùng mẫu này
               </Link>

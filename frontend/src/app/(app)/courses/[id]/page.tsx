@@ -804,7 +804,7 @@ export default function CourseDetailPage() {
               <span>
                 <b>Xem trước bản nháp.</b> Khóa học chưa xuất bản, chỉ tác giả và quản trị viên nhìn thấy.
               </span>
-              <Link href={`/courses/create?parent_id=${article.id}`}>Sửa trong Studio →</Link>
+              <Link href={`/courses/create?parent_id=${article.id}`}>Sửa trong Studio</Link>
             </div>
           )}
           {article.status === 'archived' && (
@@ -971,7 +971,7 @@ export default function CourseDetailPage() {
                   href={`/courses/create?parent_id=${article.id}&slug=${article.slug}`}
                   className={`${s.btn} ${s.btnGhost} ${s.btnSm}`}
                 >
-                  Soạn bản sửa &rarr;
+                  Soạn bản sửa
                 </Link>
               </div>
             </div>
@@ -1001,7 +1001,7 @@ export default function CourseDetailPage() {
                 <p className={s.muted}>Các khóa khác cùng lĩnh vực đang được chuẩn bị.</p>
               )}
               <p className={s.more}>
-                <Link href="/learning/roadmaps">Xem lộ trình học &rarr;</Link>
+                <Link href="/learning/roadmaps">Xem lộ trình học</Link>
               </p>
             </div>
           )}
