@@ -52,8 +52,6 @@ class AgentWorkflowTest extends TestCase
         $this->postJson('/api/ai/agents/courses', ['topic' => 'PHP'])->assertUnauthorized();
         Sanctum::actingAs($this->createUserWithRole('user'));
         $this->postJson('/api/ai/agents/courses', ['topic' => 'PHP'])->assertForbidden();
-        Sanctum::actingAs($this->createUserWithRole('admin'));
-        $this->postJson('/api/ai/agents/courses', ['topic' => 'PHP'])->assertForbidden();
         Http::fake(['ai.example/v1/agents/course' => Http::response($this->courseDraft())]);
         $contributor = $this->createUserWithRole('contributor');
         Sanctum::actingAs($contributor);
@@ -71,6 +69,33 @@ class AgentWorkflowTest extends TestCase
             strpos($article->publishedVersion->content, '@[youtube](aBcD1234_-x)'));
         $this->assertStringContainsString('playlist?list=PLabcdEFGH12345', $article->publishedVersion->content);
         $this->assertDatabaseCount('articles', 1);
+    }
+
+    public function test_admin_creates_and_publishes_an_own_course(): void
+    {
+        Http::fake(['ai.example/v1/agents/course' => Http::response($this->courseDraft())]);
+        $admin = $this->createUserWithRole('admin');
+        Sanctum::actingAs($admin);
+        $response = $this->postJson('/api/ai/agents/courses', ['topic' => 'PHP'])
+            ->assertCreated()->assertJsonPath('data.status', 'published');
+        $article = Article::query()->findOrFail($response->json('data.id'));
+        $this->assertSame($admin->id, $article->author_id);
+        $this->assertSame('published', $article->status);
+        $this->assertNotNull($article->published_version_id);
+    }
+
+    public function test_course_agent_refuses_an_admin_deactivated_during_generation(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        Http::fake(['ai.example/v1/agents/course' => function () use ($admin) {
+            DB::table('users')->where('id', $admin->id)->update(['status' => 'inactive']);
+
+            return Http::response($this->courseDraft());
+        }]);
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/ai/agents/courses', ['topic' => 'PHP'])->assertForbidden();
+        Http::assertSentCount(1);
+        $this->assertDatabaseCount('articles', 0);
     }
 
     public function test_course_agent_accepts_twenty_videos_and_rejects_twenty_one(): void
