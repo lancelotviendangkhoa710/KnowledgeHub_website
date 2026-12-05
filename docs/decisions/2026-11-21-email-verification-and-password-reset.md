@@ -31,6 +31,7 @@ This replaces the Brevo parts of decision 11 and of the risks below.
 - **Now:** Gmail SMTP, `smtp.gmail.com` port 587 (STARTTLS). `MAIL_PASSWORD` is an **app password** of a Google account with 2-Step Verification turned on, not the account password. Development still uses Mailpit.
 - **Limit:** about 500 emails per day.
 - **Risks:** if the Gmail account is locked or the app password is revoked (a password change revokes it), mail stops. If the server's provider blocks outgoing port 587, mail cannot be sent at all (Render's free tier does block it).
+- **Hosting:** the deployment is now a VPS at `https://knowledgehub-vn.duckdns.org` (see `docs/DEPLOYMENT.md`), so the Render and Vercel points in this ADR (port 2525, file sessions lost on deploy, the Vercel `/api` proxy) describe the previous setup.
 
 ## Consequences
 

@@ -59,6 +59,15 @@ Status of this update: Proposed (the rest of this ADR is unchanged).
 - The email flows added next to Google sign-in carry two more deployment risks, described in `2026-11-21-email-verification-and-password-reset.md`: Render's free tier blocks SMTP ports 25/465/587 (Brevo uses 2525), and a `gmail.com` sender is rewritten by Brevo so mail may land in Spam.
 - Configuration steps are in `docs/DEPLOYMENT.md`.
 
+## Update 2026-12-05: VPS and new domain
+
+This replaces the hosting points of the 2026-11-21 update.
+
+- The web app runs on a VPS at `https://knowledgehub-vn.duckdns.org`; frontend and API share that host.
+- `GOOGLE_REDIRECT_URI` is `https://knowledgehub-vn.duckdns.org/api/auth/google/callback`, registered with the same value in Google Cloud. `knowledgehub-vn.duckdns.org` is in `SANCTUM_STATEFUL_DOMAINS`.
+- Email now goes through Gmail SMTP, not Brevo (see `2026-11-21-email-verification-and-password-reset.md`).
+- Whether the per-IP limit of decision 5 sees real client addresses on the VPS has not been verified.
+
 ## Alternatives Considered
 
 1. **Add a `google_id` column now.** Stricter, but a schema change the Auth owner wanted to avoid; deferred as the upgrade path above.
