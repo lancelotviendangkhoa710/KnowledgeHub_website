@@ -1,0 +1,32 @@
+/* Trợ lý quản trị theo mockup (#p-agent). Khung, nút, trường nhập dùng admin.module.css. */
+.columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 16px; align-items: start; margin-top: 16px; }
+.columns > * { margin-bottom: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-3); }
+.aside { font-weight: 400; color: var(--ink-3); overflow-wrap: anywhere; }
+.search { max-width: none; width: 100%; }
+.hint { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-2); }
+.list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; max-height: 300px; overflow-y: auto; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--r-card); cursor: pointer; }
+.row:hover { background: var(--surface-2); }
+.row:has(input:checked) { background: var(--brand-soft); border-color: var(--brand); }
+.row:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: -2px; }
+.row input { accent-color: var(--brand); width: 16px; height: 16px; flex: none; margin: 0; }
+.who { flex: 1; min-width: 0; }
+.who b { display: block; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who small { display: block; color: var(--ink-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; align-items: center; gap: 8px; flex: none; font-size: 13px; color: var(--ink-2); }
+.request textarea { width: 100%; min-height: 96px; resize: vertical; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-ctl); padding: 10px 14px; font: inherit; color: var(--ink); }
+.request textarea:focus-visible { border-color: var(--brand); }
+.below, .proposal { margin-top: 16px; max-width: 720px; }
+.done { border-color: var(--ok); }
+.details { display: grid; gap: 12px; margin: 0 0 16px; }
+.details div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }
+.details dt { color: var(--ink-3); font-size: 13px; padding-top: 2px; }
+.details dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.details dd small { display: block; color: var(--ink-3); font-size: 13px; }
+@media (max-width: 860px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .row { flex-wrap: wrap; }
+  .meta { width: 100%; padding-left: 28px; }
+  .details div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
