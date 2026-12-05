@@ -18,7 +18,7 @@
 .request textarea { width: 100%; min-height: 96px; resize: vertical; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-ctl); padding: 10px 14px; font: inherit; color: var(--ink); }
 .request textarea:focus-visible { border-color: var(--brand); }
 .below, .proposal { margin-top: 16px; max-width: 720px; }
-.done { border-color: var(--ok); }
+.below.done { border-color: var(--ok); }
 .details { display: grid; gap: 12px; margin: 0 0 16px; }
 .details div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }
 .details dt { color: var(--ink-3); font-size: 13px; padding-top: 2px; }
