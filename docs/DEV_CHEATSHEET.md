@@ -67,7 +67,7 @@ docker compose up -d mailpit
 
 `backend/.env` giữ `MAIL_HOST=mailpit`, `MAIL_PORT=1025` (cổng SMTP chỉ dùng trong mạng Docker, không mở ra máy). Mở hộp thư tại http://localhost:8025 (chỉ truy cập được từ chính máy này). Nếu trước đây đã tự chạy container tên `mailpit` bằng `docker run`, xóa nó bằng `docker rm -f mailpit` để giải phóng cổng 8025.
 
-Bản triển khai gửi thư thật qua Gmail SMTP (xem `docs/DEPLOYMENT.md`). Máy lập trình không cần và không dùng mật khẩu ứng dụng đó.
+Bản triển khai gửi thư thật qua Gmail SMTP, `smtp.gmail.com` cổng 587 (xem [DEPLOYMENT.md](DEPLOYMENT.md)). Máy lập trình không cần và không dùng mật khẩu ứng dụng đó.
 
 **CAPTCHA với khóa thử công khai của Cloudflare** (luôn cho qua, không dùng ở bản triển khai):
 
@@ -76,7 +76,9 @@ Bản triển khai gửi thư thật qua Gmail SMTP (xem `docs/DEPLOYMENT.md`). 
 
 Sau khi đổi `backend/.env`, tạo lại container: `docker compose up -d --force-recreate app nginx`; đổi `frontend/.env.local` thì `docker compose restart frontend`. Đặt `FRONTEND_URL=http://localhost:3000` để liên kết trong thư mở đúng trang.
 
-Cấu hình cho Vercel và Render xem `docs/DEPLOYMENT.md`.
+## Bản triển khai
+
+Web chạy trên VPS bằng Docker Compose tại https://knowledgehub-vn.duckdns.org, frontend và API cùng một tên miền. Biến môi trường nằm trong file env trên VPS, không nằm trong repo. Google redirect URI là `https://knowledgehub-vn.duckdns.org/api/auth/google/callback`; widget Turnstile chỉ khai báo hostname `knowledgehub-vn.duckdns.org`. Deploy bằng workflow "Deploy VPS" (chạy tay). Chi tiết xem [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Kiểm tra và xử lý lỗi
 
