@@ -911,7 +911,7 @@ The following additive contracts implement `docs/decisions/2026-11-15-role-scope
 
 | Method | Path | Actor and request | Success `data` | Main errors |
 |---|---|---|---|---|
-| POST | `/api/ai/agents/courses` | Contributor only; JSON `{topic: string (3–200), max_videos?: 2–20, category_id?: UUID}` | `{id, slug, status:"published", title, source_playlist_id, source_playlist_title, lessons:[{video_id,title,description,learning_objective}]}` | 401 guest; 403 User/Admin; 422 input or unusable source; 502/503/504 upstream or disabled |
+| POST | `/api/ai/agents/courses` | Contributor or Admin (the course belongs to its creator); JSON `{topic: string (3–200), max_videos?: 2–20, category_id?: UUID}` | `{id, slug, status:"published", title, source_playlist_id, source_playlist_title, lessons:[{video_id,title,description,learning_objective}]}` | 401 guest; 403 User/Admin; 422 input or unusable source; 502/503/504 upstream or disabled |
 | POST | `/api/ai/agents/admin/plan` | Admin; JSON `{instruction:string (3–500), target_user_id:UUID}` | `{approval_id, action, value, summary, target_user_id, target_name, expires_at}` | 401/403; 404 target; 422 unsupported or ambiguous action; 502/503/504 |
 | POST | `/api/ai/agents/admin/confirm` | Admin; JSON `{approval_id:UUID, accepted:true, current_password?:string}` | `{id,status,roles}` for the affected user | 401/403; 404/409 missing, expired, replayed, or stale approval; 422 invalid step-up credential or payload |
 | POST | `/api/ai/cv/assessment/preview` | Authenticated owner; multipart `cv_file` (PDF, max 2 MiB), optional `target_role` (max 120) | `{assessment:{summary,strengths:[{skill,evidence}],recommendations,gaps},preview_token,expires_at}` | 401; 422 invalid PDF; 502/503 upstream or disabled |
