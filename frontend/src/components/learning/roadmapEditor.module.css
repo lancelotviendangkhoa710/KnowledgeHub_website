@@ -138,7 +138,7 @@
 
 /* Nút bật/tắt chi tiết: dạng nhãn như label của GitHub, aria-pressed thể hiện trạng thái */
 .toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.togglesLabel { font-size: 12px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 2px; }
+.togglesLabel { font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.04em; margin-right: 2px; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
 .toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .toggle:hover { border-color: var(--ink-3); color: var(--ink); background: var(--surface); }
