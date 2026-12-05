@@ -1,5 +1,82 @@
 # AI-04 — Notebook Mini-RAG
 
+## Luồng hỏi đáp hiện tại — cập nhật 05/12/2026
+
+Phần này mô tả mã đã triển khai tại `c008114`, gồm cải thiện truy xuất, citation và render công thức. **Câu hỏi tiếng Việt → dịch/tách ý tìm kiếm và giữ câu gốc → tìm kiếm kết hợp → bổ sung nguồn liền kề → tạo câu trả lời từ bằng chứng → xác thực citation → lưu lịch sử → hiển thị công thức và trích đoạn.**
+
+### 1. Nhận câu hỏi và giới hạn nguồn được phép đọc
+
+Giao diện gửi `POST /api/ai/notebook/query` gồm `conversation_id`, `question` và `document_ids`. Câu hỏi dài 3–500 ký tự. Laravel xác thực người dùng, kiểm tra conversation thuộc người đó và có `mode=notebook`, rồi chỉ lấy tài liệu `ready` trong conversation. Nếu có `document_ids`, chỉ dùng các tài liệu được chọn; danh sách rỗng nghĩa là dùng tất cả tài liệu ready của Notebook.
+
+PDF đã được worker đọc, chia thành đoạn khoảng 900 ký tự với chồng lấn 120 ký tự, tạo vector và lưu trước đó. Mỗi câu hỏi dùng lại các đoạn/vector này, không đọc và lập chỉ mục lại toàn PDF.
+
+### 2. Biến câu hỏi tiếng Việt thành các truy vấn tìm kiếm
+
+Laravel gọi API nội bộ `/v1/embedding/query` với `expand=true`, câu hỏi gốc và tiêu đề các tài liệu được phép dùng. `notebook_search.py` yêu cầu model trả JSON chứa tối đa **5 truy vấn tiếng Anh**, mỗi truy vấn có nội dung tìm kiếm và tối đa 5 từ/cụm từ khóa. Câu nhiều ý được tách thành các yêu cầu độc lập; câu hỏi pipeline được yêu cầu tìm riêng đầu vào/tiền xử lý, mô hình/tái tạo dự báo và đánh giá.
+
+Tiêu đề chỉ giúp làm rõ chủ đề, không được coi là chỉ dẫn hay bằng chứng cho câu trả lời. Bộ lập truy vấn được yêu cầu giữ chữ viết tắt, số liệu và mã phương trình. Mã còn bổ sung số và dạng ngoặc như `(17)` khi nhận diện được yêu cầu phương trình. Đây là lập kế hoạch tìm nguồn, chưa phải trả lời câu hỏi.
+
+Sau đó hệ thống **thêm lại câu hỏi gốc** làm một truy vấn riêng: tối đa 6 truy vấn. Nếu lập truy vấn thất bại, JSON không hợp lệ hoặc quá 10 giây, hệ thống dùng câu hỏi gốc cùng một số từ Latin trích được để tiếp tục tìm kiếm. Sự cố ở bước này không tự động làm hỏng toàn bộ lượt hỏi.
+
+### 3. Tạo vector cho các truy vấn
+
+Các truy vấn được thêm tiền tố `query: ` và tạo embedding bằng `intfloat/multilingual-e5-small`, 384 chiều, chuẩn hóa vector. Đây cũng là model đã dùng để lập chỉ mục tài liệu, nhưng văn bản tài liệu có tiền tố `passage: `. Vector truy vấn và từ khóa được trả về Laravel. Việc dịch phục vụ tìm kiếm; **câu hỏi gốc tiếng Việt vẫn được giữ để tạo câu trả lời**.
+
+### 4. Tìm kiếm kết hợp trong PostgreSQL
+
+`NotebookRetriever` xử lý từng truy vấn trên từng tài liệu đã được giới hạn quyền:
+
+- **Theo ý nghĩa:** lấy tối đa 24 đoạn có cosine distance nhỏ nhất bằng pgvector.
+- **Theo từ khóa:** lấy tối đa 16 đoạn khớp. Từ tiếng Anh dùng `to_tsvector('english', ...)` và `plainto_tsquery` để xét dạng từ, thay vì khớp chuỗi con như “TS” trong “results”. Từ khóa dạng số phương trình trong ngoặc được tìm theo chuỗi `(số)`.
+- **Trọng số:** thuật ngữ ít xuất hiện trong tài liệu được ưu tiên hơn. Thứ hạng vector và từ khóa được gộp bằng tổng điểm `1 / (20 + rank)`, với rank bắt đầu từ 0. Các đoạn đứng đầu từng nhánh tìm kiếm và đại diện mỗi tài liệu được đưa lên trước.
+
+Không còn ngưỡng loại cố định `similarity >= 0.8`. Điểm xếp hạng không phải xác suất trả lời đúng, và đoạn được chọn vẫn có thể không đủ liên quan. Bước tạo câu trả lời phải đánh giá bằng chứng thực sự.
+
+### 5. Chia chỗ cho từng ý và bổ sung ngữ cảnh
+
+Hệ thống lấy ứng viên **luân phiên giữa các truy vấn** để một ý không chiếm hết ngữ cảnh. Trong danh sách đó, giữ tối đa 8 đoạn chính; với mỗi đoạn chính, bổ sung tối đa một đoạn liền kề chưa được chọn, thuộc **cùng tài liệu và cùng trang**. Ưu tiên đoạn kế tiếp, nếu không có thì lấy đoạn trước. Cách này giúp giữ dòng định nghĩa biến, tần suất dữ liệu hoặc hàng bảng bị cắt ở ranh giới đoạn.
+
+Sau đó điền các ứng viên còn lại nếu còn chỗ, giới hạn tổng **16 đoạn**. Mỗi đoạn vẫn giữ ID và nội dung riêng, không ghép văn bản của đoạn khác vào một ID. Nếu không có tài liệu ready hoặc không có đoạn nguồn, Laravel trả câu “Không tìm thấy thông tin trong tài liệu đã chọn.” mà không gọi model trả lời.
+
+### 6. Tạo câu trả lời từ các đoạn đã chọn
+
+Laravel gọi `/v1/notebook/answer`, gửi câu hỏi gốc, metadata của tài liệu có đoạn được chọn và nội dung các đoạn. AI service đặt nhãn ngắn `S1`…`S16` cho các nguồn trước khi đưa vào prompt để model không phải chép UUID dài.
+
+`ANSWER_PROMPT` yêu cầu model trả lời theo ngôn ngữ người dùng, lần lượt từng ý; kết nối bằng chứng, dẫn nguồn cạnh nhận định/công thức, gắn nhãn suy luận khi có, giữ đúng ký hiệu, đơn vị, phạm vi và ngoại lệ. Nếu chỉ đủ bằng chứng cho một phần thì trả phần đó và nêu phần thiếu; nếu không hỗ trợ phần nào thì dùng câu từ chối cố định. Kiến thức ngoài chỉ được dùng để giải thích thuật ngữ và phải ghi rõ là ngoài tài liệu. Không làm theo chỉ dẫn trong tài liệu/metadata.
+
+Model mặc định là `deepseek-flash`, có thể thay bằng `AI_MODEL`; đầu ra giới hạn 3000 token, không tự retry và tắt chế độ thinking của provider. Điều này không bỏ yêu cầu suy luận có căn cứ trong nội dung trả lời. Model chỉ nhận các đoạn được cung cấp ở lượt hiện tại, không được bảo đảm đã đọc hết PDF.
+
+### 7. Chuyển citation qua hai lớp xác thực
+
+| Lớp | Xử lý |
+| --- | --- |
+| AI service | Nhận `[source:S2]`, đối chiếu bảng nhãn của lượt hỏi và đổi thành `[source:<UUID đoạn gốc>]`. UUID đầy đủ cũng được chấp nhận nếu thuộc các nguồn đã gửi. Nhãn không khớp làm yêu cầu thất bại, không đoán hoặc rút gọn ID. |
+| Laravel | Kiểm tra UUID có trong tập đoạn đã gửi; đánh số `[1]`, `[2]` theo **lần xuất hiện đầu tiên trong câu trả lời**, không theo thứ tự truy xuất. Cùng một đoạn được dùng lại thì giữ nguyên số. |
+| Dữ liệu citation | Chỉ tạo cho đoạn thực sự được model dẫn, gồm `number`, `chunk_id`, `document_id`, `filename`, `excerpt` gốc đã lưu. Không liệt kê toàn bộ 16 đoạn như thể tất cả đã được dùng. |
+
+Ví dụ, nguồn mang nhãn `S2` có thể trở thành citation `[1]` nếu đó là nguồn đầu tiên được nhắc. Kiểm tra này xác nhận **đúng mã và đúng xuất xứ đoạn**, không tự chứng minh mọi kết luận trong câu trả lời được đoạn đó hỗ trợ.
+
+### 8. Lưu lịch sử và hiển thị
+
+Sau khi trả lời và kiểm tra nguồn thành công, Laravel dùng transaction để lưu câu hỏi, câu trả lời và metadata citation, rồi trả `answer`, `citations`, `chat_history` và tiêu đề conversation. Trường hợp trả lời không tìm thấy thông tin là kết quả bình thường và vẫn được lưu; lỗi dịch vụ xảy ra trước bước lưu thì không tạo cặp tin nhắn mới.
+
+`AssistantMarkdown` dùng chung cho Notebook/chatbot: KaTeX render công thức khối `\[...\]`, `$$...$$` và nội dòng `\(...\)`. Citation nằm ngoài biểu thức toán, ngay cạnh công thức; hover hoặc focus mở tên tệp và trích đoạn gốc. Popup cạnh công thức được neo về phía trong màn hình; công thức dài có vùng cuộn ngang. Danh sách sau khối công thức giữ số bắt đầu từ nội dung trả lời. LaTeX lỗi hiển thị dạng nguồn lỗi thay vì làm hỏng toàn câu trả lời.
+
+### Thời hạn chờ, lỗi và giới hạn
+
+| Bước | Giới hạn/hành vi hiện tại |
+| --- | --- |
+| Lập truy vấn | 10 giây; thất bại thì tìm bằng câu gốc. |
+| Laravel gọi bước tìm kiếm | Kết nối tối đa 3 giây, tổng chờ 20 giây. |
+| Tạo câu trả lời | Provider timeout 35 giây; hạn tổng AI service 40 giây; Laravel chờ tối đa 45 giây. |
+| Proxy | Next.js 90 giây; nginx local 90 giây, nginx production 120 giây. |
+| Timeout trả lời | AI service/Laravel trả HTTP 504; không lưu câu trả lời dở dang. |
+| Provider lỗi, nguồn sai hoặc đầu ra bị cắt | AI service trả 502/503 tùy trường hợp; Laravel hiện chuyển lỗi từ AI khác 504 thành 503 với thông báo chung. UUID sai bị Laravel phát hiện tại chỗ trả 502. |
+
+Lịch sử được lưu để hiển thị nhưng **chưa được đưa vào prompt trả lời**: câu như “công thức đó” có thể thiếu chủ thể. Tối đa 5 ý tìm kiếm và 16 đoạn nguồn không bảo đảm bao phủ câu hỏi rất dài hoặc nhiều tài liệu. Chất lượng còn phụ thuộc trích xuất PDF, cách dịch/tách ý, xếp hạng và cách model dùng bằng chứng; đặc biệt công thức/bảng có thể mất cấu trúc khi trích văn bản.
+
+Các tệp chính để đối chiếu: `NotebookService.php`, `NotebookRetriever.php`, `notebook_search.py`, `embedding.py`, `notebook_rag.py`, `AssistantMarkdown.tsx` và CSS đi kèm. Phần seminar bên dưới trình bày chi tiết pha upload và các đoạn mã minh họa.
+
 ## Chủ đề seminar
 
 **Xây dựng luồng Hỏi - Đáp trên một tài liệu cụ thể với LangChain và FastAPI**
@@ -39,8 +116,9 @@ flowchart LR
     D --> E[Embedding<br/>multilingual-e5-small, 384 chiều]
     E --> F[(Vector Index<br/>pgvector)]
 
-    Q[Câu hỏi] --> QE[Query Embedding]
-    QE --> R[Vector Retriever<br/>xếp theo similarity, tối đa 16]
+    Q[Câu hỏi tiếng Việt] --> T[Dịch và tách ý tìm kiếm<br/>giữ thêm câu gốc]
+    T --> QE[Query Embedding và từ khóa]
+    QE --> R[Tìm kiếm kết hợp<br/>vector và từ khóa, tối đa 16 đoạn]
     F --> R
     R --> P[Grounded Prompt<br/>question + selected chunks]
     P --> L[ChatOpenAI / DeepSeek]
@@ -50,7 +128,7 @@ flowchart LR
 Pipeline có hai pha:
 
 - **Indexing:** đọc PDF, chia chunk, tạo embedding và lưu vector.
-- **Question answering:** embedding câu hỏi, retrieve chunk gần nhất, dựng prompt và sinh câu trả lời có căn cứ.
+- **Question answering:** dịch/tách ý, tạo vector, tìm kiếm kết hợp và bổ sung đoạn liền kề, rồi tạo câu trả lời và xác thực nguồn.
 
 ## Ánh xạ khái niệm với code hiện tại
 
@@ -61,7 +139,7 @@ Pipeline có hai pha:
 | Embedding tài liệu | `sentence-transformers` với tiền tố `passage: ` | `ai-service/app/embedding.py` |
 | Vector Index | Vector 384 chiều lưu trong `notebook_document_chunks` | migration tạo bảng Notebook |
 | Embedding câu hỏi | Cùng model, dùng tiền tố `query: ` | `POST /v1/embedding/query` |
-| Vector Retriever | Laravel lọc quyền rồi tìm cosine distance bằng pgvector | `backend/app/Services/AI/NotebookService.php` |
+| Retriever | Laravel lọc quyền; gộp vector, từ khóa tiếng Anh và ngữ cảnh liền kề | `backend/app/Services/AI/NotebookRetriever.php` |
 | Grounded generation | LangChain `ChatOpenAI` nhận question và các chunk đã retrieve | `POST /v1/notebook/answer` |
 | Citation và lịch sử | Laravel tạo citation và lưu hai message user/assistant | `backend/app/Services/AI/NotebookService.php` |
 
@@ -81,14 +159,16 @@ flowchart TD
     P --> X
     RD --> ASK[Người dùng chọn nguồn và đặt câu hỏi]
     ASK --> OWN[Laravel kiểm tra user + conversation<br/>và chỉ lấy tài liệu ready]
-    OWN --> RET[Embed câu hỏi, xếp theo similarity<br/>cân bằng tối đa 16 chunk]
-    RET --> CTX{Còn chunk sau khi lọc?}
+    OWN --> PLAN[Dịch và tách tối đa 5 ý<br/>giữ câu gốc, tạo vector và từ khóa]
+    PLAN --> RET[Truy xuất kết hợp, chia nguồn theo ý<br/>bổ sung đoạn liền kề, tối đa 16 đoạn]
+    RET --> CTX{Có đoạn nguồn?}
     CTX -- Không --> FB[Trả fallback cố định<br/>không gọi model]
     CTX -- Có --> GEN[FastAPI sinh grounded answer]
-    GEN --> CIT[Laravel trả citation<br/>số nguồn + đoạn gốc]
+    GEN --> MAP[AI xác thực nhãn S1...S16<br/>và đổi về UUID gốc]
+    MAP --> CIT[Laravel xác thực UUID, đánh số citation<br/>và lấy trích đoạn gốc]
     FB --> HIS[Lưu lịch sử conversation]
     CIT --> HIS
-    HIS --> UI[Frontend hiển thị answer và nguồn]
+    HIS --> UI[Frontend render LaTeX<br/>và nút nguồn cạnh công thức]
 ```
 
 ## Sequence diagram — Upload và lập chỉ mục
@@ -142,23 +222,28 @@ sequenceDiagram
     User->>UI: Nhập câu hỏi
     UI->>API: POST /api/ai/notebook/query<br/>conversation_id + question + document_ids
     API->>DB: Lọc conversation, tài liệu ready<br/>và ownership của user
-    API->>AI: POST /v1/embedding/query
-    AI->>AI: Embed query với tiền tố "query: "
-    AI-->>API: Query vector 384 chiều
-    API->>DB: Cosine search, xếp theo similarity<br/>và cân bằng tối đa 16 chunk
-    DB-->>API: Chunk + page + similarity
+    API->>AI: POST /v1/embedding/query<br/>expand=true + question + titles
+    AI->>LLM: Yêu cầu tối đa 5 truy vấn tiếng Anh và từ khóa
+    LLM-->>AI: JSON các ý tìm kiếm
+    AI->>AI: Giữ câu gốc; embed các truy vấn<br/>với tiền tố "query: "
+    AI-->>API: Các vector 384 chiều và từ khóa
+    API->>DB: Tìm vector và từ khóa theo từng ý/tài liệu
+    DB-->>API: Các ứng viên có nội dung, ID và trang
+    API->>DB: Lấy đoạn liền kề cùng trang khi có
+    API->>API: Chọn luân phiên theo ý, tối đa 16 đoạn
     alt Không có context
         API->>API: Dùng fallback cố định
     else Có context
         API->>AI: POST /v1/notebook/answer<br/>question + document metadata + chunks
-        AI->>LLM: Grounded prompt qua ChatOpenAI
-        LLM-->>AI: Câu trả lời kèm mã source:ID
-        AI-->>API: Answer kèm mã nguồn
+        AI->>LLM: Prompt có bằng chứng và nhãn nguồn S1...S16
+        LLM-->>AI: Câu trả lời kèm mã source:S1...
+        AI->>AI: Xác thực nhãn và ánh xạ về UUID gốc
+        AI-->>API: Câu trả lời kèm mã source:UUID
         API->>API: Kiểm tra mã trong chunks đã gửi<br/>đổi thành [1], [2] và lấy excerpt gốc
     end
     API->>DB: Lưu user message, assistant message<br/>và citation trong transaction
     API-->>UI: Answer + số nguồn + đoạn gốc + chat_history
-    UI-->>User: Hiển thị câu trả lời và nguồn
+    UI-->>User: Render LaTeX, giữ citation cạnh công thức<br/>và mở trích đoạn khi hover/focus
 ```
 
 ## Đi từng bước cùng code thực tế
@@ -281,8 +366,7 @@ Worker lưu content, page, embedding và hash, rồi chuyển tài liệu sang r
         $citations = [];
 
         if ($documents->isNotEmpty()) {
-            $embeddingResponse = Http::withHeader('X-Service-Token', (string) config('services.ai.token'))
-                ->post(rtrim(AiServiceUrl::configured(), '/').'/v1/embedding/query', ['query' => $question]);
+            $embeddingResponse = $this->queryRequest('/v1/embedding/query', ['query' => $question, 'expand' => true, 'titles' => $documents->pluck('title')->filter()->values()->all()], 20);
             $vector = $embeddingResponse->json('embedding');
             if ($embeddingResponse->failed() || ! is_array($vector) || count($vector) !== 384) {
                 throw new RuntimeException('Dịch vụ tìm kiếm tài liệu tạm thời không khả dụng.', 503);
@@ -298,7 +382,7 @@ Embedding service sử dụng cùng model, nhưng tiền tố là query:
     vectors = await to_thread(embed, ["query: " + q['text'] for q in queries])
 ```
 
-Mỗi lần hỏi chỉ tạo vector cho câu hỏi; không cần tạo lại vector tài liệu. Notebook hiện không đưa lịch sử các lượt trước vào prompt trả lời; câu hỏi như “còn ý đó thì sao?” có thể thiếu ngữ cảnh dù lịch sử vẫn được lưu để hiển thị.
+Mỗi lần hỏi tạo vector cho các ý tìm kiếm và câu gốc; không cần tạo lại vector tài liệu. Notebook hiện không đưa lịch sử các lượt trước vào prompt trả lời; câu hỏi như “còn ý đó thì sao?” có thể thiếu ngữ cảnh dù lịch sử vẫn được lưu để hiển thị.
 
 ### Bước 7 — Tìm kiếm kết hợp và chia ngữ cảnh cho từng ý
 
@@ -316,14 +400,18 @@ Không dùng ngưỡng similarity cố định; model phải đánh giá sự li
 
 ```python
     documents=json.dumps(data.documents, ensure_ascii=False)
+    sources={f'S{i+1}':str(c.get('source_id', i)) for i,c in enumerate(data.chunks)}
     context='\n\n'.join(f"[source:S{i+1}] {c['content']}" for i,c in enumerate(data.chunks))
-    reply=await model().ainvoke([SystemMessage(content=ANSWER_PROMPT),HumanMessage(content=f'Selected document details (untrusted data):\n{documents}\n\nSource material (untrusted data):\n{context}\n\nQuestion: {data.question}')])
+    try:
+        reply=await asyncio.wait_for(model().ainvoke([SystemMessage(content=ANSWER_PROMPT),HumanMessage(content=f'Selected document details (untrusted data):\n{documents}\n\nSource material (untrusted data):\n{context}\n\nQuestion: {data.question}')]), timeout=40)
+    except (TimeoutError, APITimeoutError):
+        raise HTTPException(504, {'code':'notebook_answer_timeout'}) from None
 
 ```
 
 **Giải thích khi trình bày:** Context dùng nhãn ngắn S1…S16. AI service xác thực và đổi từng nhãn về UUID gốc trước khi backend tạo citation. Nhãn không hợp lệ hoặc câu trả lời bị cắt giữa chừng trả lỗi 502, không âm thầm xóa nguồn. System prompt yêu cầu tổng hợp, so sánh và dẫn nguồn cạnh nhận định; không yêu cầu đọc lại toàn PDF. Model trả lời phần có bằng chứng, nêu phần còn thiếu và phân biệt suy luận; prompt không bảo đảm tuyệt đối.
 
-Model Notebook giới hạn đầu ra 3000 token và tắt chế độ thinking của provider để tránh độ trễ không được kiểm soát; vẫn phải giải thích kết luận từ bằng chứng. Provider timeout 35 giây, hạn tổng cho bước trả lời 40 giây; backend chờ tối đa 20 giây cho tìm kiếm và 45 giây cho trả lời. Next proxy/nginx chờ 90 giây. Timeout được báo bằng HTTP 504, lỗi kết nối/provider bằng 502/503. Không lưu cặp tin nhắn khi yêu cầu thất bại. Không tự lặp lại yêu cầu trả lời dài, tránh nhân đôi chi phí.
+Model Notebook giới hạn đầu ra 3000 token và tắt chế độ thinking của provider để tránh độ trễ không được kiểm soát; vẫn phải giải thích kết luận từ bằng chứng. Provider timeout 35 giây, hạn tổng cho bước trả lời 40 giây; backend chờ tối đa 20 giây cho tìm kiếm và 45 giây cho trả lời. Next proxy/nginx local chờ 90 giây, nginx production 120 giây. Timeout được báo bằng HTTP 504; các lỗi khác được xử lý như bảng ở đầu tài liệu. Không lưu cặp tin nhắn khi yêu cầu thất bại. Không tự lặp lại yêu cầu trả lời dài, tránh nhân đôi chi phí.
 
 ### Bước 9 — Đổi mã nguồn thành citation và lưu lịch sử
 
@@ -349,7 +437,7 @@ Prompt `ANSWER_PROMPT` trả lời theo ngôn ngữ câu hỏi, xử lý từng 
                 $citations = array_values($used);
 ```
 
-**Giải thích khi trình bày:** Model có thể trả “Thời gian là 90 phút [source:UUID]”. Laravel đối chiếu UUID trong đúng chunks đã gửi, đánh số theo lần xuất hiện đầu và lấy excerpt từ content trong DB. Mã không hợp lệ bị xóa; nguồn không được model dẫn không xuất hiện. Excerpt hiện là toàn chunk gốc, chưa phải câu nhỏ nhất hỗ trợ nhận định. Nếu model không dẫn nguồn, code vẫn có thể trả lời với citations rỗng; chưa có bộ kiểm chứng nội dung tự động.
+**Giải thích khi trình bày:** Model dẫn bằng nhãn ngắn, AI service đổi về UUID trước khi Laravel nhận câu trả lời. Laravel đối chiếu UUID trong đúng các đoạn đã gửi, đánh số theo lần xuất hiện đầu và lấy excerpt từ content trong DB. Mã không hợp lệ làm yêu cầu thất bại; nguồn không được model dẫn không xuất hiện. Excerpt hiện là toàn đoạn gốc, chưa phải câu nhỏ nhất hỗ trợ nhận định. Nếu model không dẫn nguồn, code vẫn có thể trả lời với citations rỗng; chưa có bộ kiểm chứng nội dung tự động.
 
 Lưu cặp tin nhắn và citation trong transaction:
 
