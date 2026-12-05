@@ -230,6 +230,7 @@ export default function AdminCategoriesPage() {
 
       <div className={styles.tools}>
         <button type="button" className={`${styles.btn} ${styles.sm}`} onClick={(event) => openForm({ kind: 'create' }, event.currentTarget)} disabled={busy || form?.kind === 'create'}>
+          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
           Danh mục mới
         </button>
         <button type="button" className={`${styles.btn} ${styles.ghost} ${styles.sm}`} onClick={() => void load()} disabled={loading || busy}>

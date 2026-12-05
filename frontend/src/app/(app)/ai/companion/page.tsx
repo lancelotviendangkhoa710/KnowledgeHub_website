@@ -1317,7 +1317,7 @@ export default function AICompanionPage() {
                     if (files.length) void uploadNotebook(files);
                   }}
                 />
-                <strong><Icon size={16}><path d="M12 5v14M5 12h14" /></Icon>Thêm nguồn / Tải các tệp PDF lên</strong>
+                <strong><Icon size={16}><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></Icon>Thêm nguồn / Tải các tệp PDF lên</strong>
                 <span>Kéo và thả nhiều tệp PDF vào đây hoặc bấm để chọn.</span>
               </label>
               <button type="button" className={`${styles.btn} ${styles.btnGhost} ${styles.btnSm}`} onClick={() => void refreshNotebook()} disabled={notebookBusy}>Làm mới</button>
