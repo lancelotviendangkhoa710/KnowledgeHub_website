@@ -184,6 +184,7 @@ export default function CourseDetailPage() {
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   // ACT-FE-01: trạng thái hoàn thành lưu trên server; đang gửi thì khóa nút để không gửi chồng.
   const [completionBusy, setCompletionBusy] = useState(false);
+  const [completionLoading, setCompletionLoading] = useState(false);
   const [completionError, setCompletionError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(getCurrentUser);
   const [mounted, setMounted] = useState(false); // the signed-in marker is browser-only: read it after mount
@@ -421,15 +422,17 @@ export default function CourseDetailPage() {
     let active = true;
     setIsCompleted(false);
     setCompletionError(null);
+    setCompletionLoading(true);
     void migrateLegacyCompletions()
       .then(() => courseCompletionClient.list([article.id]))
       .then((result) => { if (active) setIsCompleted(result.data.some((row) => row.article_id === article.id)); })
-      .catch(() => { if (active) setCompletionError('Không tải được trạng thái hoàn thành.'); });
+      .catch(() => { if (active) setCompletionError('Không tải được trạng thái hoàn thành.'); })
+      .finally(() => { if (active) setCompletionLoading(false); });
     return () => { active = false; };
   }, [article?.id, isGuest]);
 
   const handleToggleCompleted = async () => {
-    if (!article?.id || completionBusy) return;
+    if (!article?.id || completionBusy || completionLoading) return;
     const nextCompleted = !isCompleted;
     setCompletionBusy(true);
     setCompletionError(null);
@@ -919,12 +922,12 @@ export default function CourseDetailPage() {
               <button
                 type="button"
                 onClick={() => void handleToggleCompleted()}
-                disabled={completionBusy}
-                aria-busy={completionBusy}
+                disabled={completionBusy || completionLoading}
+                aria-busy={completionBusy || completionLoading}
                 className={`${s.btn} ${isCompleted ? s.btnGhost : ''}`}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
-                {completionBusy ? 'Đang lưu…' : isCompleted ? 'Đã hoàn thành (bấm để hủy)' : 'Đánh dấu hoàn thành'}
+                {completionLoading ? 'Đang tải…' : completionBusy ? 'Đang lưu…' : isCompleted ? 'Đã hoàn thành (bấm để hủy)' : 'Đánh dấu hoàn thành'}
               </button>
             </div>
           )}
