@@ -46,7 +46,6 @@ export default function SiteHeader() {
         ))}
       </nav>
       <div className="kh-top__right">
-        {user?.roles?.includes('admin') && <Link className="kh-studio" href="/admin/agent" aria-current={pathname.startsWith('/admin/agent') ? 'page' : undefined}>Trợ lý Admin</Link>}
         {isContributorOrAdmin && (
           <Link className="kh-studio" href="/courses/manage" aria-current={STUDIO_PATH.test(pathname) ? 'page' : undefined}>
             <svg className="kh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>

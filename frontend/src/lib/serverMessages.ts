@@ -40,6 +40,16 @@ const EXACT: Record<string, string> = {
   'The uploaded PDF could not be read.': 'Không đọc được tệp PDF đã tải lên.',
   'The CV must be a valid PDF.': 'CV phải là tệp PDF hợp lệ.',
   'The PDF has no extractable text or exceeds the supported limit.': 'PDF không có chữ để đọc hoặc vượt quá giới hạn hỗ trợ.',
+  // Trợ lý quản trị
+  'The instruction could not be turned into an allowed action.': 'Không lập được đề xuất. Hãy ghi cụ thể vai trò hoặc trạng thái mới.',
+  'Admin agent is temporarily unavailable.': 'Trợ lý quản trị đang tạm thời không khả dụng.',
+  'This approval has already been used.': 'Đề xuất này đã được thực hiện.',
+  'This approval has expired.': 'Đề xuất đã hết hạn. Hãy lập đề xuất mới.',
+  'The target changed. Create a new proposal.': 'Tài khoản đã thay đổi. Hãy lập đề xuất mới.',
+  // Tạo khóa học từ YouTube
+  'Course agent is temporarily unavailable.': 'Trợ lý tạo khóa học đang tạm thời không khả dụng. Vui lòng thử lại sau.',
+  'No usable public playlist was found for this topic.': 'Không tìm được playlist công khai phù hợp. Hãy thử chủ đề cụ thể hơn, ví dụ thêm công cụ hoặc trình độ.',
+  'The verified playlist could not be turned into a course.': 'Không soạn được khóa học từ playlist tìm thấy. Hãy thử chủ đề khác.',
   // Chung
   'Unauthenticated.': 'Bạn chưa đăng nhập.',
   'Unauthorized.': 'Bạn không có quyền thực hiện thao tác này.',

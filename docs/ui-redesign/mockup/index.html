@@ -282,6 +282,47 @@ body[data-screen="dang-nhap"] .nav,body[data-screen="dang-nhap"] .studio,body[da
 .sec-h a{margin-left:auto;color:var(--brand);font-weight:500;font-size:14px}
 .sec-h a:hover{text-decoration:underline}
 .pg-end{padding-bottom:72px}
+/* Trợ lý quản trị (tab trong Quản trị) */
+.ag{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start;margin-top:16px}
+.ag .search-s{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 14px;height:40px}
+.ag .search-s input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--ink);outline:none}
+.ag .search-s:focus-within{border-color:var(--brand)}
+.ag .search-s svg{color:var(--ink-3)}
+.ag-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px;max-height:300px;overflow-y:auto}
+.ag-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid transparent;border-radius:10px;cursor:pointer}
+.ag-row:hover{background:var(--surface-2)}
+.ag-row:has(input:checked){background:var(--brand-soft);border-color:var(--brand)}
+.ag-row:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+.ag-row input{accent-color:var(--brand);width:16px;height:16px;flex:none;margin:0}
+.ag-who{flex:1;min-width:0}
+.ag-who b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-who small{display:block;color:var(--ink-3);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-meta{display:flex;align-items:center;gap:8px;flex:none;font-size:13px;color:var(--ink-2)}
+.field textarea{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;font:inherit;color:var(--ink);width:100%;resize:vertical;min-height:96px}
+.field textarea:focus{outline:none;border-color:var(--brand)}
+.ag-dl{display:grid;gap:12px;margin:0 0 16px}
+.ag-dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px}
+.ag-dl dt{color:var(--ink-3);font-size:13px;padding-top:2px}
+.ag-dl dd{margin:0;font-size:14px}
+.ag-dl dd small{display:block;color:var(--ink-3);font-size:13px}
+.ag-btns,.yt-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ag-prop{margin-top:16px;max-width:720px}
+.auth-alert.ok{border-color:var(--ok)}
+#p-agent .auth-alert{margin:16px 0 0;max-width:720px}
+#p-agent>.mu{margin-top:14px}
+/* Tạo khóa học từ YouTube */
+.yt{max-width:720px;margin-top:20px}
+.yt .auth-alert{margin:16px 0 0}
+.yt-done{margin-top:16px}
+.yt-done h2{font-size:22px;font-weight:700}
+.yt-list{margin:16px 0 20px;padding-left:22px;display:grid;gap:14px}
+.yt-list b{display:block;font-weight:600}
+.yt-list p{color:var(--ink-2);font-size:14px;margin-top:2px}
+.yt-list a,.yt-done .mu a{color:var(--brand);font-size:14px}
+.yt-list a:hover,.yt-done .mu a:hover{text-decoration:underline}
+@media (max-width:860px){.ag{grid-template-columns:1fr}}
+@media (max-width:560px){.ag-row{flex-wrap:wrap}.ag-meta{width:100%;padding-left:28px}.ag-dl div{grid-template-columns:1fr;gap:2px}}
+
 .policy .ph p.upd{color:var(--ink-3);font-size:14px;margin-top:10px}
 .policy .note{margin-top:20px;max-width:68ch;padding:14px 16px;border-radius:var(--r-card);background:var(--surface-2);color:var(--ink-2);font-size:14px}
 .policy .prose{margin-top:8px}
@@ -1210,7 +1251,7 @@ body[data-screen="quen-mat-khau"] .top .wrap,body[data-screen="dat-lai-mat-khau"
     <div class="ph">
       <div class="row">
         <div><h1>Studio</h1><p>Quản lý các khóa học bạn viết và xuất bản.</p></div>
-        <div class="btns"><a class="btn" href="#soan-khoa-hoc"><svg class="i"><use href="#i-plus"/></svg>Tạo khóa học</a></div>
+        <div class="btns"><a class="btn ghost" href="#tao-tu-youtube">Tạo từ YouTube</a><a class="btn" href="#soan-khoa-hoc"><svg class="i"><use href="#i-plus"/></svg>Tạo khóa học</a></div>
       </div>
     </div>
     <div class="tools">
@@ -1344,6 +1385,45 @@ body[data-screen="quen-mat-khau"] .top .wrap,body[data-screen="dat-lai-mat-khau"
   </div>
 </main>
 
+<!-- ============ TẠO KHÓA HỌC TỪ YOUTUBE ============ -->
+<main class="screen" id="s-tao-tu-youtube">
+  <div class="wrap">
+    <nav class="crumb" aria-label="Đường dẫn" style="padding-top:28px"><a href="#studio">Studio</a><span>/</span><span>Tạo từ YouTube</span></nav>
+    <div class="ph" style="padding-top:0"><div class="row"><div style="flex:1;min-width:240px"><h1>Tạo khóa học từ YouTube</h1><p>Nhập chủ đề, trợ lý tìm một playlist YouTube công khai phù hợp, soạn mục tiêu học cho từng video rồi đăng thành khóa học.</p></div>
+      <label class="state-sel">Xem thử <select class="sel" id="ytState" aria-label="Xem thử trạng thái của trang tạo khóa học từ YouTube"><option value="idle">Nhập chủ đề</option><option value="busy">Đang tạo</option><option value="err">Lỗi</option><option value="done">Đã đăng</option></select></label></div></div>
+    <div class="yt">
+      <form class="pn" id="ytForm" novalidate>
+        <div class="pn-h">Thông tin khóa học</div>
+        <div class="pn-b">
+          <div class="fgrid">
+            <div class="field full"><label for="ytTopic">Chủ đề khóa học</label><input id="ytTopic" maxlength="200" placeholder="Ví dụ: Python cho người mới bắt đầu" autocomplete="off"></div>
+            <div class="field"><label for="ytMax">Số video tối đa</label><select id="ytMax"><option>2 video</option><option>3 video</option><option selected>4 video</option><option>6 video</option><option>8 video</option><option>10 video</option><option>15 video</option><option>20 video</option></select></div>
+          </div>
+          <p class="mu" style="font-size:13px;margin:-4px 0 16px">Khóa học được xuất bản ngay sau khi hệ thống kiểm tra video và nội dung. Bạn sửa hoặc lưu trữ được trong Studio.</p>
+          <div class="yt-btns"><button class="btn" type="submit" id="ytGo">Tạo và đăng khóa học</button><a class="btn ghost" href="#studio">Về Studio</a></div>
+        </div>
+      </form>
+      <div class="auth-alert" id="ytBusy" role="status" hidden>Đang tìm playlist và soạn nội dung. Việc này có thể mất một đến hai phút, bạn giữ trang này mở.</div>
+      <div class="auth-alert err" id="ytErr" role="alert" hidden>Không tìm được playlist công khai phù hợp. Hãy thử chủ đề cụ thể hơn, ví dụ thêm công cụ hoặc trình độ.</div>
+      <section class="pn yt-done" id="ytDone" hidden aria-labelledby="ytDoneH">
+        <div class="pn-h">Đã đăng khóa học<span class="sp"><span class="st ok">Đã xuất bản</span></span></div>
+        <div class="pn-b">
+          <h2 id="ytDoneH">Python cho người mới bắt đầu</h2>
+          <p class="mu" style="margin-top:6px;font-size:14px">4 video, lấy từ playlist <a href="#" onclick="return false">Python for Beginners</a> trên YouTube.</p>
+          <ol class="yt-list">
+            <li><b>Cài đặt Python và công cụ</b><p>Cài được Python, chạy chương trình đầu tiên trong terminal.</p><a href="#" onclick="return false">Xem video trên YouTube</a></li>
+            <li><b>Biến và kiểu dữ liệu</b><p>Phân biệt số, chuỗi, danh sách và dùng đúng trong bài toán nhỏ.</p><a href="#" onclick="return false">Xem video trên YouTube</a></li>
+            <li><b>Câu lệnh điều kiện và vòng lặp</b><p>Viết được chương trình có rẽ nhánh và lặp.</p><a href="#" onclick="return false">Xem video trên YouTube</a></li>
+            <li><b>Hàm</b><p>Tách chương trình thành hàm có tham số và giá trị trả về.</p><a href="#" onclick="return false">Xem video trên YouTube</a></li>
+          </ol>
+          <div class="yt-btns"><a class="btn" href="#bai-hoc">Mở khóa học</a><button class="btn ghost" type="button" id="ytAgain">Tạo khóa học khác</button></div>
+        </div>
+      </section>
+    </div>
+    <div class="pg-end"></div>
+  </div>
+</main>
+
 <!-- ============ QUẢN TRỊ ============ -->
 <main class="screen" id="s-quan-tri">
   <div class="wrap">
@@ -1353,6 +1433,7 @@ body[data-screen="quen-mat-khau"] .top .wrap,body[data-screen="dat-lai-mat-khau"
       <button class="chip" data-p="users" aria-pressed="true">Người dùng</button>
       <button class="chip" data-p="cats" aria-pressed="false">Danh mục</button>
       <button class="chip" data-p="tags" aria-pressed="false">Thẻ</button>
+      <button class="chip" data-p="agent" aria-pressed="false">Trợ lý quản trị</button>
     </div>
     <div class="state" id="adStateBox" hidden></div>
 
@@ -1374,7 +1455,7 @@ body[data-screen="quen-mat-khau"] .top .wrap,body[data-screen="dat-lai-mat-khau"
         <div class="tbl-wrap"><table class="tbl" id="usTbl">
           <caption class="sr">Người dùng, mới tham gia nhất ở trên</caption>
           <thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Tham gia</th><th><span class="sr">Thao tác</span></th></tr></thead>
-          <tbody><tr data-n="Team Test Admin"><td class="tt"><b>Team Test Admin</b><small>admin@example.com</small></td><td>Quản trị viên</td><td><span class="st ok">Hoạt động</span></td><td>01/11/2026</td><td><div class="acts"><small class="mu">Bạn</small></div></td></tr><tr data-n="Lê Minh Anh"><td class="tt"><b>Lê Minh Anh</b><small>minhanh@truong.edu.vn</small></td><td>Người học</td><td><span class="st draft">Chờ duyệt</span></td><td>14/11/2026</td><td><div class="acts"><button class="btn sm" data-act="activate">Kích hoạt</button></div></td></tr><tr data-n="Trần Quốc Bảo"><td class="tt"><b>Trần Quốc Bảo</b><small>quocbao@truong.edu.vn</small></td><td><select class="sel" aria-label="Đổi vai trò của Trần Quốc Bảo"><option selected>Người học</option><option>Người viết</option><option>Quản trị viên</option></select></td><td><span class="st ok">Hoạt động</span></td><td>12/11/2026</td><td><div class="acts"><select class="sel" aria-label="Đổi trạng thái của Trần Quốc Bảo"><option selected>Hoạt động</option><option>Ngưng hoạt động</option><option>Bị khóa</option></select></div></td></tr><tr data-n="Team Test Contributor"><td class="tt"><b>Team Test Contributor</b><small>contributor@example.com</small></td><td><select class="sel" aria-label="Đổi vai trò của Team Test Contributor"><option>Người học</option><option selected>Người viết</option><option>Quản trị viên</option></select></td><td><span class="st ok">Hoạt động</span></td><td>03/11/2026</td><td><div class="acts"><select class="sel" aria-label="Đổi trạng thái của Team Test Contributor"><option selected>Hoạt động</option><option>Ngưng hoạt động</option><option>Bị khóa</option></select></div></td></tr><tr data-n="Nguyễn Văn Dũng"><td class="tt"><b>Nguyễn Văn Dũng</b><small>vandung@truong.edu.vn</small></td><td><select class="sel" aria-label="Đổi vai trò của Nguyễn Văn Dũng"><option selected>Người học</option><option>Người viết</option><option>Quản trị viên</option></select></td><td><span class="st draft">Ngưng hoạt động</span></td><td>31/10/2026</td><td><div class="acts"><select class="sel" aria-label="Đổi trạng thái của Nguyễn Văn Dũng"><option>Hoạt động</option><option selected>Ngưng hoạt động</option><option>Bị khóa</option></select></div></td></tr><tr data-n="Phạm Thu Hà"><td class="tt"><b>Phạm Thu Hà</b><small>thuha@gmail.com</small></td><td>Người học</td><td><span class="st bad">Bị khóa</span></td><td>30/10/2026</td><td><div class="acts"><select class="sel" aria-label="Đổi trạng thái của Phạm Thu Hà"><option>Hoạt động</option><option>Ngưng hoạt động</option><option selected>Bị khóa</option></select></div></td></tr></tbody></table></div>
+          <tbody><tr data-n="Team Test Admin"><td class="tt"><b>Team Test Admin</b><small>admin@example.com</small></td><td>Quản trị viên</td><td><span class="st ok">Hoạt động</span></td><td>01/11/2026</td><td><div class="acts"><small class="mu">Bạn</small></div></td></tr><tr data-n="Lê Minh Anh"><td class="tt"><b>Lê Minh Anh</b><small>minhanh@example.test</small></td><td>Người học</td><td><span class="st draft">Chờ duyệt</span></td><td>14/11/2026</td><td><div class="acts"><button class="btn sm" data-act="activate">Kích hoạt</button></div></td></tr><tr data-n="Trần Quốc Bảo"><td class="tt"><b>Trần Quốc Bảo</b><small>quocbao@example.test</small></td><td><select class="sel" aria-label="Đổi vai trò của Trần Quốc Bảo"><option selected>Người học</option><option>Người viết</option><option>Quản trị viên</option></select></td><td><span class="st ok">Hoạt động</span></td><td>12/11/2026</td><td><div class="acts"><select class="sel" aria-label="Đổi trạng thái của Trần Quốc Bảo"><option selected>Hoạt động</option><option>Ngưng hoạt động</option><option>Bị khóa</option></select></div></td></tr><tr data-n="Team Test Contributor"><td class="tt"><b>Team Test Contributor</b><small>contributor@example.com</small></td><td><select class="sel" aria-label="Đổi vai trò của Team Test Contributor"><option>Người học</option><option selected>Người viết</option><option>Quản trị viên</option></select></td><td><span class="st ok">Hoạt động</span></td><td>03/11/2026</td><td><div class="acts"><select class="sel" aria-label="Đổi trạng thái của Team Test Contributor"><option selected>Hoạt động</option><option>Ngưng hoạt động</option><option>Bị khóa</option></select></div></td></tr><tr data-n="Nguyễn Văn Dũng"><td class="tt"><b>Nguyễn Văn Dũng</b><small>vandung@example.test</small></td><td><select class="sel" aria-label="Đổi vai trò của Nguyễn Văn Dũng"><option selected>Người học</option><option>Người viết</option><option>Quản trị viên</option></select></td><td><span class="st draft">Ngưng hoạt động</span></td><td>31/10/2026</td><td><div class="acts"><select class="sel" aria-label="Đổi trạng thái của Nguyễn Văn Dũng"><option>Hoạt động</option><option selected>Ngưng hoạt động</option><option>Bị khóa</option></select></div></td></tr><tr data-n="Phạm Thu Hà"><td class="tt"><b>Phạm Thu Hà</b><small>thuha@example.test</small></td><td>Người học</td><td><span class="st bad">Bị khóa</span></td><td>30/10/2026</td><td><div class="acts"><select class="sel" aria-label="Đổi trạng thái của Phạm Thu Hà"><option>Hoạt động</option><option>Ngưng hoạt động</option><option selected>Bị khóa</option></select></div></td></tr></tbody></table></div>
         <div class="pager" aria-label="Phân trang"><button disabled>Trước</button><span class="pg-t">Trang 1 trên 3</span><button>Sau</button></div>
       </div>
     </section>
@@ -1407,6 +1488,41 @@ body[data-screen="quen-mat-khau"] .top .wrap,body[data-screen="dat-lai-mat-khau"
         <div class="tbl-wrap"><table class="tbl" id="tagTbl"><caption class="sr">Thẻ, xếp theo thứ tự chữ cái</caption>
           <thead><tr><th>Tên</th><th>Đường dẫn</th><th>Khóa học</th></tr></thead><tbody><tr><td>Code Review</td><td><code>code-review</code></td><td>2</td></tr><tr><td>Data Engineer</td><td><code>data-engineer</code></td><td>6</td></tr><tr><td>Distributed Systems</td><td><code>distributed-systems</code></td><td>5</td></tr><tr><td>Foundation</td><td><code>foundation</code></td><td>7</td></tr><tr><td>Software Engineer</td><td><code>software-engineer</code></td><td>14</td></tr><tr><td>Teamwork</td><td><code>teamwork</code></td><td>3</td></tr></tbody></table></div>
       </div>
+    </section>
+
+    <section id="p-agent" hidden>
+      <div class="ph" style="padding:0"><div class="row"><p class="mu" style="flex:1;min-width:240px;margin-top:14px">Mô tả thay đổi bạn muốn cho một tài khoản. Trợ lý chỉ lập đề xuất, bạn xem lại rồi mới thực hiện.</p>
+      <label class="state-sel">Xem thử <select class="sel" id="agState" aria-label="Xem thử trạng thái của trợ lý quản trị"><option value="none">Chưa chọn tài khoản</option><option value="picked">Đã chọn tài khoản</option><option value="prop">Có đề xuất</option><option value="pw">Đề xuất cần mật khẩu</option><option value="err">Lỗi</option><option value="done">Đã thực hiện</option></select></label></div></div>
+      <div class="ag">
+        <div class="pn">
+          <div class="pn-h">Tài khoản<span class="sp" id="agPicked">Chưa chọn</span></div>
+          <div class="pn-b">
+            <label class="search-s"><svg class="i"><use href="#i-search"/></svg><input id="agQ" placeholder="Tìm theo tên hoặc email" aria-label="Tìm tài khoản theo tên hoặc email" maxlength="100" autocomplete="off"></label>
+            <div class="ad-data"><ul class="ag-list" id="agList" role="radiogroup" aria-label="Kết quả tìm tài khoản"><li><label class="ag-row"><input type="radio" name="agU" value="0" data-n="Team Test User" data-e="team-user@example.test" data-r="Người học"><span class="ag-who"><b>Team Test User</b><small>team-user@example.test</small></span><span class="ag-meta">Người học<span class="st ok">Hoạt động</span></span></label></li><li><label class="ag-row"><input type="radio" name="agU" value="1" data-n="Khoa Đăng" data-e="khoa@example.test" data-r="Người học"><span class="ag-who"><b>Khoa Đăng</b><small>khoa@example.test</small></span><span class="ag-meta">Người học<span class="st ok">Hoạt động</span></span></label></li><li><label class="ag-row"><input type="radio" name="agU" value="2" data-n="Team Test Contributor" data-e="team-contributor@example.test" data-r="Người viết"><span class="ag-who"><b>Team Test Contributor</b><small>team-contributor@example.test</small></span><span class="ag-meta">Người viết<span class="st ok">Hoạt động</span></span></label></li><li><label class="ag-row"><input type="radio" name="agU" value="3" data-n="Minh Thư" data-e="minhthu@example.test" data-r="Người học"><span class="ag-who"><b>Minh Thư</b><small>minhthu@example.test</small></span><span class="ag-meta">Người học<span class="st draft">Chờ duyệt</span></span></label></li><li><label class="ag-row"><input type="radio" name="agU" value="4" data-n="Notebook Deploy Test" data-e="notebook-deploy-test@example.test" data-r="Người học"><span class="ag-who"><b>Notebook Deploy Test</b><small>notebook-deploy-test@example.test</small></span><span class="ag-meta">Người học<span class="st bad">Bị khóa</span></span></label></li></ul></div>
+          </div>
+        </div>
+        <form class="pn" id="agForm" novalidate>
+          <div class="pn-h">Yêu cầu</div>
+          <div class="pn-b">
+            <div class="field"><label for="agReq">Bạn muốn thay đổi gì?</label><textarea id="agReq" rows="3" maxlength="500" placeholder="Ví dụ: chuyển tài khoản này thành Người viết"></textarea><small>Chỉ đổi vai trò giữa Người học, Người viết, Quản trị viên, hoặc đổi trạng thái tài khoản. Hệ thống kiểm tra lại quyền khi bạn xác nhận.</small></div>
+            <button class="btn" type="submit" id="agGo" disabled>Lập đề xuất</button>
+          </div>
+        </form>
+      </div>
+      <div class="auth-alert err" id="agErr" role="alert" hidden>Không lập được đề xuất. Yêu cầu chưa rõ thay đổi nào, hãy ghi cụ thể vai trò hoặc trạng thái mới.</div>
+      <section class="pn ag-prop" id="agProp" hidden aria-labelledby="agPropH">
+        <div class="pn-h" id="agPropH">Đề xuất cần bạn xác nhận<span class="sp">Hết hạn lúc 10:42</span></div>
+        <div class="pn-b">
+          <dl class="ag-dl">
+            <div><dt>Tài khoản</dt><dd><b id="agPN">Khoa Đăng</b><small id="agPE">khoa@example.test</small></dd></div>
+            <div><dt>Thay đổi</dt><dd id="agPC">Vai trò từ <b>Người học</b> sang <b>Người viết</b></dd></div>
+            <div><dt>Tóm tắt</dt><dd id="agPS">Cấp quyền viết khóa học theo yêu cầu. Người này sẽ bị đăng xuất để nhận quyền mới.</dd></div>
+          </dl>
+          <div class="field" id="agPwF" hidden><label for="agPw">Mật khẩu của bạn</label><input id="agPw" type="password" autocomplete="current-password"><small>Bắt buộc khi cấp hoặc thu hồi quyền Quản trị viên.</small></div>
+          <div class="ag-btns"><button class="btn" type="button" id="agOk">Thực hiện thay đổi</button><button class="btn ghost" type="button" id="agNo">Hủy đề xuất</button></div>
+        </div>
+      </section>
+      <div class="auth-alert ok" id="agDone" role="status" hidden>Đã đổi vai trò của <b>Khoa Đăng</b> thành Người viết.</div>
     </section>
     <div class="pg-end"></div>
   </div>
@@ -1670,10 +1786,10 @@ var first=true;
 function route(){
   var h=(location.hash||'').slice(1), anchor=null;
   if(/^h[1-4]$/.test(h)){anchor=h;h='bai-hoc'}
-  if(['trang-chu','khoa-hoc','bai-hoc','tro-ly','dang-nhap','lo-trinh','lo-trinh-cua-toi','da-luu','tai-khoan','studio','quan-tri','soan-khoa-hoc','lich-su-phien-ban','quen-mat-khau','dat-lai-mat-khau','xac-thuc-email','thu-email','quyen-rieng-tu'].indexOf(h)<0) h='trang-chu';
+  if(['trang-chu','khoa-hoc','bai-hoc','tro-ly','dang-nhap','lo-trinh','lo-trinh-cua-toi','da-luu','tai-khoan','studio','quan-tri','soan-khoa-hoc','lich-su-phien-ban','quen-mat-khau','dat-lai-mat-khau','xac-thuc-email','thu-email','quyen-rieng-tu','tao-tu-youtube'].indexOf(h)<0) h='trang-chu';
   document.body.dataset.screen=h;
   $$('.screen').forEach(function(s){s.classList.toggle('on',s.id==='s-'+h)});
-  $$('.nav a').forEach(function(a){var key=({'bai-hoc':'khoa-hoc','lich-su-phien-ban':'khoa-hoc','lo-trinh-cua-toi':'lo-trinh','soan-khoa-hoc':'studio'})[h]||h;var on=a.dataset.nav===key;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $$('.nav a').forEach(function(a){var key=({'bai-hoc':'khoa-hoc','lich-su-phien-ban':'khoa-hoc','lo-trinh-cua-toi':'lo-trinh','soan-khoa-hoc':'studio','tao-tu-youtube':'studio'})[h]||h;var on=a.dataset.nav===key;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(anchor){var el=document.getElementById(anchor);if(el)el.scrollIntoView()}else scrollTo(0,0);
   if(G){
     if((h==='khoa-hoc'||h==='trang-chu')&&first){
@@ -1840,6 +1956,7 @@ $('#stQ').addEventListener('input',stFilter);$('#stS').addEventListener('change'
 var panel='users',cur=null;
 var ST={users:{loading:['Đang tải người dùng...'],empty:['Không tìm thấy người dùng','Thử từ khóa hoặc bộ lọc khác.'],error:['Không tải được danh sách người dùng','Kiểm tra kết nối mạng rồi thử lại.',1]},
  cats:{loading:['Đang tải danh mục...'],empty:['Chưa có danh mục','Tạo danh mục đầu tiên để bắt đầu sắp xếp khóa học.'],error:['Không tải được danh mục','Kiểm tra kết nối mạng rồi thử lại.',1]},
+ agent:{loading:['Đang tìm tài khoản...'],empty:['Không tìm thấy tài khoản','Thử tên hoặc email khác.'],error:['Không tìm được tài khoản','Kiểm tra kết nối mạng rồi thử lại.',1]},
  tags:{loading:['Đang tải thẻ...'],empty:['Chưa có thẻ','Tạo thẻ đầu tiên ở trên.'],error:['Không tải được danh sách thẻ','Kiểm tra kết nối mạng rồi thử lại.',1]}};
 function showState(){
   var s=$('#adState').value,box=$('#adStateBox'),pn=$('#p-'+panel);
@@ -1851,9 +1968,48 @@ function showState(){
   box.querySelector('h3').textContent=t[0];if(t[1])box.querySelector('p').textContent=t[1];
   var r=$('#adRetry');if(r)r.onclick=function(){$('#adState').value='';showState();toast('Đã tải lại')}}
 $('#adState').onchange=showState;
+/* Trợ lý quản trị */
+function agPick(){var r=$('#agList input:checked');$('#agPicked').textContent=r?r.dataset.n:'Chưa chọn';$('#agGo').disabled=!r||$('#agReq').value.trim().length<5}
+var agTo='Người viết';
+function agState(v){
+  var radios=$$('#agList input');
+  if(v==='none'){radios.forEach(function(r){r.checked=false});$('#agReq').value=''}
+  else{if(!$('#agList input:checked'))radios[1].checked=true;if(v!=='picked'&&!$('#agReq').value)$('#agReq').value='Chuyển tài khoản này thành Người viết'}
+  var r=$('#agList input:checked');
+  if(r){$('#agPN').textContent=r.dataset.n;$('#agPE').textContent=r.dataset.e}
+  var pw=v==='pw';
+  if(v!=='done')agTo=pw?'Quản trị viên':'Người viết';
+  $('#agPC').innerHTML='Vai trò từ <b></b> sang <b></b>';
+  var agB=$$('#agPC b');agB[0].textContent=r?r.dataset.r:'Người học';agB[1].textContent=agTo;
+  $('#agPS').textContent=pw?'Cấp toàn quyền quản trị. Người này sẽ bị đăng xuất để nhận quyền mới.':'Cấp quyền viết khóa học theo yêu cầu. Người này sẽ bị đăng xuất để nhận quyền mới.';
+  $('#agProp').hidden=!(v==='prop'||pw);$('#agPwF').hidden=!pw;
+  $('#agErr').hidden=v!=='err';$('#agDone').hidden=v!=='done';
+  if(v==='done'&&r)$('#agDone').innerHTML='Đã đổi vai trò của <b></b> thành <span></span>.',$('#agDone b').textContent=r.dataset.n,$('#agDone span').textContent=agTo;
+  $('#agState').value=v;agPick();
+}
+$('#agList').addEventListener('change',function(){agPick();$('#agProp').hidden=true;$('#agDone').hidden=true});
+$('#agReq').addEventListener('input',function(){agPick();$('#agProp').hidden=true});
+$('#agForm').addEventListener('submit',function(e){e.preventDefault();agState(/quản trị/i.test($('#agReq').value)?'pw':'prop')});
+$('#agOk').addEventListener('click',function(){if(!$('#agPwF').hidden&&!$('#agPw').value){$('#agPw').focus();return}agState('done')});
+$('#agNo').addEventListener('click',function(){$('#agProp').hidden=true;$('#agState').value='picked'});
+$('#agState').addEventListener('change',function(){agState(this.value)});
+$('#agQ').addEventListener('input',function(){var q=this.value.trim().toLowerCase();$$('#agList li').forEach(function(li){var i=li.querySelector('input');li.hidden=q&&(i.dataset.n+' '+i.dataset.e).toLowerCase().indexOf(q)<0})});
+
+/* Tạo khóa học từ YouTube */
+function ytState(v){
+  $('#ytBusy').hidden=v!=='busy';$('#ytErr').hidden=v!=='err';$('#ytDone').hidden=v!=='done';$('#ytForm').hidden=v==='done';
+  var g=$('#ytGo');g.disabled=v==='busy';g.textContent=v==='busy'?'Đang tạo khóa học...':'Tạo và đăng khóa học';
+  $('#ytTopic').disabled=$('#ytMax').disabled=v==='busy';
+  if(v!=='idle'&&!$('#ytTopic').value)$('#ytTopic').value='Python cho người mới bắt đầu';
+  $('#ytState').value=v;
+}
+$('#ytState').addEventListener('change',function(){ytState(this.value)});
+$('#ytForm').addEventListener('submit',function(e){e.preventDefault();if($('#ytTopic').value.trim().length<3){$('#ytTopic').focus();return}ytState('busy');setTimeout(function(){ytState('done')},1400)});
+$('#ytAgain').addEventListener('click',function(){$('#ytTopic').value='';ytState('idle')});
+
 $('#adTabs').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;
   $$('#adTabs .chip').forEach(function(c){c.setAttribute('aria-pressed',c===b)});panel=b.dataset.p;
-  ['users','cats','tags'].forEach(function(k){$('#p-'+k).hidden=(k!==panel)});showState()});
+  ['users','cats','tags','agent'].forEach(function(k){$('#p-'+k).hidden=(k!==panel)});showState()});
 /* người dùng: đổi vai trò, kích hoạt */
 var rc=$('#roleConfirm'),pend=null;
 $$('#usTbl tbody tr').forEach(function(tr){var rs=tr.querySelector('select[aria-label*="vai trò"]');if(rs)tr.dataset.role=rs.value});

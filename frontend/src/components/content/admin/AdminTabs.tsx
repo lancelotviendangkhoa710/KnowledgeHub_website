@@ -8,9 +8,10 @@ const TABS = [
   { href: '/admin/users', label: 'Người dùng' },
   { href: '/admin/categories', label: 'Danh mục' },
   { href: '/admin/tags', label: 'Thẻ' },
+  { href: '/admin/agent', label: 'Trợ lý quản trị' },
 ];
 
-/** Đầu trang Quản trị dùng chung: tiêu đề, mô tả và ba liên kết kiểu chip (trang hiện tại có aria-current). */
+/** Đầu trang Quản trị dùng chung: tiêu đề, mô tả và các liên kết kiểu chip (trang hiện tại có aria-current). */
 export default function AdminTabs() {
   const pathname = usePathname();
   return (

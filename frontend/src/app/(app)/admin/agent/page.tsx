@@ -3,148 +3,163 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { AdminChecking, AdminGate } from '@/components/content/admin/AdminGate';
+import AdminTabs from '@/components/content/admin/AdminTabs';
+import admin from '@/components/content/admin/admin.module.css';
 import { AccountUser, adminUserClient, errorMessage } from '@/lib/accountClient';
-import { agentWorkflowClient, AdminAgentProposal } from '@/lib/agentWorkflowClient';
+import { agentWorkflowClient } from '@/lib/agentWorkflowClient';
+import type { AdminAgentProposal } from '@/lib/agentWorkflowClient';
+import { translateServerMessage } from '@/lib/serverMessages';
 import { useAgentAccess } from '@/lib/useAgentAccess';
-import styles from '@/components/agent/agentTools.module.css';
+import AccountPicker from './AccountPicker';
+import ProposalCard from './ProposalCard';
+import { doneText, needsPassword } from './proposalText';
+import styles from './agent.module.css';
+
+type Pending = { actorId: string; target: AccountUser; data: AdminAgentProposal };
+
+const failure = (caught: unknown, fallback: string) => translateServerMessage(errorMessage(caught, fallback));
 
 export default function AdminAgentPage() {
   const { user, checking } = useAgentAccess();
   const [search, setSearch] = useState('');
-  const [users, setUsers] = useState<AccountUser[]>([]);
-  const [usersOwnerId, setUsersOwnerId] = useState<string | null>(null);
-  const [targetUserId, setTargetUserId] = useState('');
+  const [list, setList] = useState<{ ownerId: string; users: AccountUser[] } | null>(null);
+  const [searching, setSearching] = useState(true);
+  const [refresh, setRefresh] = useState(0);
+  const [targetId, setTargetId] = useState('');
   const [instruction, setInstruction] = useState('');
-  const [proposal, setProposal] = useState<AdminAgentProposal | null>(null);
-  const [proposalActorId, setProposalActorId] = useState<string | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
   const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState<'search' | 'plan' | 'confirm' | null>(null);
+  const [busy, setBusy] = useState<'plan' | 'confirm' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  // Only the newest account listing may write results: the initial page load
-  // must never overwrite a search that finished later.
+  // Only the newest account listing may write results.
   const listRequest = useRef(0);
 
+  const actorId = user?.id;
   const allowed = user?.roles?.includes('admin') ?? false;
-  const visibleUsers = usersOwnerId === user?.id ? users : [];
-  const visibleProposal = proposalActorId === user?.id ? proposal : null;
+  const users = list && list.ownerId === actorId ? list.users.filter((entry) => entry.id !== actorId) : [];
+  const target = users.find((entry) => entry.id === targetId) ?? null;
+  const proposal = pending && pending.actorId === actorId ? pending : null;
 
   useEffect(() => {
-    const actorId = user?.id;
     if (!allowed || !actorId) return;
     const requestId = ++listRequest.current;
-    let active = true;
-    void adminUserClient.list({ page: 1 }).then((response) => {
-      if (!active || requestId !== listRequest.current) return;
-      setUsers(response.data);
-      setUsersOwnerId(actorId);
-    }).catch(() => { /* The search form can retry with a visible error. */ });
-    return () => { active = false; };
-  }, [allowed, user?.id]);
+    setSearching(true);
+    const timer = setTimeout(() => {
+      adminUserClient.list({ search: search.trim() || undefined, page: 1 }).then((response) => {
+        if (requestId !== listRequest.current) return;
+        setList({ ownerId: actorId, users: response.data });
+        setSearching(false);
+      }).catch((caught) => {
+        if (requestId !== listRequest.current) return;
+        setList(null); // stale roles must not decide whether the password is asked
+        setError(failure(caught, 'Không tìm được tài khoản.'));
+        setSearching(false);
+      });
+    }, search ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [search, refresh, allowed, actorId]);
 
-  async function findUsers(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!allowed || busy) return;
-    setBusy('search');
-    setError(null);
-    const requestId = ++listRequest.current;
-    try {
-      const response = await adminUserClient.list({ search: search.trim() || undefined, page: 1 });
-      if (requestId !== listRequest.current) return;
-      setUsers(response.data);
-      setUsersOwnerId(user!.id);
-      setTargetUserId('');
-      setProposal(null);
-    } catch (caught) {
-      if (requestId === listRequest.current) setError(errorMessage(caught, 'Không tìm được tài khoản.'));
-    } finally {
-      if (requestId === listRequest.current) setBusy(null);
-    }
+  function discard() {
+    setPending(null);
+    setPassword('');
   }
 
   async function plan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!allowed || !targetUserId || !visibleUsers.some((target) => target.id === targetUserId) || busy) return;
+    if (!allowed || !target || instruction.trim().length < 5 || busy) return;
     setBusy('plan');
     setError(null);
     setNotice(null);
-    setProposal(null);
-    setPassword('');
+    discard();
     try {
-      const response = await agentWorkflowClient.planAdminAction(instruction.trim(), targetUserId);
-      setProposal(response.data);
-      setProposalActorId(user!.id);
+      const response = await agentWorkflowClient.planAdminAction(instruction.trim(), target.id);
+      setPending({ actorId: user!.id, target, data: response.data });
     } catch (caught) {
-      setError(errorMessage(caught, 'Không lập được đề xuất. Hãy nêu rõ thao tác và giá trị cần đổi.'));
+      setError(failure(caught, 'Không lập được đề xuất. Hãy ghi cụ thể vai trò hoặc trạng thái mới.'));
     } finally {
       setBusy(null);
     }
   }
 
   async function confirm() {
-    if (!allowed || !visibleProposal || busy) return;
+    if (!allowed || !proposal || busy) return;
     setBusy('confirm');
     setError(null);
     try {
-      await agentWorkflowClient.confirmAdminAction(visibleProposal.approval_id, password || undefined);
-      setNotice(`Đã thực hiện: ${visibleProposal.summary}`);
-      setProposal(null);
-      setPassword('');
+      await agentWorkflowClient.confirmAdminAction(proposal.data.approval_id, password || undefined);
+      setNotice(doneText(proposal.data, proposal.target));
+      discard();
       setInstruction('');
+      setTargetId('');
+      setRefresh((version) => version + 1); // the list must show the new role or status
     } catch (caught) {
-      setError(errorMessage(caught, 'Không thực hiện được. Hãy tạo đề xuất mới nếu thông tin đã thay đổi hoặc hết hạn.'));
+      setError(failure(caught, 'Không thực hiện được. Hãy tạo đề xuất mới nếu thông tin đã thay đổi hoặc hết hạn.'));
       // An invalid password can be retried against the same approval; only a
       // consumed, expired or stale approval has to be thrown away.
-      if ((caught as { status?: number }).status !== 422) {
-        setProposal(null);
-        setPassword('');
+      const { status, errors } = caught as { status?: number; errors?: Record<string, string[]> };
+      if (status !== 422) discard();
+      // Asked for a password we did not show: the target became admin after the list was loaded.
+      else if (errors?.current_password && !needsPassword(proposal.data, proposal.target)) {
+        setPending({ ...proposal, target: { ...proposal.target, roles: ['admin'] } });
       }
     } finally {
       setBusy(null);
     }
   }
 
-  return <main className={styles.page}>
-    <p className={styles.eyebrow}>Admin</p>
-    <h1>Trợ lý quản trị</h1>
-    <p className={styles.lead}>Trợ lý chỉ đề xuất thay đổi vai trò hoặc trạng thái của một tài khoản. Mọi thao tác phải được bạn xem và chấp nhận trước khi thực hiện.</p>
-    {checking ? <p role="status">Đang kiểm tra quyền truy cập...</p> : !user ? <div className={styles.card}><p>Hãy đăng nhập bằng tài khoản Admin.</p><Link className="btn btn-primary" href="/login?redirect=/admin/agent">Đăng nhập</Link></div> : !allowed ? <div className={styles.card} role="alert">Chỉ Admin mới có thể dùng trợ lý quản trị.</div> : <>
-      <form className={`${styles.card} ${styles.form}`} onSubmit={(event) => void findUsers(event)}>
-        <label className={styles.field}>Tìm tài khoản theo tên hoặc email
-          <input value={search} onChange={(event) => setSearch(event.target.value)} maxLength={100} disabled={busy !== null} />
-        </label>
-        <button className="btn btn-secondary" type="submit" disabled={busy !== null}>{busy === 'search' ? 'Đang tìm...' : 'Tìm tài khoản'}</button>
-      </form>
-      <form className={`${styles.card} ${styles.form}`} onSubmit={(event) => void plan(event)}>
-        <label className={styles.field}>Tài khoản đích
-          <select required value={targetUserId} disabled={busy !== null} onChange={(event) => { setTargetUserId(event.target.value); setProposal(null); }}>
-            <option value="">Chọn tài khoản</option>
-            {visibleUsers.filter((target) => target.id !== user.id).map((target) => <option key={target.id} value={target.id}>{target.name} ({target.email}) — {target.roles.join(', ')} / {target.status}</option>)}
-          </select>
-        </label>
-        <label className={styles.field}>Yêu cầu quản trị
-          <textarea required rows={3} minLength={5} maxLength={500} value={instruction} disabled={busy !== null} onChange={(event) => { setInstruction(event.target.value); setProposal(null); }} placeholder="Ví dụ: chuyển tài khoản này thành Contributor" />
-        </label>
-        <p className={styles.hint}>Chỉ hỗ trợ đổi vai trò giữa User, Contributor, Admin hoặc đổi trạng thái hợp lệ. Hệ thống sẽ kiểm tra quyền và trạng thái tài khoản lần nữa khi bạn chấp nhận.</p>
-        <button className="btn btn-primary" type="submit" disabled={busy !== null || !targetUserId || instruction.trim().length < 5}>{busy === 'plan' ? 'Đang lập đề xuất...' : 'Xem đề xuất'}</button>
-      </form>
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      {notice && <p className={styles.success} role="status">{notice}</p>}
-      {visibleProposal && <section className={styles.card} aria-label="Đề xuất cần chấp nhận">
-        <h2>Kiểm tra trước khi thực hiện</h2>
-        <p><strong>Tài khoản:</strong> {visibleProposal.target_name}</p>
-        <p><strong>Thao tác:</strong> {visibleProposal.action}</p>
-        <p><strong>Giá trị mới:</strong> {visibleProposal.value}</p>
-        <p><strong>Tóm tắt:</strong> {visibleProposal.summary}</p>
-        <p className={styles.hint}>Đề xuất hết hạn: {new Date(visibleProposal.expires_at).toLocaleString('vi-VN')}.</p>
-        {visibleProposal.action.includes('role') && <label className={styles.field}>Mật khẩu Admin hiện tại (bắt buộc khi cấp hoặc thu hồi quyền Admin)
-          <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy !== null} />
-        </label>}
-        <div className={styles.actions}>
-          <button className="btn btn-primary" type="button" onClick={() => void confirm()} disabled={busy !== null}>{busy === 'confirm' ? 'Đang thực hiện...' : 'Tôi chấp nhận và thực hiện'}</button>
-          <button className="btn btn-secondary" type="button" disabled={busy !== null} onClick={() => { setProposal(null); setPassword(''); }}>Hủy đề xuất</button>
-        </div>
-      </section>}
-    </>}
-  </main>;
+  if (checking) return <AdminChecking />;
+  if (!user) {
+    return (
+      <AdminGate title="Cần đăng nhập" text="Đăng nhập bằng tài khoản quản trị để dùng trợ lý.">
+        <Link className={admin.btn} href="/login?redirect=/admin/agent">Đăng nhập</Link>
+      </AdminGate>
+    );
+  }
+  if (!allowed) return <AdminGate alert title="Không có quyền" text="Chỉ Quản trị viên mới dùng được trợ lý quản trị." />;
+
+  return (
+    <div className={admin.wrap}>
+      <AdminTabs />
+      <p className={admin.lead}>Mô tả thay đổi bạn muốn cho một tài khoản. Trợ lý chỉ lập đề xuất, bạn xem lại rồi mới thực hiện.</p>
+
+      <div className={styles.columns}>
+        <AccountPicker
+          search={search}
+          users={users}
+          searching={searching}
+          selected={target}
+          disabled={busy !== null}
+          onSearch={(value) => { setSearch(value); setTargetId(''); setError(null); discard(); }}
+          onSelect={(id) => { setTargetId(id); setNotice(null); discard(); }}
+        />
+        <form className={admin.panel} onSubmit={(event) => void plan(event)} noValidate>
+          <div className={admin.panelH}>Yêu cầu</div>
+          <div className={admin.panelB}>
+            <div className={`${admin.field} ${styles.request}`}>
+              <label htmlFor="agent-request">Bạn muốn thay đổi gì?</label>
+              <textarea id="agent-request" rows={3} maxLength={500} value={instruction} disabled={busy !== null} onChange={(event) => { setInstruction(event.target.value); discard(); }} placeholder="Ví dụ: chuyển tài khoản này thành Người viết" />
+              <small>Chỉ đổi vai trò giữa Người học, Người viết, Quản trị viên, hoặc đổi trạng thái tài khoản. Hệ thống kiểm tra lại quyền khi bạn xác nhận.</small>
+            </div>
+            <button className={admin.btn} type="submit" disabled={busy !== null || !target || instruction.trim().length < 5}>{busy === 'plan' ? 'Đang lập đề xuất...' : 'Lập đề xuất'}</button>
+          </div>
+        </form>
+      </div>
+
+      {error && <p className={`${admin.notice} ${styles.below}`} role="alert">{error}</p>}
+      {notice && <p className={`${admin.info} ${styles.below} ${styles.done}`} role="status">{notice}</p>}
+      {proposal && (
+        <ProposalCard
+          proposal={proposal.data}
+          target={proposal.target}
+          password={password}
+          busy={busy !== null}
+          onPassword={setPassword}
+          onConfirm={() => void confirm()}
+          onCancel={discard}
+        />
+      )}
+    </div>
+  );
 }
