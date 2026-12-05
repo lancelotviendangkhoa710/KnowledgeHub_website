@@ -14,7 +14,7 @@ import { extractYouTubeVideoId } from '@/lib/videoUtils';
 import { courseLevel, splitCourseTitle } from '@/lib/courseDisplay';
 import { coverTheme, type CoverTheme } from '@/lib/courseCover';
 import { highlightCode } from '@/lib/highlightCode';
-import { syncCourseCompletion } from '@/lib/roadmapCourseSync';
+import { courseCompletionClient, migrateLegacyCompletions } from '@/lib/courseCompletionClient';
 import s from './lesson.module.css';
 
 const THEME_COLOR: Record<CoverTheme, string> = {
@@ -182,8 +182,10 @@ export default function CourseDetailPage() {
   const [activeHeadingId, setActiveHeadingId] = useState<string>('');
   const [readingProgress, setReadingProgress] = useState<number>(0);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
-  const latestCompletedRef = useRef<boolean | null>(null);
-  const [roadmapSync, setRoadmapSync] = useState<{ updated: number; failed: number } | null>(null);
+  // ACT-FE-01: trạng thái hoàn thành lưu trên server; đang gửi thì khóa nút để không gửi chồng.
+  const [completionBusy, setCompletionBusy] = useState(false);
+  const [completionLoading, setCompletionLoading] = useState(false);
+  const [completionError, setCompletionError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(getCurrentUser);
   const [mounted, setMounted] = useState(false); // the signed-in marker is browser-only: read it after mount
   useEffect(() => setMounted(true), []);
@@ -412,41 +414,37 @@ export default function CourseDetailPage() {
     };
   }, [article]);
 
-  // Load completion status from storage
-  useEffect(() => {
-    if (!article?.id) return;
-    try {
-      const completedList: string[] = JSON.parse(localStorage.getItem('kh_completed_articles') || '[]');
-      setIsCompleted(completedList.includes(article.id));
-    } catch {
-      // Ignore
-    }
-  }, [article?.id]);
+  const isGuest = !currentUser && !(mounted && getAccessToken());
 
-  const handleToggleCompleted = () => {
-    if (!article?.id) return;
+  // Đọc trạng thái hoàn thành từ server (sau khi chuyển danh sách cũ trên trình duyệt lên, nếu có).
+  useEffect(() => {
+    if (!article?.id || isGuest) return;
+    let active = true;
+    setIsCompleted(false);
+    setCompletionError(null);
+    setCompletionLoading(true);
+    void migrateLegacyCompletions()
+      .then(() => courseCompletionClient.list([article.id]))
+      .then((result) => { if (active) setIsCompleted(result.data.some((row) => row.article_id === article.id)); })
+      .catch(() => { if (active) setCompletionError('Không tải được trạng thái hoàn thành.'); })
+      .finally(() => { if (active) setCompletionLoading(false); });
+    return () => { active = false; };
+  }, [article?.id, isGuest]);
+
+  const handleToggleCompleted = async () => {
+    if (!article?.id || completionBusy || completionLoading) return;
     const nextCompleted = !isCompleted;
-    latestCompletedRef.current = nextCompleted;
-    setIsCompleted(nextCompleted);
+    setCompletionBusy(true);
+    setCompletionError(null);
     try {
-      const completedList: string[] = JSON.parse(localStorage.getItem('kh_completed_articles') || '[]');
-      if (nextCompleted) {
-        if (!completedList.includes(article.id)) completedList.push(article.id);
-      } else {
-        const idx = completedList.indexOf(article.id);
-        if (idx !== -1) completedList.splice(idx, 1);
-      }
-      localStorage.setItem('kh_completed_articles', JSON.stringify(completedList));
+      if (nextCompleted) await courseCompletionClient.complete(article.id);
+      else await courseCompletionClient.uncomplete(article.id);
+      setIsCompleted(nextCompleted);
     } catch {
-      // Ignore
+      setCompletionError(nextCompleted ? 'Chưa đánh dấu được. Vui lòng thử lại.' : 'Chưa hủy được. Vui lòng thử lại.');
+    } finally {
+      setCompletionBusy(false);
     }
-    // Đồng bộ sang các bước gắn khóa học này trong lộ trình của người dùng (tiến độ lưu trên server).
-    // Lần bấm sau cùng quyết định kết quả; chỉ hiện thông báo của lần đó.
-    setRoadmapSync(null);
-    const clickedFor = nextCompleted;
-    void syncCourseCompletion(article.id, nextCompleted).then((result) => {
-      if (latestCompletedRef.current === clickedFor) setRoadmapSync(result);
-    });
   };
 
   const handleShare = () => {
@@ -459,7 +457,6 @@ export default function CourseDetailPage() {
 
   const version = article?.published_version || article?.latest_version;
   const content = version?.content || 'Phiên bản này chưa có nội dung.';
-  const isGuest = !currentUser && !(mounted && getAccessToken());
 
   const { introContent, remainingContent } = useMemo(() => {
     if (!content || !article) return { introContent: '', remainingContent: '' };
@@ -917,23 +914,20 @@ export default function CourseDetailPage() {
                 <h4>{isCompleted ? 'Đã hoàn thành bài học' : 'Hoàn thành bài học'}</h4>
                 <p>
                   {isCompleted
-                    ? 'Bạn đã hoàn thành bài này trên trình duyệt này. Tiến độ chỉ được lưu cục bộ trên thiết bị.'
-                    : 'Đánh dấu hoàn thành để lưu lịch sử học trên trình duyệt này.'}
-                  {roadmapSync && roadmapSync.updated > 0 && (
-                    <span role="status"> Đã cập nhật {roadmapSync.updated} bước trong <Link href="/learning/my-roadmaps">lộ trình của bạn</Link>.</span>
-                  )}
-                  {roadmapSync && roadmapSync.failed > 0 && (
-                    <span role="alert" className={s.syncWarn}> Chưa cập nhật được tiến độ trong lộ trình; mở <Link href="/learning/my-roadmaps">lộ trình của bạn</Link> để cập nhật lại.</span>
-                  )}
+                    ? <>Đã lưu vào <Link href="/account">hoạt động học tập</Link> của bạn. Các bước gắn khóa học này trong lộ trình cũng được đánh dấu xong.</>
+                    : 'Đánh dấu hoàn thành để ghi vào hoạt động học tập và cập nhật các lộ trình có khóa học này.'}
+                  {completionError && <span role="alert" className={s.syncWarn}> {completionError}</span>}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={handleToggleCompleted}
+                onClick={() => void handleToggleCompleted()}
+                disabled={completionBusy || completionLoading}
+                aria-busy={completionBusy || completionLoading}
                 className={`${s.btn} ${isCompleted ? s.btnGhost : ''}`}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
-                {isCompleted ? 'Đã hoàn thành (bấm để hủy)' : 'Đánh dấu hoàn thành'}
+                {completionLoading ? 'Đang tải…' : completionBusy ? 'Đang lưu…' : isCompleted ? 'Đã hoàn thành (bấm để hủy)' : 'Đánh dấu hoàn thành'}
               </button>
             </div>
           )}
