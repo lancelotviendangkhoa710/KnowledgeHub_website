@@ -99,7 +99,6 @@ export default function ActivityHeatmap({ userId, joinedAt, selected, onSelect, 
 
   const counts = useMemo(() => (load.status === 'ready' ? load.counts : new Map<string, number>()), [load]);
   const total = days.reduce((sum, key) => sum + (counts.get(key) ?? 0), 0);
-  const activeDays = days.filter((key) => (counts.get(key) ?? 0) > 0).length;
 
   // Mới nhất nằm bên phải: trên điện thoại cuộn tới tuần gần nhất (năm trước thì về đầu năm).
   // Chỉ cuộn khi bảng đang hiện (panel ẩn không có bố cục để cuộn), và một lần cho mỗi khoảng đã tải,
@@ -169,9 +168,7 @@ export default function ActivityHeatmap({ userId, joinedAt, selected, onSelect, 
         <div className={s.stats}>
           {loading ? <p className={s.muted} role="status">Đang tải hoạt động…</p> : load.status === 'error' ? null : (
             <>
-              {/* Một ngày có thể có nhiều hoạt động (vd. 2 khóa học), nên hiện cả hai con số. */}
               <div className={s.key}><b>{total}</b>hoạt động trong {range.label}</div>
-              <div><b>{activeDays}</b>ngày đã học</div>
             </>
           )}
         </div>
