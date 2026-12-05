@@ -13,7 +13,7 @@ import { translateServerMessage } from '@/lib/serverMessages';
 import { useAgentAccess } from '@/lib/useAgentAccess';
 import AccountPicker from './AccountPicker';
 import ProposalCard from './ProposalCard';
-import { doneText } from './proposalText';
+import { doneText, needsPassword } from './proposalText';
 import styles from './agent.module.css';
 
 type Pending = { actorId: string; target: AccountUser; data: AdminAgentProposal };
@@ -53,6 +53,7 @@ export default function AdminAgentPage() {
         setSearching(false);
       }).catch((caught) => {
         if (requestId !== listRequest.current) return;
+        setList(null); // stale roles must not decide whether the password is asked
         setError(failure(caught, 'Không tìm được tài khoản.'));
         setSearching(false);
       });
@@ -97,7 +98,12 @@ export default function AdminAgentPage() {
       setError(failure(caught, 'Không thực hiện được. Hãy tạo đề xuất mới nếu thông tin đã thay đổi hoặc hết hạn.'));
       // An invalid password can be retried against the same approval; only a
       // consumed, expired or stale approval has to be thrown away.
-      if ((caught as { status?: number }).status !== 422) discard();
+      const { status, errors } = caught as { status?: number; errors?: Record<string, string[]> };
+      if (status !== 422) discard();
+      // Asked for a password we did not show: the target became admin after the list was loaded.
+      else if (errors?.current_password && !needsPassword(proposal.data, proposal.target)) {
+        setPending({ ...proposal, target: { ...proposal.target, roles: ['admin'] } });
+      }
     } finally {
       setBusy(null);
     }

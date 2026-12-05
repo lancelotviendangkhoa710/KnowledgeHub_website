@@ -14,6 +14,8 @@ export function change(proposal: AdminAgentProposal, target: AccountUser) {
 
 export function effect(proposal: AdminAgentProposal, target: AccountUser): string {
   if (proposal.action === 'change_user_role') {
+    // The API returns early for the same role and keeps the sessions.
+    if (target.roles.length === 1 && target.roles[0] === proposal.value) return 'Tài khoản đã có vai trò này nên không có gì thay đổi.';
     const grant = proposal.value === 'admin' ? 'Cấp toàn quyền quản trị. '
       : proposal.value === 'contributor' && !target.roles.includes('admin') ? 'Cấp quyền viết khóa học. ' : '';
     return `${grant}Người này sẽ bị đăng xuất để nhận quyền mới.`;

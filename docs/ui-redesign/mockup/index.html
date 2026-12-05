@@ -1970,6 +1970,7 @@ function showState(){
 $('#adState').onchange=showState;
 /* Trợ lý quản trị */
 function agPick(){var r=$('#agList input:checked');$('#agPicked').textContent=r?r.dataset.n:'Chưa chọn';$('#agGo').disabled=!r||$('#agReq').value.trim().length<5}
+var agTo='Người viết';
 function agState(v){
   var radios=$$('#agList input');
   if(v==='none'){radios.forEach(function(r){r.checked=false});$('#agReq').value=''}
@@ -1977,11 +1978,13 @@ function agState(v){
   var r=$('#agList input:checked');
   if(r){$('#agPN').textContent=r.dataset.n;$('#agPE').textContent=r.dataset.e}
   var pw=v==='pw';
-  $('#agPC').innerHTML=pw?'Vai trò từ <b>Người học</b> sang <b>Quản trị viên</b>':'Vai trò từ <b>Người học</b> sang <b>Người viết</b>';
+  if(v!=='done')agTo=pw?'Quản trị viên':'Người viết';
+  $('#agPC').innerHTML='Vai trò từ <b></b> sang <b></b>';
+  var agB=$$('#agPC b');agB[0].textContent=r?r.dataset.r:'Người học';agB[1].textContent=agTo;
   $('#agPS').textContent=pw?'Cấp toàn quyền quản trị. Người này sẽ bị đăng xuất để nhận quyền mới.':'Cấp quyền viết khóa học theo yêu cầu. Người này sẽ bị đăng xuất để nhận quyền mới.';
   $('#agProp').hidden=!(v==='prop'||pw);$('#agPwF').hidden=!pw;
   $('#agErr').hidden=v!=='err';$('#agDone').hidden=v!=='done';
-  if(v==='done'&&r)$('#agDone').innerHTML='Đã đổi vai trò của <b></b> thành Người viết.',$('#agDone b').textContent=r.dataset.n;
+  if(v==='done'&&r)$('#agDone').innerHTML='Đã đổi vai trò của <b></b> thành <span></span>.',$('#agDone b').textContent=r.dataset.n,$('#agDone span').textContent=agTo;
   $('#agState').value=v;agPick();
 }
 $('#agList').addEventListener('change',function(){agPick();$('#agProp').hidden=true;$('#agDone').hidden=true});
