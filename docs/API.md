@@ -661,22 +661,6 @@ The full graph for the roadmap is validated before insert. Concurrent edge addit
 
 **Tests**: `backend/tests/Feature/Learning/RoadmapProgressTest.php`.
 
-### Course completion and learning activity (ACT-BE-01..05)
-
-Owner-only: every route reads and writes the caller's own rows, whatever their role.
-
-| Method | Path | Notes |
-|--------|------|-------|
-| `PUT` | `/api/learning/articles/{article}/completion` | Mark a published course as completed. Idempotent: a retry keeps the first `completed_at`. `404` if the article is not published. Throttle 60/min. |
-| `DELETE` | `/api/learning/articles/{article}/completion` | Unmark. Always `204`, also when nothing was marked. Throttle 60/min. |
-| `GET` | `/api/learning/completions?article_ids[]=uuid` | Caller's completions (`article_id`, `completed_at`), newest first; `article_ids` optional, max 100. |
-
-Marking also completes the caller's own roadmap steps that link the same article (skipped steps unchanged); unmarking moves completed ones back to `in_progress`. Both happen in one transaction.
-
-`GET /api/learning/activity` counts completed roadmap steps and completed courses per Vietnam day. A step whose article was also marked as a course the same Vietnam day is counted once. `GET /api/learning/activity/recent` returns both kinds with `type`: `roadmap_step` (has `item_*`, `roadmap_*`) or `course` (`item_*` and `roadmap_*` are null).
-
-**Tests**: `backend/tests/Feature/Learning/ArticleCompletionTest.php`, `LearningActivityTest.php`.
-
 ---
 
 ## 7. AI Companion / Roadmap Assistant
