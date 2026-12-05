@@ -1168,6 +1168,8 @@ export default function AICompanionPage() {
                     <span>Đang tải cuộc trò chuyện...</span>
                   </div>
                 ) : messages.length === 0 ? (
+                  // Notebook chưa có tài liệu đã có khối hướng dẫn riêng ở trên
+                  notebookMode && !overviewDocument ? null :
                   <div className={styles.emptyThread}>
                     <h2>{active ? 'Hôm nay bạn muốn học gì?' : 'Bắt đầu cuộc trò chuyện mới'}</h2>
                     <p>
