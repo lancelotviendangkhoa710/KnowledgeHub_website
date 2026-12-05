@@ -93,7 +93,7 @@ export default function ActivityHistory({ userId, date, onClearDate }: Props) {
           <button type="button" onClick={() => void fetchPage(1, true)}>Thử lại</button>
         </div>
       ) : entries.length === 0 ? (
-        <p className={s.state}>{date ? 'Ngày này bạn chưa hoàn thành khóa học hay bước nào.' : 'Chưa có hoạt động nào. Khóa học và bước lộ trình bạn hoàn thành sẽ hiện ở đây.'}</p>
+        <p className={s.state}>{date ? 'Ngày này bạn chưa hoàn thành bước nào.' : 'Chưa có hoạt động nào. Các bước bạn hoàn thành sẽ hiện ở đây.'}</p>
       ) : (
         <>
           {groups.map((group) => (
@@ -101,27 +101,16 @@ export default function ActivityHistory({ userId, date, onClearDate }: Props) {
               <h3>{group.title}</h3>
               <ol className={s.timeline}>
                 {group.items.map((entry) => (
-                  <li key={`${entry.type}-${entry.item_id ?? entry.article_id}-${entry.completed_at}`}>
+                  <li key={`${entry.item_id}-${entry.completed_at}`}>
                     <span className={s.mark} aria-hidden="true">
                       <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" /></svg>
                     </span>
                     <div className={s.text}>
-                      {entry.type === 'course' ? (
-                        <>
-                          <p>Hoàn thành khóa học <b>{entry.article_id && entry.article_title
-                            ? <Link href={`/courses/${encodeURIComponent(entry.article_id)}`}>{entry.article_title}</Link>
-                            : 'đã gỡ khỏi thư viện'}</b></p>
-                          <p className={s.sub}>Đánh dấu ở trang khóa học</p>
-                        </>
-                      ) : (
-                        <>
-                          <p>Hoàn thành bước <b>{entry.item_title}</b></p>
-                          <p className={s.sub}>
-                            Lộ trình <Link href={`/learning/my-roadmaps/${encodeURIComponent(entry.roadmap_id)}`}>{entry.roadmap_title}</Link>
-                            {entry.article_id && entry.article_title && <> · Bài học <Link href={`/courses/${encodeURIComponent(entry.article_id)}`}>{entry.article_title}</Link></>}
-                          </p>
-                        </>
-                      )}
+                      <p>Hoàn thành bước <b>{entry.item_title}</b></p>
+                      <p className={s.sub}>
+                        Lộ trình <Link href={`/learning/my-roadmaps/${encodeURIComponent(entry.roadmap_id)}`}>{entry.roadmap_title}</Link>
+                        {entry.article_id && entry.article_title && <> · Bài học <Link href={`/courses/${encodeURIComponent(entry.article_id)}`}>{entry.article_title}</Link></>}
+                      </p>
                     </div>
                     <time dateTime={entry.completed_at}>{stamp.format(new Date(entry.completed_at))}</time>
                   </li>

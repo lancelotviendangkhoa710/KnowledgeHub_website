@@ -78,7 +78,6 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     const error = await response.json().catch(() => ({}));
     throw { ...error, status: response.status };
   }
-  if (response.status === 204) return undefined as T;
   return response.json();
 }
 
