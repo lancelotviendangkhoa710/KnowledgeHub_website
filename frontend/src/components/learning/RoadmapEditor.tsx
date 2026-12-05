@@ -362,8 +362,8 @@ export default function RoadmapEditor({ roadmap, templateId }: { roadmap?: Learn
               })}
             </ol>
             <div className={s.addRow}>
-              <button type="button" className={s.btnDashed} onClick={() => setPicker({ open: true, forKey: null })} disabled={courses === null}>＋ Thêm khóa học</button>
-              <button type="button" className={s.btnDashed} onClick={() => setSteps((current) => [...current, blankStep({ title: 'Bước mới' })])}>＋ Thêm bước tự do</button>
+              <button type="button" className={s.btnDashed} onClick={() => setPicker({ open: true, forKey: null })} disabled={courses === null}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>Thêm khóa học</button>
+              <button type="button" className={s.btnDashed} onClick={() => setSteps((current) => [...current, blankStep({ title: 'Bước mới' })])}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>Thêm bước tự do</button>
             </div>
           </section>
 

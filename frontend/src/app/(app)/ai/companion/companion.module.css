@@ -217,7 +217,7 @@
 .sourceError { margin: 12px 0 0; color: var(--danger); font-size: 13px; }
 .sourceDropzone { display: grid; gap: 6px; place-items: center; margin: 16px 0 12px; min-height: 150px; padding: 20px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface-2); text-align: center; cursor: pointer; }
 .sourceDropzone:hover, .sourceDropzone:focus-within { border-color: var(--ink-3); }
-.sourceDropzone strong { font-size: 15px; }
+.sourceDropzone strong { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
 .sourceDropzone span { color: var(--ink-2); font-size: 13px; }
 
 .notebookOverview { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
