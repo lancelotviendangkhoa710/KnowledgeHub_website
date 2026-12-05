@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Learning\ActivityController;
+use App\Http\Controllers\Learning\ArticleCompletionController;
 use App\Http\Controllers\Learning\RoadmapItemController;
 use App\Http\Controllers\Learning\RoadmapItemPrerequisiteController;
 use App\Http\Controllers\Learning\RoadmapController;
@@ -29,6 +30,15 @@ Route::middleware('auth:sanctum')->group(function () {
     // PRF-06, PRF-07: the caller's own activity for the profile heatmap and history.
     Route::get('/learning/activity', [ActivityController::class, 'daily']);
     Route::get('/learning/activity/recent', [ActivityController::class, 'recent']);
+
+    // ACT-BE-02: the caller marks a course (published article) as completed.
+    Route::get('/learning/completions', [ArticleCompletionController::class, 'index']);
+    Route::put('/learning/articles/{article}/completion', [ArticleCompletionController::class, 'store'])
+        ->whereUuid('article')
+        ->middleware('throttle:60,1,article-completion');
+    Route::delete('/learning/articles/{article}/completion', [ArticleCompletionController::class, 'destroy'])
+        ->whereUuid('article')
+        ->middleware('throttle:60,1,article-completion');
 
     Route::post('/learning/roadmap-items/{item}/prerequisites', [RoadmapItemPrerequisiteController::class, 'store'])
         ->whereUuid('item');

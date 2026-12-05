@@ -109,6 +109,7 @@ The agent CV assessment adds nullable `assessment` JSONB to `user_cvs`. The PDF 
 | `roadmap_items` | Ordered steps. Optional content link. |
 | `learning_progress` | 1:1 progress tracker per item; `status` is the authoritative learning status. |
 | `roadmap_item_prerequisites` | DAG prerequisites. Self-ref forbidden by CHECK. |
+| `article_completions` | ACT-DB-01: a user marked a course (published article) as completed. Unique per user and article; feeds the profile heatmap and history together with completed roadmap steps. RLS enabled. |
 
 AI-05 Companion roadmaps use additive Learning columns: `learning_roadmaps.origin`
 (`legacy` by default, `ai` for the new flow), nullable unique UUID
@@ -271,6 +272,7 @@ Planned: full-text search, pgvector, article analytics, notifications, audit log
 | 18 | 2026-11-21-000003 | Persist Notebook title/summary and add `processing` CV-RAG state |
 | 19 | 2026-12-04-000001 | `password_reset_tokens` (AUTH-09) |
 | 20 | 2026-12-05-000001 | Add `users.has_password` and backfill Google-only accounts (AUTH-09) |
+| 21 | 2026-12-05-000002 | `article_completions` (ACT-DB-01: course completion feeding learning activity) |
 
 > `article_reviews` table exists in migration 000006 (old model). It will be dropped in a future
 > migration once the team approves the schema cleanup task. Until then it is dormant — no application
