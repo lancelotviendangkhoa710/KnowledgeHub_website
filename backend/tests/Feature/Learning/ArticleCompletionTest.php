@@ -202,7 +202,11 @@ class ArticleCompletionTest extends TestCase
 
     private function item(LearningRoadmap $roadmap, int $position, string $status, ?string $articleId): RoadmapItem
     {
-        return RoadmapItem::query()->create(['roadmap_id' => $roadmap->id, 'title' => "Step {$position}", 'position' => $position, 'status' => $status, 'article_id' => $articleId]);
+        // `status` is not mass assignable (learning_progress is authoritative): set the mirror directly.
+        $item = RoadmapItem::query()->create(['roadmap_id' => $roadmap->id, 'title' => "Step {$position}", 'position' => $position, 'article_id' => $articleId]);
+        $item->forceFill(['status' => $status])->save();
+
+        return $item;
     }
 
     private function article(User $author, string $title, bool $published): string
