@@ -264,3 +264,9 @@
 .botTxt :global(.citationBubble strong), .botTxt :global(.citationBubble span) { display: block; }
 .botTxt :global(.citationBubble strong) { margin-bottom: 8px; overflow-wrap: anywhere; }
 .botTxt :global(.citationAnchor:hover .citationBubble), .botTxt :global(.citationAnchor:focus-within .citationBubble) { display: block; }
+@media (max-width: 980px) {
+  /* ô trích dẫn trải theo bề ngang câu trả lời, không theo vị trí nhãn, để không bị cắt mép phải */
+  .botTxt { position: relative; }
+  .botTxt :global(.citationAnchor) { position: static; }
+  .botTxt :global(.citationBubble) { bottom: auto; right: 0; width: auto; }
+}
