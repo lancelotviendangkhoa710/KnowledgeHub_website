@@ -13,7 +13,8 @@
 .scoreNote { color: var(--ink-2); font-size: .78rem; line-height: 1.5; margin: .55rem 0 0; }
 .scoreExplanation { color: var(--ink-2); font-size: .78rem; line-height: 1.5; margin-top: .45rem; }
 .scoreExplanation summary { color: var(--brand); cursor: pointer; font-weight: 700; }
-.scoreExplanation p { margin: .4rem 0 0; }
+/* font-size: inherit vì quy tắc p chung đặt 1rem */
+.scoreExplanation p { margin: .4rem 0 0; padding: var(--sp-3); border-radius: var(--r-card); background: var(--surface-2); color: var(--ink-2); font-size: inherit; }
 .skillBlock { margin-top: 1.5rem; }
 .skillBlock h3 { font-size: .95rem; margin: 0 0 .65rem; }
 .skillList { display: grid; gap: .45rem; }
