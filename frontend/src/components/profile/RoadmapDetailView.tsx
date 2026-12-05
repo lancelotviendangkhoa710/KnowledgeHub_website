@@ -1,11 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { getCurrentUser } from '@/lib/auth';
 import { learningProgressClient } from '@/lib/learningProgressClient';
-import { ignoredSyncItems, ignoreSyncItems, locallyCompletedArticles } from '@/lib/roadmapCourseSync';
-import CourseSyncPanel from './CourseSyncPanel';
 import type { LearningRoadmap, RoadmapItem, RoadmapItemStatus } from '@/types/learning';
 import RoadmapActivity from './RoadmapActivity';
 import RoadmapSteps from './RoadmapSteps';
@@ -38,43 +36,6 @@ export default function RoadmapDetailView({ roadmap, onChange }: { roadmap: Lear
   const [progressError, setProgressError] = useState<string | null>(null);
   const isOwner = Boolean(onChange) && roadmap.user_id === getCurrentUser()?.id;
   const coverage = roadmap.origin === 'ai' ? roadmap.coverage : null;
-  // Bước gắn khóa học đã được đánh dấu hoàn thành ở trang bài học nhưng tiến độ chưa đổi (trừ bước đã bỏ qua gợi ý).
-  const [pendingSync, setPendingSync] = useState<RoadmapItem[]>([]);
-  const [ignoredVersion, setIgnoredVersion] = useState(0);
-  useEffect(() => {
-    if (!isOwner) { setPendingSync([]); return; }
-    const done = locallyCompletedArticles();
-    const ignored = ignoredSyncItems();
-    setPendingSync(roadmap.items.filter((item) => item.article_id && done.has(item.article_id) && !ignored.has(item.id)
-      && item.status !== 'completed' && item.status !== 'skipped'));
-  }, [isOwner, roadmap.items, ignoredVersion]);
-
-  /** Đánh dấu các bước đã chọn là "Đã xong"; chỉ tính các bước ghi thành công, bước lỗi vẫn ở lại để thử lại. */
-  async function confirmSync(ids: string[]) {
-    if (busyId || !onChange) return;
-    setBusyId('sync');
-    setProgressError(null);
-    let items = roadmap.items;
-    let failed = 0;
-    for (const id of ids) {
-      try {
-        await learningProgressClient.update(id, 'completed');
-        const at = new Date().toISOString();
-        items = items.map((entry) => (entry.id === id ? { ...entry, status: 'completed' as const, completed_at: at } : entry));
-      } catch {
-        failed += 1;
-      }
-    }
-    if (failed > 0) setProgressError(`Chưa cập nhật được ${failed} bước. Bạn có thể thử lại.`);
-    onChange(withItems(roadmap, items));
-    setBusyId(null);
-  }
-
-  function ignoreSync(ids: string[]) {
-    ignoreSyncItems(ids);
-    setIgnoredVersion((value) => value + 1);
-  }
-
   async function changeProgress(item: RoadmapItem, next: RoadmapItemStatus) {
     if (busyId || next === item.status || !onChange) return;
     setBusyId(item.id);
@@ -121,9 +82,6 @@ export default function RoadmapDetailView({ roadmap, onChange }: { roadmap: Lear
         </div>
       </header>
 
-      {pendingSync.length > 0 && (
-        <CourseSyncPanel items={pendingSync} busy={busyId !== null} onConfirm={(ids) => void confirmSync(ids)} onIgnore={ignoreSync} />
-      )}
       {/* Đặt ngoài các tab để lỗi luôn hiện, kể cả khi đang ở tab khác. */}
       {progressError && <p role="alert" className={s.alert}>{progressError}</p>}
 

@@ -99,7 +99,6 @@ export default function ActivityHeatmap({ userId, joinedAt, selected, onSelect, 
 
   const counts = useMemo(() => (load.status === 'ready' ? load.counts : new Map<string, number>()), [load]);
   const total = days.reduce((sum, key) => sum + (counts.get(key) ?? 0), 0);
-  const activeDays = days.filter((key) => (counts.get(key) ?? 0) > 0).length;
 
   // Mới nhất nằm bên phải: trên điện thoại cuộn tới tuần gần nhất (năm trước thì về đầu năm).
   // Chỉ cuộn khi bảng đang hiện (panel ẩn không có bố cục để cuộn), và một lần cho mỗi khoảng đã tải,
@@ -169,7 +168,7 @@ export default function ActivityHeatmap({ userId, joinedAt, selected, onSelect, 
         <div className={s.stats}>
           {loading ? <p className={s.muted} role="status">Đang tải hoạt động…</p> : load.status === 'error' ? null : (
             <>
-              <div className={s.key}><b>{activeDays}</b>ngày đã học trong {range.label}</div>
+              <div className={s.key}><b>{total}</b>hoạt động trong {range.label}</div>
             </>
           )}
         </div>
@@ -221,7 +220,7 @@ export default function ActivityHeatmap({ userId, joinedAt, selected, onSelect, 
         {load.status === 'ready' && total === 0 && (
           <div className={s.empty}>
             {range.rolling
-              ? <>Bạn chưa có hoạt động nào. Hoàn thành bước đầu tiên trong một lộ trình và ô của hôm nay sẽ được tô màu.<Link className={s.btn} href="/courses">Xem khóa học</Link></>
+              ? <>Bạn chưa có hoạt động nào. Hoàn thành một khóa học hoặc một bước lộ trình và ô của hôm nay sẽ được tô màu.<Link className={s.btn} href="/courses">Xem khóa học</Link></>
               : <>Không có hoạt động nào trong {range.label}.</>}
           </div>
         )}

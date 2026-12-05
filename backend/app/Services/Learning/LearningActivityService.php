@@ -3,18 +3,22 @@
 namespace App\Services\Learning;
 
 use App\Models\Article;
-use App\Models\LearningProgress;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
- * PRF-06, PRF-07: learning activity of one user, read from `learning_progress.completed_at`.
+ * PRF-06, PRF-07, ACT-BE-04, ACT-BE-05: learning activity of one user.
  *
- * One activity = one roadmap step completed. Days are Vietnam calendar days (UTC+7). Only the
- * caller's own roadmaps are read, whatever their role: activity is never shown for someone else.
- * No new table: watching a video or handing in an exercise is not tracked yet (needs PRF-12).
+ * Two kinds of activity are read:
+ * - `roadmap_step`: a step of the user's own roadmap completed (`learning_progress.completed_at`);
+ * - `course`: a course (article) the user marked as completed (`article_completions.completed_at`).
+ *
+ * Marking a course completes the roadmap steps pointing to it, so a step whose article was also
+ * marked as a course on the same Vietnam day is not counted again: one course, one activity.
+ * Days are Vietnam calendar days (UTC+7). Only the caller's own activity is read, whatever their role.
  */
 class LearningActivityService
 {
@@ -22,8 +26,12 @@ class LearningActivityService
 
     public const PER_PAGE = 10;
 
+    public const TYPE_ROADMAP_STEP = 'roadmap_step';
+
+    public const TYPE_COURSE = 'course';
+
     /**
-     * Completed steps per day between two Vietnam calendar days (inclusive), days without activity omitted.
+     * Activities per day between two Vietnam calendar days (inclusive), days without activity omitted.
      *
      * @return list<array{date: string, count: int}>
      */
@@ -32,11 +40,10 @@ class LearningActivityService
         [$start, $end] = $this->bounds($from, $to);
 
         $counts = [];
-        $this->completedBy($user)
-            ->where('learning_progress.completed_at', '>=', $start)
-            ->where('learning_progress.completed_at', '<', $end)
-            ->orderBy('learning_progress.completed_at')
-            ->pluck('learning_progress.completed_at')
+        DB::query()
+            ->fromSub($this->activities($user, $start, $end), 'activity')
+            ->orderBy('completed_at')
+            ->pluck('completed_at')
             ->each(function ($completedAt) use (&$counts): void {
                 $day = Carbon::parse($completedAt)->setTimezone(self::TIMEZONE)->toDateString();
                 $counts[$day] = ($counts[$day] ?? 0) + 1;
@@ -50,57 +57,98 @@ class LearningActivityService
         return $result;
     }
 
-    /** Most recently completed steps, newest first, optionally limited to one Vietnam calendar day. */
+    /** Most recent activities, newest first, optionally limited to one Vietnam calendar day. */
     public function recent(User $user, int $page, ?string $date = null): LengthAwarePaginator
     {
-        $query = $this->completedBy($user)
-            ->leftJoin('articles', function ($join): void {
-                $join->on('articles.id', '=', 'roadmap_items.article_id')
-                    ->where('articles.status', '=', Article::STATUS_PUBLISHED)
-                    ->whereNull('articles.deleted_at');
-            })
-            ->leftJoin('article_versions', 'article_versions.id', '=', 'articles.published_version_id')
-            ->select([
-                'roadmap_items.id as item_id',
-                'roadmap_items.title as item_title',
-                'articles.id as article_id',
-                'article_versions.title as article_title',
-                'learning_roadmaps.id as roadmap_id',
-                'learning_roadmaps.title as roadmap_title',
-                'learning_progress.completed_at',
-            ])
-            ->orderByDesc('learning_progress.completed_at')
-            ->orderBy('roadmap_items.id');
+        [$start, $end] = $date === null ? [null, null] : $this->bounds($date, $date);
 
-        if ($date !== null) {
-            [$start, $end] = $this->bounds($date, $date);
-            $query->where('learning_progress.completed_at', '>=', $start)
-                ->where('learning_progress.completed_at', '<', $end);
-        }
+        $paginator = DB::query()
+            ->fromSub($this->activities($user, $start, $end), 'activity')
+            ->orderByDesc('completed_at')
+            ->orderBy('type')
+            ->orderBy('sort_id')
+            ->paginate(self::PER_PAGE, ['*'], 'page', $page);
 
-        $paginator = $query->paginate(self::PER_PAGE, ['*'], 'page', $page);
-        $paginator->getCollection()->transform(fn (LearningProgress $row): array => [
+        $paginator->getCollection()->transform(fn (object $row): array => [
+            'type' => $row->type,
             'item_id' => $row->item_id,
             'item_title' => $row->item_title,
             'article_id' => $row->article_title === null ? null : $row->article_id,
             'article_title' => $row->article_title,
             'roadmap_id' => $row->roadmap_id,
             'roadmap_title' => $row->roadmap_title,
-            'completed_at' => $row->completed_at?->toIso8601String(),
+            'completed_at' => Carbon::parse($row->completed_at)->utc()->toIso8601String(),
         ]);
 
         return $paginator;
     }
 
-    /** Completed progress rows of the user's own roadmaps. */
-    private function completedBy(User $user): Builder
+    /** Both kinds of activity as one row set with the same columns, optionally inside [start, end). */
+    private function activities(User $user, ?string $start, ?string $end): Builder
     {
-        return LearningProgress::query()
+        $steps = DB::table('learning_progress')
             ->join('roadmap_items', 'roadmap_items.id', '=', 'learning_progress.roadmap_item_id')
             ->join('learning_roadmaps', 'learning_roadmaps.id', '=', 'roadmap_items.roadmap_id')
+            ->tap(fn (Builder $q) => $this->joinPublishedArticle($q, 'roadmap_items.article_id'))
             ->where('learning_roadmaps.user_id', $user->id)
             ->where('learning_progress.status', 'completed')
-            ->whereNotNull('learning_progress.completed_at');
+            ->whereNotNull('learning_progress.completed_at')
+            // The same course marked completed the same Vietnam day is already one activity.
+            ->whereNotExists(function (Builder $q) use ($user): void {
+                $q->selectRaw('1')
+                    ->from('article_completions')
+                    ->where('article_completions.user_id', $user->id)
+                    ->whereColumn('article_completions.article_id', 'roadmap_items.article_id')
+                    ->whereRaw(
+                        '(article_completions.completed_at AT TIME ZONE ?)::date = (learning_progress.completed_at AT TIME ZONE ?)::date',
+                        [self::TIMEZONE, self::TIMEZONE],
+                    );
+            })
+            ->select([
+                DB::raw("'".self::TYPE_ROADMAP_STEP."' as type"),
+                'learning_progress.id as sort_id',
+                'roadmap_items.id as item_id',
+                'roadmap_items.title as item_title',
+                'roadmap_items.article_id as article_id',
+                'article_versions.title as article_title',
+                'learning_roadmaps.id as roadmap_id',
+                'learning_roadmaps.title as roadmap_title',
+                'learning_progress.completed_at as completed_at',
+            ]);
+
+        $courses = DB::table('article_completions')
+            ->tap(fn (Builder $q) => $this->joinPublishedArticle($q, 'article_completions.article_id'))
+            ->where('article_completions.user_id', $user->id)
+            ->select([
+                DB::raw("'".self::TYPE_COURSE."' as type"),
+                'article_completions.id as sort_id',
+                DB::raw('CAST(NULL AS uuid) as item_id'),
+                DB::raw('CAST(NULL AS varchar) as item_title'),
+                'article_completions.article_id as article_id',
+                'article_versions.title as article_title',
+                DB::raw('CAST(NULL AS uuid) as roadmap_id'),
+                DB::raw('CAST(NULL AS varchar) as roadmap_title'),
+                'article_completions.completed_at as completed_at',
+            ]);
+
+        if ($start !== null && $end !== null) {
+            $steps->where('learning_progress.completed_at', '>=', $start)
+                ->where('learning_progress.completed_at', '<', $end);
+            $courses->where('article_completions.completed_at', '>=', $start)
+                ->where('article_completions.completed_at', '<', $end);
+        }
+
+        return $steps->unionAll($courses);
+    }
+
+    /** Title of a lesson is shown only while its article is published. */
+    private function joinPublishedArticle(Builder $query, string $articleColumn): void
+    {
+        $query->leftJoin('articles', function ($join) use ($articleColumn): void {
+            $join->on('articles.id', '=', $articleColumn)
+                ->where('articles.status', '=', Article::STATUS_PUBLISHED)
+                ->whereNull('articles.deleted_at');
+        })->leftJoin('article_versions', 'article_versions.id', '=', 'articles.published_version_id');
     }
 
     /**
