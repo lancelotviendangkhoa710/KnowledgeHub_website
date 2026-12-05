@@ -13,7 +13,7 @@ export default function StudioHeader({ canCreate }: { canCreate: boolean }) {
         {canCreate && (
           <div className={styles.btns}>
             <Link className={`${styles.btn} ${styles.ghost}`} href="/courses/agent-create">
-              Tạo khóa học bằng AI
+              Tạo từ YouTube
             </Link>
             <Link className={styles.btn} href="/courses/create">
               <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
