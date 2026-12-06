@@ -31,6 +31,43 @@ class AgentWorkflowTest extends TestCase
             'services.ai.agent_cv_enabled' => false]);
     }
 
+    public function test_playlist_discovery_checks_roles_and_does_not_publish(): void
+    {
+        $path = '/api/ai/agents/courses/playlists';
+        $this->postJson($path, ['topic' => 'PHP'])->assertUnauthorized();
+        Sanctum::actingAs($this->createUserWithRole('user'));
+        $this->postJson($path, ['topic' => 'PHP'])->assertForbidden();
+        Http::fake(['ai.example/v1/agents/course/playlists' => Http::response(['playlists' => []])]);
+        foreach (['contributor', 'admin'] as $role) {
+            Sanctum::actingAs($this->createUserWithRole($role));
+            $this->postJson($path, ['topic' => 'PHP'])->assertOk()->assertJsonPath('data.playlists', []);
+        }
+        $this->assertDatabaseCount('articles', 0);
+    }
+
+    public function test_selected_videos_are_forwarded_and_invalid_selection_is_refused(): void
+    {
+        Sanctum::actingAs($this->createUserWithRole('contributor'));
+        Http::fake(['ai.example/v1/agents/course' => Http::response($this->courseDraft())]);
+        $input = ['topic' => 'PHP', 'max_videos' => 2, 'playlist_id' => 'PLabcdEFGH12345',
+            'video_ids' => ['aBcD1234_-x', 'zYxW9876_-a']];
+        $this->postJson('/api/ai/agents/courses', $input)->assertCreated();
+        Http::assertSent(fn ($request) => $request['video_ids'] === $input['video_ids']
+            && $request['playlist_id'] === $input['playlist_id']);
+        $input['video_ids'] = ['aBcD1234_-x', 'aBcD1234_-x'];
+        $this->postJson('/api/ai/agents/courses', $input)->assertUnprocessable();
+        Http::assertSentCount(1);
+    }
+
+    public function test_selection_mismatch_cannot_publish(): void
+    {
+        Sanctum::actingAs($this->createUserWithRole('contributor'));
+        Http::fake(['ai.example/v1/agents/course' => Http::response($this->courseDraft())]);
+        $this->postJson('/api/ai/agents/courses', ['topic' => 'PHP', 'max_videos' => 2,
+            'playlist_id' => 'PL_other', 'video_ids' => ['aBcD1234_-x', 'zYxW9876_-a']])->assertStatus(502);
+        $this->assertDatabaseCount('articles', 0);
+    }
+
     private function courseDraft(string $videoId = 'aBcD1234_-x', int $lessons = 2): array
     {
         $items = [

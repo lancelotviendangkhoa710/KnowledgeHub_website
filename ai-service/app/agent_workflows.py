@@ -84,6 +84,17 @@ class CourseInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     topic: str = Field(min_length=3, max_length=200)
     max_videos: int = Field(default=4, ge=2, le=20)
+    playlist_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{2,100}$")
+    video_ids: list[str] | None = Field(default=None, min_length=2, max_length=20)
+
+    @model_validator(mode="after")
+    def valid_selection(self):
+        if (self.playlist_id is None) != (self.video_ids is None):
+            raise ValueError("Playlist and videos required together")
+        if self.video_ids is not None and (len(set(self.video_ids)) != len(self.video_ids)
+                or len(self.video_ids) > self.max_videos or any(not VIDEO_ID.fullmatch(v) for v in self.video_ids)):
+            raise ValueError("Invalid video selection")
+        return self
 
     @field_validator("topic")
     @classmethod
@@ -177,6 +188,64 @@ async def _youtube_search(topic: str, max_videos: int) -> dict:
     return {"source_playlist_id": "", "source_playlist_title": "", "videos": []}
 
 
+async def _playlist_preview(client, playlist_id: str) -> dict | None:
+    async def get(resource, **params):
+        r = await client.get("https://www.googleapis.com/youtube/v3/" + resource,
+                             params={"key": os.environ["YOUTUBE_API_KEY"], **params})
+        r.raise_for_status()
+        return r.json()
+    entries = (await get("playlists", part="snippet,status,contentDetails", id=playlist_id)).get("items", [])
+    if not entries or entries[0].get("status", {}).get("privacyStatus") != "public":
+        return None
+    entry, videos, seen, page = entries[0], [], set(), None
+    while True:
+        params = {"part": "contentDetails", "playlistId": playlist_id, "maxResults": 50}
+        if page:
+            params["pageToken"] = page
+        items = await get("playlistItems", **params)
+        ids = list(dict.fromkeys(v.get("contentDetails", {}).get("videoId", "") for v in items.get("items", [])))
+        ids = [v for v in ids if VIDEO_ID.fullmatch(v) and v not in seen]
+        seen.update(ids)
+        details = await get("videos", part="snippet,status", id=",".join(ids)) if ids else {}
+        verified = {v["id"]: v for v in details.get("items", [])}
+        for vid in ids:
+            v = verified.get(vid, {})
+            status, snippet = v.get("status", {}), v.get("snippet", {})
+            playable = (status.get("privacyStatus") == "public" and status.get("embeddable") is True
+                        and snippet.get("liveBroadcastContent") != "live" and bool(snippet.get("title")))
+            videos.append({"video_id": vid, "title": snippet.get("title", "Video không khả dụng")[:200],
+                           "description": str(snippet.get("description") or "")[:500], "available": playable})
+        page = items.get("nextPageToken")
+        if not page or len(videos) >= 500:
+            break
+    return {"source_playlist_id": playlist_id,
+            "source_playlist_title": entry.get("snippet", {}).get("title", playlist_id)[:200],
+            "total_videos": entry.get("contentDetails", {}).get("itemCount", len(videos)),
+            "truncated": bool(page), "videos": videos}
+
+
+async def _discover_playlists(topic: str) -> dict:
+    async with httpx.AsyncClient(timeout=12) as client:
+        r = await client.get("https://www.googleapis.com/youtube/v3/search", params={
+            "part": "snippet", "q": topic, "type": "playlist", "safeSearch": "strict", "maxResults": 5,
+            "key": os.environ["YOUTUBE_API_KEY"]})
+        r.raise_for_status()
+        ids = list(dict.fromkeys(v.get("id", {}).get("playlistId") for v in r.json().get("items", [])))
+        results = await asyncio.gather(*[_playlist_preview(client, pid) for pid in ids
+                                        if isinstance(pid, str) and PLAYLIST_ID.fullmatch(pid)])
+    return {"playlists": [p for p in results if p]}
+
+
+@router.post("/course/playlists")
+async def discover_playlists(data: CourseInput,
+        auth_header: Annotated[str | None, Header(alias="X-Service-Token")] = None):
+    _authorize(auth_header, youtube=True)
+    try:
+        return await asyncio.wait_for(_discover_playlists(data.topic), timeout=60)
+    except (httpx.HTTPError, asyncio.TimeoutError):
+        raise HTTPException(status_code=503, detail={"code": "youtube_unavailable"})
+
+
 youtube_search_tool = StructuredTool.from_function(
     coroutine=_youtube_search, name="search_verified_youtube_playlist", args_schema=YouTubeSearchInput,
     description="Find a public YouTube playlist with at least two public, embeddable videos.",
@@ -212,6 +281,8 @@ class CourseOutput(BaseModel):
 class CourseState(TypedDict):
     topic: str
     max_videos: int
+    playlist_id: NotRequired[str | None]
+    video_ids: NotRequired[list[str] | None]
     videos: NotRequired[list[dict]]
     source_playlist_id: NotRequired[str]
     source_playlist_title: NotRequired[str]
@@ -226,7 +297,18 @@ Use every supplied video ID exactly once in the supplied playlist order. Do not 
 
 
 async def _course_retrieve(state: CourseState) -> dict:
-    source = await youtube_search_tool.ainvoke({"topic": state["topic"], "max_videos": state["max_videos"]})
+    if state.get("playlist_id"):
+        async with httpx.AsyncClient(timeout=12) as client:
+            source = await _playlist_preview(client, state["playlist_id"])
+        selected = set(state.get("video_ids") or [])
+        videos = [v for v in (source or {}).get("videos", []) if v["video_id"] in selected and v["available"]]
+        if source is None or len(videos) != len(selected) or not 2 <= len(videos) <= state["max_videos"]:
+            raise HTTPException(status_code=422, detail={"code": "invalid_video_selection"})
+        source = {"source_playlist_id": source["source_playlist_id"],
+                  "source_playlist_title": source["source_playlist_title"],
+                  "videos": [{k: v[k] for k in ("video_id", "title", "description")} for v in videos]}
+    else:
+        source = await youtube_search_tool.ainvoke({"topic": state["topic"], "max_videos": state["max_videos"]})
     if len(source["videos"]) < 2:
         raise HTTPException(status_code=422, detail={"code": "insufficient_verified_videos"})
     return source

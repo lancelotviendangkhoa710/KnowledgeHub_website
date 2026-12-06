@@ -23,6 +23,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Role-scoped agent workflows. Laravel validates every action and owns all writes.
     // Each route gets its own throttle prefix: the default limiter keys on the
     // user id alone, so one shared counter would let a cheap route starve the rest.
+    Route::post('/ai/agents/courses/playlists', [AgentCourseController::class, 'playlists'])->middleware('throttle:6,1,agent-playlists');
     Route::post('/ai/agents/courses', AgentCourseController::class)->middleware('throttle:3,1,agent-course');
     Route::post('/ai/agents/admin/plan', [AdminAgentController::class, 'plan'])->middleware('throttle:10,1,agent-admin-plan');
     Route::post('/ai/agents/admin/confirm', [AdminAgentController::class, 'confirm'])->middleware('throttle:10,1,agent-admin-confirm');

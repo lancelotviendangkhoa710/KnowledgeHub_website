@@ -19,6 +19,11 @@ export type GeneratedCourse = {
   lessons: GeneratedLesson[];
 };
 
+export type PlaylistPreview = {
+  source_playlist_id: string; source_playlist_title: string; total_videos: number; truncated: boolean;
+  videos: { video_id: string; title: string; available: boolean }[];
+};
+
 export type AdminAgentProposal = {
   approval_id: string;
   action: string;
@@ -30,8 +35,10 @@ export type AdminAgentProposal = {
 };
 
 export const agentWorkflowClient = {
-  createCourse: (topic: string, maxVideos: number) =>
-    api.post<Envelope<GeneratedCourse>>('/ai/agents/courses', { topic, max_videos: maxVideos }),
+  findPlaylists: (topic: string) =>
+    api.post<Envelope<{ playlists: PlaylistPreview[] }>>('/ai/agents/courses/playlists', { topic }),
+  createCourse: (topic: string, maxVideos: number, playlistId?: string, videoIds?: string[]) =>
+    api.post<Envelope<GeneratedCourse>>('/ai/agents/courses', { topic, max_videos: maxVideos, ...(playlistId ? { playlist_id: playlistId, video_ids: videoIds } : {}) }),
 
   planAdminAction: (instruction: string, targetUserId: string) =>
     api.post<Envelope<AdminAgentProposal>>('/ai/agents/admin/plan', {

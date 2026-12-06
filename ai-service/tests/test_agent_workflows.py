@@ -33,6 +33,7 @@ class AgentEndpointsTest(unittest.TestCase):
     def test_service_token_and_flag_gate_each_agent_route(self):
         inputs = {
             "/v1/agents/course": {"topic": "Learn Python"},
+            "/v1/agents/course/playlists": {"topic": "Learn Python"},
             "/v1/agents/admin/plan": {"instruction": "ban this user"},
         }
         for route, data in inputs.items():
@@ -148,7 +149,7 @@ class AgentEndpointsTest(unittest.TestCase):
     def test_agent_endpoints_do_not_have_user_credentials(self):
         from app.agent_workflows import router
         routes = {route.path for route in router.routes}
-        self.assertEqual(routes, {"/v1/agents/course", "/v1/agents/admin/plan"})
+        self.assertEqual(routes, {"/v1/agents/course", "/v1/agents/course/playlists", "/v1/agents/admin/plan"})
 
     def test_httpx_info_does_not_log_youtube_api_key_in_url(self):
         self.assertGreaterEqual(logging.getLogger("httpx").level, logging.WARNING)

@@ -17,7 +17,7 @@ class AgentCourseService
     public function create(User $actor, array $input): array
     {
         $max = $input['max_videos'] ?? 4;
-        $draft = $this->ai->post('/v1/agents/course', ['topic' => $input['topic'], 'max_videos' => $max]);
+        $draft = $this->ai->post('/v1/agents/course', array_intersect_key($input, array_flip(['topic', 'max_videos', 'playlist_id', 'video_ids'])));
         $title = $this->safeText($draft['title'] ?? null, 255);
         $summary = $this->safeText($draft['summary'] ?? null, 2000);
         $playlistId = $draft['source_playlist_id'] ?? null;
@@ -27,6 +27,11 @@ class AgentCourseService
             || ! preg_match('/^[A-Za-z0-9_-]{2,100}$/D', $playlistId)
             || $playlistTitle === null || ! is_array($lessons) || count($lessons) < 2 || count($lessons) > $max) {
             throw new AgentServiceException('AI agent returned an invalid course.', 502);
+        }
+
+        if (isset($input['playlist_id']) && ($playlistId !== $input['playlist_id']
+            || array_column($lessons, 'video_id') !== $input['video_ids'])) {
+            throw new AgentServiceException('AI agent returned an invalid selection.', 502);
         }
 
         $seen = [];

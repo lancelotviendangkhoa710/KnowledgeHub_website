@@ -14,3 +14,10 @@
 .lessons p { color: var(--ink-2); font-size: var(--fs-md); margin-top: 2px; }
 .lessons a, .source a { color: var(--brand); font-size: var(--fs-md); }
 .lessons a:hover, .source a:hover { text-decoration: underline; }
+
+.playlist { white-space: normal; text-align: left; height: auto; }
+.playlist[aria-pressed="true"] { outline: 2px solid var(--brand); outline-offset: 2px; }
+.videoList { display: grid; gap: 12px; margin: 20px 0; padding-left: 24px; list-style: decimal; }
+.videoList li { overflow-wrap: anywhere; }
+.videoList input { width: auto; min-height: auto; margin-right: 6px; accent-color: var(--brand); }
+.videoList a { color: var(--brand); font-size: var(--fs-sm); }
