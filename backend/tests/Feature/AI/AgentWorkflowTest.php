@@ -59,6 +59,15 @@ class AgentWorkflowTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_selection_mismatch_cannot_publish(): void
+    {
+        Sanctum::actingAs($this->createUserWithRole('contributor'));
+        Http::fake(['ai.example/v1/agents/course' => Http::response($this->courseDraft())]);
+        $this->postJson('/api/ai/agents/courses', ['topic' => 'PHP', 'max_videos' => 2,
+            'playlist_id' => 'PL_other', 'video_ids' => ['aBcD1234_-x', 'zYxW9876_-a']])->assertStatus(502);
+        $this->assertDatabaseCount('articles', 0);
+    }
+
     private function courseDraft(string $videoId = 'aBcD1234_-x', int $lessons = 2): array
     {
         $items = [
