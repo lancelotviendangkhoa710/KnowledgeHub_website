@@ -8,6 +8,7 @@
 
 use App\Http\Controllers\Content\ArticleAttachmentController;
 use App\Http\Controllers\Content\ArticleController;
+use App\Http\Controllers\Content\AssessmentQuestionController;
 use App\Http\Controllers\Content\BookmarkController;
 use App\Http\Controllers\Content\CategoryController;
 use App\Http\Controllers\Content\TagController;
@@ -50,6 +51,15 @@ Route::prefix('v1')->group(function () {
         Route::post('categories', [CategoryController::class, 'store']);
         Route::put('categories/{category}', [CategoryController::class, 'update']);
         Route::delete('categories/{category}', [CategoryController::class, 'destroy']);
+
+        // ASM-01: placement-test question bank (Contributors manage their own, Admins all)
+        Route::get('assessment/questions', [AssessmentQuestionController::class, 'index']);
+        Route::post('assessment/questions', [AssessmentQuestionController::class, 'store']);
+        Route::get('assessment/questions/{question}', [AssessmentQuestionController::class, 'show'])->whereUuid('question');
+        Route::put('assessment/questions/{question}', [AssessmentQuestionController::class, 'update'])->whereUuid('question');
+        Route::post('assessment/questions/{question}/publish', [AssessmentQuestionController::class, 'publish'])->whereUuid('question');
+        Route::post('assessment/questions/{question}/archive', [AssessmentQuestionController::class, 'archive'])->whereUuid('question');
+        Route::delete('assessment/questions/{question}', [AssessmentQuestionController::class, 'destroy'])->whereUuid('question');
     });
 });
 

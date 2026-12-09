@@ -12,6 +12,9 @@ export default function StudioHeader({ canCreate }: { canCreate: boolean }) {
         </div>
         {canCreate && (
           <div className={styles.btns}>
+            <Link className={`${styles.btn} ${styles.ghost}`} href="/courses/manage/questions">
+              Ngân hàng câu hỏi
+            </Link>
             <Link className={`${styles.btn} ${styles.ghost}`} href="/courses/agent-create">
               Tạo từ YouTube
             </Link>
