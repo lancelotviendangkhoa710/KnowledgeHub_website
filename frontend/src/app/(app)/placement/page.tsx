@@ -25,6 +25,8 @@ export default function PlacementPage() {
   const [tracks, setTracks] = useState<PlacementTrack[] | null>(null);
   const [history, setHistory] = useState<PlacementAttempt[]>([]);
   const [historyError, setHistoryError] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [staleTest, setStaleTest] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [track, setTrack] = useState<AssessmentTrack | null>(null);
   const [questions, setQuestions] = useState<PlacementQuestion[]>([]);
@@ -36,7 +38,11 @@ export default function PlacementPage() {
 
   function loadHistory() {
     setHistoryError(false);
-    placementClient.history().then((result) => setHistory(result.data)).catch(() => setHistoryError(true));
+    setHistoryLoading(true);
+    placementClient.history()
+      .then((result) => setHistory(result.data))
+      .catch(() => setHistoryError(true))
+      .finally(() => setHistoryLoading(false));
   }
 
   useEffect(() => {
@@ -54,6 +60,8 @@ export default function PlacementPage() {
     setTrack(key);
     setPhase('loading');
     setError(null);
+    setStaleTest(false);
+    setConfirmMissing(false);
     try {
       const result = await placementClient.questions(key);
       setQuestions(result.data);
@@ -77,6 +85,8 @@ export default function PlacementPage() {
       const result = await placementClient.submit(track, questions.map((question) => ({ question_id: question.id, option_id: answers[question.id] ?? null })));
       router.push(`/placement/${result.data.id}`);
     } catch (failure) {
+      // 422 means the issued set no longer matches the bank: resubmitting the same answers cannot succeed.
+      setStaleTest((failure as { status?: number })?.status === 422);
       setError(firstError(failure, 'Không nộp được bài. Vui lòng thử lại.'));
       setPhase('quiz');
     }
@@ -114,6 +124,12 @@ export default function PlacementPage() {
             ))}
           </fieldset>
           {error && <p className={s.error} role="alert" style={{ marginTop: 12 }}>{error}</p>}
+          {staleTest && track && (
+            <div className={s.nav}>
+              <button type="button" className={`${s.btn} ${s.ghost}`} onClick={() => { setStaleTest(false); setError(null); setPhase('choose'); }}>Chọn lại hướng nghề</button>
+              <button type="button" className={s.btn} onClick={() => void start(track)}>Làm bài mới</button>
+            </div>
+          )}
           {confirmMissing && (
             <div className={s.state} role="alert" style={{ marginTop: 16, padding: 16, textAlign: 'left' }}>
               <p>Còn {questions.length - answered} câu chưa trả lời. Câu bỏ trống được tính là sai.</p>
@@ -179,7 +195,13 @@ export default function PlacementPage() {
         </div>
       )}
 
-      {historyError && (
+      {historyLoading && history.length === 0 && (
+        <>
+          <h2 className={s.h2}>Các lần làm trước</h2>
+          <p role="status">Đang tải các lần làm trước…</p>
+        </>
+      )}
+      {!historyLoading && historyError && (
         <>
           <h2 className={s.h2}>Các lần làm trước</h2>
           <div className={s.state} role="alert">

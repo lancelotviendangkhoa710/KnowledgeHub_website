@@ -94,7 +94,10 @@ class PlacementTestService
      */
     public function grade(User $user, string $track, array $answers): AssessmentAttempt
     {
-        $chosen = collect($answers)->mapWithKeys(fn (array $answer) => [$answer['question_id'] => $answer['option_id'] ?? null]);
+        // PostgreSQL returns UUIDs lower-case; an upper-case id from the client would miss the lookups below.
+        $chosen = collect($answers)->mapWithKeys(fn (array $answer) => [
+            strtolower($answer['question_id']) => isset($answer['option_id']) ? strtolower($answer['option_id']) : null,
+        ]);
         $questions = AssessmentQuestion::query()
             ->with('options')
             ->whereIn('id', $chosen->keys())

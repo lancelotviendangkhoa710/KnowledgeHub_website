@@ -113,6 +113,22 @@ class PlacementTestTest extends TestCase
         $this->assertDatabaseCount('assessment_attempts', 0);
     }
 
+    public function test_upper_case_ids_are_graded(): void
+    {
+        $ids = $this->seedTrack('data-engineer', 2);
+        Sanctum::actingAs($this->createUserWithRole('user'));
+
+        $answers = [];
+        foreach ($ids as $questions) {
+            foreach ($questions as $question) {
+                $answers[] = ['question_id' => strtoupper($question['id']), 'option_id' => strtoupper($question['correct'])];
+            }
+        }
+
+        $this->postJson('/api/v1/assessment/attempts', ['track' => 'data-engineer', 'answers' => $answers])
+            ->assertCreated()->assertJsonPath('data.score', 100);
+    }
+
     public function test_an_option_replaced_during_the_test_is_rejected(): void
     {
         $ids = $this->seedTrack('data-engineer', 2);

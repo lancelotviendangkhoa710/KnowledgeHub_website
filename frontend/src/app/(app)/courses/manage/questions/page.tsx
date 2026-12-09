@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import ConfirmDialog from '@/components/content/admin/ConfirmDialog';
 import {
   AssessmentLevel, AssessmentQuestion, AssessmentStatus, AssessmentTrack, firstError,
-  LEVEL_LABELS, questionBankClient, STATUS_LABELS, TRACK_LABELS,
+  LEVEL_LABELS, placementClient, questionBankClient, STATUS_LABELS, TRACK_LABELS,
 } from '@/lib/assessmentClient';
 import studio from '../studio.module.css';
 import s from './questions.module.css';
@@ -40,8 +40,17 @@ export default function QuestionBankPage() {
   const [deleting, setDeleting] = useState<AssessmentQuestion | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  // A contributor's list holds only their own questions; readiness depends on the whole bank.
+  const [bankCounts, setBankCounts] = useState<Partial<Record<AssessmentTrack, Record<AssessmentLevel, number>>> | null>(null);
+  const loadCounts = useCallback(() => {
+    placementClient.tracks()
+      .then((result) => setBankCounts(Object.fromEntries(result.data.map((item) => [item.key, item.counts]))))
+      .catch(() => setBankCounts(null));
+  }, []);
+
   const load = useCallback(async () => {
     setStatus('loading');
+    loadCounts();
     try {
       const result = await questionBankClient.list();
       setQuestions(result.data);
@@ -49,7 +58,7 @@ export default function QuestionBankPage() {
     } catch {
       setStatus('error');
     }
-  }, []);
+  }, [loadCounts]);
 
   useEffect(() => { if (checked && canWrite) void load(); }, [checked, canWrite, load]);
 
@@ -62,8 +71,9 @@ export default function QuestionBankPage() {
 
   const coverage = useMemo(() => TRACKS.map((key) => ({
     key,
-    counts: LEVELS.map((level) => questions.filter((q) => q.track === key && q.level === level && q.status === 'published').length),
-  })), [questions]);
+    counts: LEVELS.map((level) => bankCounts?.[key]?.[level]
+      ?? questions.filter((q) => q.track === key && q.level === level && q.status === 'published').length),
+  })), [questions, bankCounts]);
 
   function replace(next: AssessmentQuestion) {
     setQuestions((list) => list.map((question) => (question.id === next.id ? next : question)));
@@ -75,6 +85,7 @@ export default function QuestionBankPage() {
     try {
       const result = await questionBankClient[action](question.id);
       replace(result.data);
+      loadCounts();
       setNotice({ text: action === 'publish' ? 'Đã xuất bản câu hỏi. Câu này sẽ xuất hiện trong bài kiểm tra.' : 'Đã lưu trữ câu hỏi.' });
     } catch (error) {
       setNotice({ text: firstError(error, 'Không cập nhật được câu hỏi. Vui lòng thử lại.'), error: true });
@@ -92,6 +103,7 @@ export default function QuestionBankPage() {
       await questionBankClient.remove(target.id);
       setQuestions((list) => list.filter((question) => question.id !== target.id));
       setDeleting(null);
+      loadCounts();
       setNotice({ text: 'Đã xóa câu hỏi.' });
     } catch (error) {
       setDeleteError(firstError(error, 'Không xóa được câu hỏi.'));
@@ -139,7 +151,7 @@ export default function QuestionBankPage() {
           {coverage.map((row) => (
             <div key={row.key} className={s.cov}>
               <h2>{TRACK_LABELS[row.key]}</h2>
-              <p>Câu đã xuất bản theo trình độ (cần ≥ {MIN_PER_LEVEL} mỗi mức)</p>
+              <p>Câu đã xuất bản trong cả ngân hàng theo trình độ (cần ≥ {MIN_PER_LEVEL} mỗi mức)</p>
               <div className={s.covRow}>
                 {LEVELS.map((level, index) => (
                   <div key={level} className={`${s.covCell} ${row.counts[index] < MIN_PER_LEVEL ? s.covLow : ''}`}>
