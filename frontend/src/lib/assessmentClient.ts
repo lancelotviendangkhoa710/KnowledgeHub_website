@@ -73,3 +73,55 @@ export function firstError(error: unknown, fallback: string): string {
   if (e?.status === 403) return 'Bạn không có quyền thực hiện thao tác này.';
   return fallback;
 }
+
+/* ASM-02: bài kiểm tra đầu vào cho người mới. */
+export type PlacementTrack = {
+  key: AssessmentTrack;
+  label: string;
+  counts: Record<AssessmentLevel, number>;
+  ready: boolean;
+  question_count: number;
+};
+
+export type PlacementQuestion = {
+  id: string;
+  skill: string;
+  level: AssessmentLevel;
+  prompt: string;
+  options: { id: string; body: string }[];
+};
+
+export type PlacementReviewItem = PlacementQuestion & {
+  question_id: string;
+  explanation: string | null;
+  chosen_option_id: string | null;
+  correct_option_id: string | null;
+  is_correct: boolean;
+};
+
+export type PlacementAttempt = {
+  id: string;
+  track: AssessmentTrack;
+  level: AssessmentLevel;
+  score: number;
+  correct_count: number;
+  question_count: number;
+  created_at: string;
+  results?: {
+    per_level: Record<AssessmentLevel, { correct: number; total: number; passed: boolean }>;
+    per_skill: { skill: string; level: AssessmentLevel; correct: number; total: number }[];
+    all_levels_passed: boolean;
+    recommended_template: string;
+    pass_rate: number;
+    review: PlacementReviewItem[];
+  };
+};
+
+export const placementClient = {
+  tracks: () => api.get<{ data: PlacementTrack[]; meta: { per_level: number; min_per_level: number; pass_rate: number } }>('/v1/assessment/tracks'),
+  questions: (track: AssessmentTrack) => api.get<{ data: PlacementQuestion[] }>(`/v1/assessment/tracks/${encodeURIComponent(track)}/questions`),
+  submit: (track: AssessmentTrack, answers: { question_id: string; option_id: string | null }[]) =>
+    api.post<{ data: PlacementAttempt }>('/v1/assessment/attempts', { track, answers }),
+  history: () => api.get<{ data: PlacementAttempt[] }>('/v1/assessment/attempts'),
+  get: (id: string) => api.get<{ data: PlacementAttempt }>(`/v1/assessment/attempts/${encodeURIComponent(id)}`),
+};

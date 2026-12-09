@@ -598,6 +598,24 @@ Sample data: `php artisan db:seed --class=AssessmentQuestionSeeder` (18 publishe
 
 ---
 
+### IMPLEMENTED — Placement test for newcomers (ASM-02)
+- **Owner**: `TEAM_MEMBER_B`
+
+| Method | Path | Auth | Notes |
+|--------|------|------|-------|
+| `GET` | `/api/v1/assessment/tracks` | Public | Per track: published `counts` per level, `ready` (≥ 2 per level), `question_count`. `meta.pass_rate` = 0.6. |
+| `GET` | `/api/v1/assessment/tracks/{track}/questions` | Signed in | Up to 4 random published questions per level, easiest first, **without** correct answers. `422` if the track is not ready. Throttle 30/min. |
+| `POST` | `/api/v1/assessment/attempts` | Signed in | `{ "track": "...", "answers": [{ "question_id": "uuid", "option_id": "uuid|null" }] }` → graded attempt, `201`. Throttle 20/min. |
+| `GET` | `/api/v1/assessment/attempts` | Signed in | Caller's last 20 attempts (summary). |
+| `GET` | `/api/v1/assessment/attempts/{attempt}` | Owner | Full result; another user's attempt answers `404`. |
+
+Placement is rule based: a level is passed at ≥ 60 % correct. Passing beginner places the user at
+intermediate; passing beginner and intermediate places them at advanced. `results.recommended_template`
+is the frontend roadmap template id (`<track>-foundation|intermediate|senior`).
+- **Tests**: `tests/Feature/Content/PlacementTestTest.php`
+
+---
+
 ## 6. Learning / Engagement
 
 **Common authentication**: all routes below use `auth:sanctum` Bearer tokens. Owner of the parent roadmap or an Admin may access. Token issuance/login is implemented by Identity/Auth AUTH-01; Learning tests use Sanctum test authentication and a real token regression test.

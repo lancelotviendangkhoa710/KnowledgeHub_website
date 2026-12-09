@@ -1,0 +1,189 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AssessmentTrack, firstError, LEVEL_LABELS, PlacementAttempt, placementClient, PlacementQuestion, PlacementTrack, TRACK_LABELS,
+} from '@/lib/assessmentClient';
+import { getAccessToken } from '@/lib/authToken';
+import s from './placement.module.css';
+
+const LETTERS = 'ABCDEF';
+
+function shortDate(value: string): string {
+  return new Date(value).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
+}
+
+/**
+ * ASM-02: kiểm tra đầu vào. Chọn hướng nghề → làm bài (câu dễ trước) → nộp → trang kết quả.
+ * Chấm theo quy tắc ở server: đạt 60% một mức thì được xếp lên mức tiếp theo.
+ */
+export default function PlacementPage() {
+  const router = useRouter();
+  const [signedIn, setSignedIn] = useState(false);
+  const [tracks, setTracks] = useState<PlacementTrack[] | null>(null);
+  const [history, setHistory] = useState<PlacementAttempt[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  const [track, setTrack] = useState<AssessmentTrack | null>(null);
+  const [questions, setQuestions] = useState<PlacementQuestion[]>([]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<'choose' | 'loading' | 'quiz' | 'sending'>('choose');
+  const [error, setError] = useState<string | null>(null);
+  const [confirmMissing, setConfirmMissing] = useState(false);
+
+  useEffect(() => {
+    const hasSession = Boolean(getAccessToken());
+    setSignedIn(hasSession);
+    placementClient.tracks().then((result) => setTracks(result.data)).catch(() => setLoadError(true));
+    if (hasSession) placementClient.history().then((result) => setHistory(result.data)).catch(() => setHistory([]));
+  }, []);
+
+  async function start(key: AssessmentTrack) {
+    if (!signedIn) {
+      router.push('/login?redirect=%2Fplacement');
+      return;
+    }
+    setTrack(key);
+    setPhase('loading');
+    setError(null);
+    try {
+      const result = await placementClient.questions(key);
+      setQuestions(result.data);
+      setAnswers({});
+      setIndex(0);
+      setPhase('quiz');
+    } catch (failure) {
+      setError(firstError(failure, 'Không tải được bài kiểm tra. Vui lòng thử lại.'));
+      setPhase('choose');
+    }
+  }
+
+  async function submit(force = false) {
+    if (!track) return;
+    const missing = questions.filter((question) => !answers[question.id]).length;
+    if (missing > 0 && !force) { setConfirmMissing(true); return; }
+    setConfirmMissing(false);
+    setPhase('sending');
+    setError(null);
+    try {
+      const result = await placementClient.submit(track, questions.map((question) => ({ question_id: question.id, option_id: answers[question.id] ?? null })));
+      router.push(`/placement/${result.data.id}`);
+    } catch (failure) {
+      setError(firstError(failure, 'Không nộp được bài. Vui lòng thử lại.'));
+      setPhase('quiz');
+    }
+  }
+
+  const answered = useMemo(() => questions.filter((question) => answers[question.id]).length, [questions, answers]);
+
+  if (phase === 'quiz' || phase === 'sending') {
+    const question = questions[index];
+    const last = index === questions.length - 1;
+    return (
+      <div className={s.wrap}>
+        <div className={s.quizTop}>
+          <span><b>{track ? TRACK_LABELS[track] : ''}</b> · Câu {index + 1}/{questions.length}</span>
+          <span>Đã trả lời {answered}/{questions.length}</span>
+        </div>
+        <div className={s.bar} role="progressbar" aria-label="Tiến độ làm bài" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered}>
+          <i style={{ width: `${(answered / Math.max(1, questions.length)) * 100}%` }} />
+        </div>
+        <section className={s.card} aria-labelledby="q-title">
+          <div className={s.qMeta}>
+            <span className={`${s.pill} ${s[`lv_${question.level}`]}`}>{LEVEL_LABELS[question.level]}</span>
+            <span className={s.pill}>{question.skill}</span>
+          </div>
+          <p id="q-title" className={s.prompt}>{question.prompt}</p>
+          <fieldset className={s.choices}>
+            <legend className="kh-sr-only" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Chọn một đáp án</legend>
+            {question.options.map((option, i) => (
+              <label key={option.id} className={s.choice}>
+                <input type="radio" name={`q-${question.id}`} value={option.id} checked={answers[question.id] === option.id}
+                  onChange={() => setAnswers((current) => ({ ...current, [question.id]: option.id }))} />
+                <i aria-hidden="true">{LETTERS[i]}</i>
+                <span>{option.body}</span>
+              </label>
+            ))}
+          </fieldset>
+          {error && <p className={s.error} role="alert" style={{ marginTop: 12 }}>{error}</p>}
+          {confirmMissing && (
+            <div className={s.state} role="alert" style={{ marginTop: 16, padding: 16, textAlign: 'left' }}>
+              <p>Còn {questions.length - answered} câu chưa trả lời. Câu bỏ trống được tính là sai.</p>
+              <div className={s.nav} style={{ marginTop: 10, justifyContent: 'flex-start' }}>
+                <button type="button" className={`${s.btn} ${s.ghost}`} onClick={() => { setConfirmMissing(false); setIndex(questions.findIndex((q) => !answers[q.id])); }}>Làm tiếp câu còn thiếu</button>
+                <button type="button" className={s.btn} onClick={() => void submit(true)}>Vẫn nộp bài</button>
+              </div>
+            </div>
+          )}
+          <div className={s.nav}>
+            <button type="button" className={`${s.btn} ${s.ghost}`} onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>Câu trước</button>
+            {last ? (
+              <button type="button" className={s.btn} onClick={() => void submit()} disabled={phase === 'sending'}>{phase === 'sending' ? 'Đang chấm…' : 'Nộp bài'}</button>
+            ) : (
+              <button type="button" className={s.btn} onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}>Câu tiếp</button>
+            )}
+          </div>
+          <nav className={s.dots} aria-label="Chuyển nhanh tới câu">
+            {questions.map((item, i) => (
+              <button key={item.id} type="button" onClick={() => setIndex(i)} aria-label={`Câu ${i + 1}${answers[item.id] ? ', đã trả lời' : ''}`}
+                aria-current={i === index ? 'step' : undefined}
+                className={`${s.dot} ${answers[item.id] ? s.dotDone : ''} ${i === index ? s.dotNow : ''}`}>{i + 1}</button>
+            ))}
+          </nav>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className={s.wrap}>
+      <nav className={s.crumbs} aria-label="Đường dẫn"><Link href="/courses">Khóa học</Link><span aria-hidden="true">/</span><span>Kiểm tra đầu vào</span></nav>
+      <header className={s.head}>
+        <p className={s.kicker}>Dành cho người mới</p>
+        <h1>Kiểm tra đầu vào</h1>
+        <p>Trả lời vài câu trắc nghiệm từ dễ đến khó để biết bạn nên bắt đầu ở mức nào, kỹ năng nào còn yếu và lộ trình mẫu phù hợp.</p>
+      </header>
+      <div className={s.steps}>
+        <div className={s.step}><b>Chọn hướng nghề</b>Data Engineer hoặc Software Engineer.</div>
+        <div className={s.step}><b>Làm khoảng 12 câu</b>Mất chừng 10 phút, không giới hạn thời gian.</div>
+        <div className={s.step}><b>Nhận kết quả</b>Trình độ, kỹ năng cần ôn và lộ trình gợi ý.</div>
+      </div>
+
+      <h2 className={s.h2}>Bạn muốn theo hướng nào?</h2>
+      {error && <p className={s.error} role="alert">{error}</p>}
+      {loadError ? (
+        <div className={s.state} role="alert"><h2>Không tải được bài kiểm tra</h2><p>Kiểm tra kết nối rồi tải lại trang.</p></div>
+      ) : !tracks ? (
+        <p role="status">Đang tải…</p>
+      ) : (
+        <div className={s.tracks}>
+          {tracks.map((item) => (
+            <button key={item.key} type="button" className={s.track} disabled={!item.ready || phase === 'loading'} onClick={() => void start(item.key)}>
+              <strong>{item.label}</strong>
+              <span>{item.ready ? `${item.question_count} câu · Cơ bản, Trung cấp, Nâng cao` : 'Đang soạn thêm câu hỏi, chưa mở'}</span>
+              {item.ready && <span className={s.trackGo}>{phase === 'loading' && track === item.key ? 'Đang chuẩn bị…' : signedIn ? 'Bắt đầu →' : 'Đăng nhập để bắt đầu →'}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {history.length > 0 && (
+        <>
+          <h2 className={s.h2}>Các lần làm trước</h2>
+          <ul className={s.history}>
+            {history.map((attempt) => (
+              <li key={attempt.id}>
+                <Link href={`/placement/${attempt.id}`}>
+                  <span><b>{TRACK_LABELS[attempt.track]}</b> · {LEVEL_LABELS[attempt.level]} · {attempt.score}%</span>
+                  <span>{shortDate(attempt.created_at)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
