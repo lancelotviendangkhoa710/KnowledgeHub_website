@@ -21,23 +21,31 @@ const PLACED_TEXT: Record<AssessmentLevel, string> = {
 export default function PlacementResultPage() {
   const params = useParams<{ id: string }>();
   const [attempt, setAttempt] = useState<PlacementAttempt | null>(null);
-  const [missing, setMissing] = useState(false);
+  const [failure, setFailure] = useState<'missing' | 'error' | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     if (!params?.id) return;
     let active = true;
+    setFailure(null);
     placementClient.get(params.id)
       .then((result) => { if (active) setAttempt(result.data); })
-      .catch(() => { if (active) setMissing(true); });
+      .catch((error: { status?: number }) => { if (active) setFailure(error?.status === 404 || error?.status === 401 ? 'missing' : 'error'); });
     return () => { active = false; };
-  }, [params?.id]);
+  }, [params?.id, reload]);
 
-  if (missing) {
+  if (failure) {
     return (
       <div className={s.wrap}>
         <div className={s.state} style={{ marginTop: 40 }} role="alert">
-          <h2>Không tìm thấy kết quả</h2><p>Kết quả này không tồn tại hoặc không thuộc tài khoản của bạn.</p>
-          <p style={{ marginTop: 12 }}><Link className={s.btn} href="/placement">Về trang kiểm tra</Link></p>
+          {failure === 'missing'
+            ? <><h2>Không tìm thấy kết quả</h2><p>Kết quả này không tồn tại hoặc không thuộc tài khoản của bạn.</p></>
+            : <><h2>Không tải được kết quả</h2><p>Kiểm tra kết nối rồi thử lại.</p></>}
+          <p style={{ marginTop: 12 }}>
+            {failure === 'error'
+              ? <button type="button" className={s.btn} onClick={() => setReload((n) => n + 1)}>Thử lại</button>
+              : <Link className={s.btn} href="/placement">Về trang kiểm tra</Link>}
+          </p>
         </div>
       </div>
     );

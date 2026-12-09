@@ -99,6 +99,32 @@ class PlacementTestTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('answers');
     }
 
+    public function test_every_issued_level_must_be_answered(): void
+    {
+        $ids = $this->seedTrack('data-engineer', 2);
+        Sanctum::actingAs($this->createUserWithRole('user'));
+
+        $onlyEasy = [['question_id' => $ids['beginner'][0]['id'], 'option_id' => $ids['beginner'][0]['correct']]];
+        $this->postJson('/api/v1/assessment/attempts', ['track' => 'data-engineer', 'answers' => $onlyEasy])
+            ->assertUnprocessable()->assertJsonValidationErrors('answers');
+
+        unset($ids['advanced']);
+        $this->submit($ids, ['beginner', 'intermediate'])->assertUnprocessable()->assertJsonValidationErrors('answers');
+        $this->assertDatabaseCount('assessment_attempts', 0);
+    }
+
+    public function test_an_option_replaced_during_the_test_is_rejected(): void
+    {
+        $ids = $this->seedTrack('data-engineer', 2);
+        Sanctum::actingAs($this->createUserWithRole('user'));
+
+        $stale = $ids['beginner'][0]['correct'];
+        DB::table('assessment_options')->where('id', $stale)->update(['id' => (string) Str::uuid()]);
+
+        $this->submit($ids, ['beginner'])->assertUnprocessable()->assertJsonValidationErrors('answers');
+        $this->assertDatabaseCount('assessment_attempts', 0);
+    }
+
     public function test_attempts_are_private(): void
     {
         $ids = $this->seedTrack('data-engineer', 2);

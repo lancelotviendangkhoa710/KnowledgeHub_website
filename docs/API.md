@@ -604,8 +604,8 @@ Sample data: `php artisan db:seed --class=AssessmentQuestionSeeder` (18 publishe
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
 | `GET` | `/api/v1/assessment/tracks` | Public | Per track: published `counts` per level, `ready` (≥ 2 per level), `question_count`. `meta.pass_rate` = 0.6. |
-| `GET` | `/api/v1/assessment/tracks/{track}/questions` | Signed in | Up to 4 random published questions per level, easiest first, **without** correct answers. `422` if the track is not ready. Throttle 30/min. |
-| `POST` | `/api/v1/assessment/attempts` | Signed in | `{ "track": "...", "answers": [{ "question_id": "uuid", "option_id": "uuid|null" }] }` → graded attempt, `201`. Throttle 20/min. |
+| `GET` | `/api/v1/assessment/tracks/{track}/questions` | Signed in | Up to 4 random published questions per level, easiest first, **without** correct answers; options come in random order. `422` if the track is not ready. Throttle 30/min. |
+| `POST` | `/api/v1/assessment/attempts` | Signed in | `{ "track": "...", "answers": [{ "question_id": "uuid", "option_id": "uuid\|null" }] }` → graded attempt, `201`. Every level must have as many answers as the questions endpoint hands out (unanswered = `option_id` null, counted wrong); otherwise, or if a question or option changed meanwhile, `422`. Throttle 20/min. |
 | `GET` | `/api/v1/assessment/attempts` | Signed in | Caller's last 20 attempts (summary). |
 | `GET` | `/api/v1/assessment/attempts/{attempt}` | Owner | Full result; another user's attempt answers `404`. |
 

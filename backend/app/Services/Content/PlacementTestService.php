@@ -78,7 +78,8 @@ class PlacementTestService
                     'skill' => $question->skill,
                     'level' => $question->level,
                     'prompt' => $question->prompt,
-                    'options' => $question->options->map(fn ($option) => ['id' => $option->id, 'body' => $option->body])->values()->all(),
+                    // Authors usually write the right answer first; shuffle so position gives nothing away.
+                    'options' => $question->options->shuffle()->map(fn ($option) => ['id' => $option->id, 'body' => $option->body])->values()->all(),
                 ];
             }
         }
@@ -104,6 +105,22 @@ class PlacementTestService
 
         if ($questions->count() !== $chosen->count()) {
             throw ValidationException::withMessages(['answers' => 'Bài làm có câu hỏi không còn trong bài kiểm tra. Hãy làm lại bài mới.']);
+        }
+
+        // The issued set is not stored, so require as many answers per level as questions() hands out:
+        // otherwise a client could drop the hard questions and still be placed high.
+        $published = $this->publishedCounts($track);
+        foreach (AssessmentQuestion::LEVELS as $level) {
+            if ($questions->where('level', $level)->count() !== min($published[$level], self::PER_LEVEL)) {
+                throw ValidationException::withMessages(['answers' => 'Bài làm thiếu câu hỏi hoặc bài kiểm tra vừa thay đổi. Hãy làm lại bài mới.']);
+            }
+        }
+
+        foreach ($questions as $question) {
+            $optionId = $chosen[$question->id];
+            if ($optionId !== null && ! $question->options->contains('id', $optionId)) {
+                throw ValidationException::withMessages(['answers' => 'Một câu hỏi vừa được sửa trong lúc bạn làm bài. Hãy làm lại bài mới.']);
+            }
         }
 
         $review = [];
@@ -182,6 +199,19 @@ class PlacementTestService
             ->orderBy('id')
             ->limit(20)
             ->get(['id', 'track', 'level', 'score', 'correct_count', 'question_count', 'created_at']);
+    }
+
+    /** @return array<string, int> published questions per level for one track */
+    private function publishedCounts(string $track): array
+    {
+        $counts = AssessmentQuestion::query()
+            ->where('track', $track)
+            ->where('status', AssessmentQuestion::STATUS_PUBLISHED)
+            ->selectRaw('level, count(*) as total')
+            ->groupBy('level')
+            ->pluck('total', 'level');
+
+        return collect(AssessmentQuestion::LEVELS)->mapWithKeys(fn (string $level) => [$level => (int) ($counts[$level] ?? 0)])->all();
     }
 
     private function ensureReady(string $track): void

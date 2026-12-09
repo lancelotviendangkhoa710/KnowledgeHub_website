@@ -24,6 +24,7 @@ export default function PlacementPage() {
   const [signedIn, setSignedIn] = useState(false);
   const [tracks, setTracks] = useState<PlacementTrack[] | null>(null);
   const [history, setHistory] = useState<PlacementAttempt[]>([]);
+  const [historyError, setHistoryError] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [track, setTrack] = useState<AssessmentTrack | null>(null);
   const [questions, setQuestions] = useState<PlacementQuestion[]>([]);
@@ -33,11 +34,16 @@ export default function PlacementPage() {
   const [error, setError] = useState<string | null>(null);
   const [confirmMissing, setConfirmMissing] = useState(false);
 
+  function loadHistory() {
+    setHistoryError(false);
+    placementClient.history().then((result) => setHistory(result.data)).catch(() => setHistoryError(true));
+  }
+
   useEffect(() => {
     const hasSession = Boolean(getAccessToken());
     setSignedIn(hasSession);
     placementClient.tracks().then((result) => setTracks(result.data)).catch(() => setLoadError(true));
-    if (hasSession) placementClient.history().then((result) => setHistory(result.data)).catch(() => setHistory([]));
+    if (hasSession) loadHistory();
   }, []);
 
   async function start(key: AssessmentTrack) {
@@ -112,7 +118,11 @@ export default function PlacementPage() {
             <div className={s.state} role="alert" style={{ marginTop: 16, padding: 16, textAlign: 'left' }}>
               <p>Còn {questions.length - answered} câu chưa trả lời. Câu bỏ trống được tính là sai.</p>
               <div className={s.nav} style={{ marginTop: 10, justifyContent: 'flex-start' }}>
-                <button type="button" className={`${s.btn} ${s.ghost}`} onClick={() => { setConfirmMissing(false); setIndex(questions.findIndex((q) => !answers[q.id])); }}>Làm tiếp câu còn thiếu</button>
+                <button type="button" className={`${s.btn} ${s.ghost}`} onClick={() => {
+                  setConfirmMissing(false);
+                  const next = questions.findIndex((q) => !answers[q.id]);
+                  if (next >= 0) setIndex(next);
+                }}>Làm tiếp câu còn thiếu</button>
                 <button type="button" className={s.btn} onClick={() => void submit(true)}>Vẫn nộp bài</button>
               </div>
             </div>
@@ -169,7 +179,16 @@ export default function PlacementPage() {
         </div>
       )}
 
-      {history.length > 0 && (
+      {historyError && (
+        <>
+          <h2 className={s.h2}>Các lần làm trước</h2>
+          <div className={s.state} role="alert">
+            <p>Không tải được các lần làm trước.</p>
+            <button type="button" className={`${s.btn} ${s.ghost}`} onClick={loadHistory}>Thử lại</button>
+          </div>
+        </>
+      )}
+      {!historyError && history.length > 0 && (
         <>
           <h2 className={s.h2}>Các lần làm trước</h2>
           <ul className={s.history}>
