@@ -30,7 +30,12 @@ export default function QuestionBankPage() {
   const [track, setTrack] = useState('');
   const [state, setState] = useState('');
   const [query, setQuery] = useState('');
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(() => new Set());
+  const markBusy = (id: string, on: boolean) => setBusyIds((current) => {
+    const next = new Set(current);
+    if (on) next.add(id); else next.delete(id);
+    return next;
+  });
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [deleting, setDeleting] = useState<AssessmentQuestion | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -65,7 +70,7 @@ export default function QuestionBankPage() {
   }
 
   async function change(question: AssessmentQuestion, action: 'publish' | 'archive') {
-    setBusyId(question.id);
+    markBusy(question.id, true);
     setNotice(null);
     try {
       const result = await questionBankClient[action](question.id);
@@ -74,23 +79,24 @@ export default function QuestionBankPage() {
     } catch (error) {
       setNotice({ text: firstError(error, 'Không cập nhật được câu hỏi. Vui lòng thử lại.'), error: true });
     } finally {
-      setBusyId(null);
+      markBusy(question.id, false);
     }
   }
 
   async function confirmDelete() {
     if (!deleting) return;
-    setBusyId(deleting.id);
+    const target = deleting;
+    markBusy(target.id, true);
     setDeleteError(null);
     try {
-      await questionBankClient.remove(deleting.id);
-      setQuestions((list) => list.filter((question) => question.id !== deleting.id));
+      await questionBankClient.remove(target.id);
+      setQuestions((list) => list.filter((question) => question.id !== target.id));
       setDeleting(null);
       setNotice({ text: 'Đã xóa câu hỏi.' });
     } catch (error) {
       setDeleteError(firstError(error, 'Không xóa được câu hỏi.'));
     } finally {
-      setBusyId(null);
+      markBusy(target.id, false);
     }
   }
 
@@ -186,7 +192,7 @@ export default function QuestionBankPage() {
       ) : (
         <ul className={s.list} aria-label="Danh sách câu hỏi">
           {shown.map((question) => {
-            const busy = busyId === question.id;
+            const busy = busyIds.has(question.id);
             return (
               <li key={question.id} className={s.card}>
                 <div>
@@ -223,7 +229,7 @@ export default function QuestionBankPage() {
       )}
 
       {deleting && (
-        <ConfirmDialog title="Xóa câu hỏi?" confirmLabel="Xóa" tone="danger" busy={busyId === deleting.id} error={deleteError}
+        <ConfirmDialog title="Xóa câu hỏi?" confirmLabel="Xóa" tone="danger" busy={busyIds.has(deleting.id)} error={deleteError}
           onConfirm={() => void confirmDelete()} onCancel={() => setDeleting(null)}>
           Câu hỏi và các đáp án sẽ bị xóa vĩnh viễn. Nếu chỉ muốn ngừng dùng, hãy chọn Lưu trữ.
         </ConfirmDialog>

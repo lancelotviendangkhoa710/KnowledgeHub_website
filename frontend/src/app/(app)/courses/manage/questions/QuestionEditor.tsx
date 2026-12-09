@@ -46,6 +46,8 @@ export default function QuestionEditor({ question }: { question?: AssessmentQues
   const [form, setForm] = useState<QuestionInput>(() => (question ? fromQuestion(question) : blank()));
   const [busy, setBusy] = useState<'save' | 'publish' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Set once create succeeds, so a retry after a failed publish updates that draft instead of creating another.
+  const [savedId, setSavedId] = useState<string | null>(question?.id ?? null);
   const groupName = useId();
 
   const set = <K extends keyof QuestionInput>(key: K, value: QuestionInput[K]) => setForm((current) => ({ ...current, [key]: value }));
@@ -68,7 +70,8 @@ export default function QuestionEditor({ question }: { question?: AssessmentQues
     setBusy(publish ? 'publish' : 'save');
     setError(null);
     try {
-      const saved = question ? await questionBankClient.update(question.id, form) : await questionBankClient.create(form);
+      const saved = savedId ? await questionBankClient.update(savedId, form) : await questionBankClient.create(form);
+      setSavedId(saved.data.id);
       if (publish && saved.data.status !== 'published') await questionBankClient.publish(saved.data.id);
       router.push('/courses/manage/questions');
     } catch (failure) {

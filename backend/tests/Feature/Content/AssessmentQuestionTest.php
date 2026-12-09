@@ -51,6 +51,9 @@ class AssessmentQuestionTest extends TestCase
 
         $this->postJson('/api/v1/assessment/questions', $this->payload(['track' => 'chef', 'level' => 'expert']))
             ->assertUnprocessable()->assertJsonValidationErrors(['track', 'level']);
+
+        $arrayBody = $this->payload(['options' => [['body' => ['A'], 'is_correct' => true], ['body' => 'B', 'is_correct' => false]]]);
+        $this->postJson('/api/v1/assessment/questions', $arrayBody)->assertUnprocessable()->assertJsonValidationErrors('options.0.body');
     }
 
     public function test_contributor_only_sees_and_changes_own_questions_admin_sees_all(): void

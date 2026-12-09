@@ -36,7 +36,8 @@ class SaveAssessmentQuestionRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             $options = $this->input('options');
-            if (! is_array($options)) {
+            // Malformed options (e.g. an array body) already failed the base rules; casting them would 500.
+            if (! is_array($options) || $validator->errors()->has('options.*')) {
                 return;
             }
             $correct = count(array_filter($options, fn ($option) => is_array($option) && filter_var($option['is_correct'] ?? false, FILTER_VALIDATE_BOOLEAN)));
