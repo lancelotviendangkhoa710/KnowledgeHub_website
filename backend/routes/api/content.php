@@ -11,6 +11,7 @@ use App\Http\Controllers\Content\ArticleController;
 use App\Http\Controllers\Content\AssessmentQuestionController;
 use App\Http\Controllers\Content\BookmarkController;
 use App\Http\Controllers\Content\CategoryController;
+use App\Http\Controllers\Content\PlacementTestController;
 use App\Http\Controllers\Content\TagController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,9 @@ Route::prefix('v1')->group(function () {
     Route::get('articles/{slugOrId}', [ArticleController::class, 'show']);
     Route::get('articles/{article}/versions', [ArticleController::class, 'versions']);
     Route::get('versions/{versionId}/attachments', [ArticleAttachmentController::class, 'index']);
+
+    // ASM-02: placement test tracks and how many questions each level has (public)
+    Route::get('assessment/tracks', [PlacementTestController::class, 'tracks']);
 
     // ── Authenticated Content Endpoints ────────────────────────────────────
     Route::middleware('auth:sanctum')->group(function () {
@@ -60,6 +64,14 @@ Route::prefix('v1')->group(function () {
         Route::post('assessment/questions/{question}/publish', [AssessmentQuestionController::class, 'publish'])->whereUuid('question');
         Route::post('assessment/questions/{question}/archive', [AssessmentQuestionController::class, 'archive'])->whereUuid('question');
         Route::delete('assessment/questions/{question}', [AssessmentQuestionController::class, 'destroy'])->whereUuid('question');
+
+        // ASM-02: take the placement test (any signed-in user), see own results
+        Route::get('assessment/tracks/{track}/questions', [PlacementTestController::class, 'questions'])
+            ->middleware('throttle:30,1,placement-questions');
+        Route::post('assessment/attempts', [PlacementTestController::class, 'store'])
+            ->middleware('throttle:20,1,placement-attempts');
+        Route::get('assessment/attempts', [PlacementTestController::class, 'index']);
+        Route::get('assessment/attempts/{attempt}', [PlacementTestController::class, 'show'])->whereUuid('attempt');
     });
 });
 

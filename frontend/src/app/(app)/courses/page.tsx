@@ -21,6 +21,7 @@ import { popularTagNames } from '@/lib/courseDisplay';
 import GhostWord from '@/components/ui/GhostWord';
 import CourseGridSkeleton from './CourseGridSkeleton';
 import s from './courses.module.css';
+import PlacementBanner from '../placement/PlacementBanner';
 
 /** Page size requested from `GET /api/v1/articles` (matches the backend default). */
 const COURSES_PER_PAGE = 15;
@@ -396,6 +397,7 @@ function CoursesCatalog() {
       </section>
 
       <div className={s.wrap}>
+        <PlacementBanner />
         <div className={s.filters} role="group" aria-label="Lọc theo lĩnh vực">
           <button type="button" className={s.chip} onClick={() => selectCategory('all')} aria-pressed={selectedCategory === 'all'}>
             Tất cả{allTotal !== null ? <> <span>({allTotal})</span></> : null}

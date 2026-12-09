@@ -72,6 +72,7 @@ For the approved Contributor playlist agent, one verified public YouTube playlis
 | `article_attachments` | S3 file metadata per version. |
 | `assessment_questions` | ASM-01: placement-test question per track (`data-engineer`, `software-engineer`), skill and level (beginner/intermediate/advanced). Lifecycle draft/published/archived; author = contributor. RLS enabled. |
 | `assessment_options` | ASM-01: answer choices of a question, ordered by `position`; exactly one `is_correct` (enforced by the API). RLS enabled. |
+| `assessment_attempts` | ASM-02: one graded placement test of a user: track, placed level, score, and a `results` JSONB snapshot (per level, per skill, reviewed answers, recommended roadmap template). Owner-only. RLS enabled. |
 
 > `article_reviews` table from the old review workflow has been removed conceptually.
 > No Reviewer role, no editorial submission pipeline.
@@ -276,6 +277,7 @@ Planned: full-text search, pgvector, article analytics, notifications, audit log
 | 20 | 2026-12-05-000001 | Add `users.has_password` and backfill Google-only accounts (AUTH-09) |
 | 21 | 2026-12-05-000002 | `article_completions` (ACT-DB-01: course completion feeding learning activity) |
 | 22 | 2026-12-09-000001 | `assessment_questions`, `assessment_options` (ASM-01 placement-test question bank) |
+| 23 | 2026-12-09-000002 | `assessment_attempts` (ASM-02 placement test results) |
 
 > `article_reviews` table exists in migration 000006 (old model). It will be dropped in a future
 > migration once the team approves the schema cleanup task. Until then it is dormant — no application
