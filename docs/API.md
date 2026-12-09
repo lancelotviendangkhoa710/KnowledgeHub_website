@@ -568,6 +568,36 @@ filters, pagination, token revocation, strict payload).
 
 ---
 
+### IMPLEMENTED — Placement-test question bank (ASM-01)
+- **Owner**: `TEAM_MEMBER_B`
+- **Authentication**: Contributor (own questions) or Admin (all). A plain user gets `403`; another contributor's question answers `404`.
+
+| Method | Path | Notes |
+|--------|------|-------|
+| `GET` | `/api/v1/assessment/questions?track=&status=&level=&q=` | Newest first, with `options` and `author`; `meta.tracks`, `meta.levels`. |
+| `POST` | `/api/v1/assessment/questions` | Creates a **draft**. `201`. |
+| `GET` | `/api/v1/assessment/questions/{question}` | One question. |
+| `PUT` | `/api/v1/assessment/questions/{question}` | Replaces fields and the whole option list. |
+| `POST` | `/api/v1/assessment/questions/{question}/publish` | Status `published`; first `published_at` kept. |
+| `POST` | `/api/v1/assessment/questions/{question}/archive` | Status `archived` (no longer used by the test). |
+| `DELETE` | `/api/v1/assessment/questions/{question}` | `204`; options cascade. |
+
+```json
+{
+  "track": "data-engineer",
+  "skill": "SQL",
+  "level": "beginner",
+  "prompt": "Câu lệnh nào đếm số đơn theo khách hàng?",
+  "explanation": "GROUP BY gom nhóm.",
+  "options": [{ "body": "GROUP BY customer_id", "is_correct": true }, { "body": "ORDER BY customer_id", "is_correct": false }]
+}
+```
+`options`: 2–6 items, unique bodies, exactly one `is_correct`. `422` otherwise.
+Sample data: `php artisan db:seed --class=AssessmentQuestionSeeder` (18 published questions).
+- **Tests**: `tests/Feature/Content/AssessmentQuestionTest.php`
+
+---
+
 ## 6. Learning / Engagement
 
 **Common authentication**: all routes below use `auth:sanctum` Bearer tokens. Owner of the parent roadmap or an Admin may access. Token issuance/login is implemented by Identity/Auth AUTH-01; Learning tests use Sanctum test authentication and a real token regression test.
