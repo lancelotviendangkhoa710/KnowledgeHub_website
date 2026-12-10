@@ -616,6 +616,24 @@ is the frontend roadmap template id (`<track>-foundation|intermediate|senior`).
 
 ---
 
+### IMPLEMENTED — Career orientation quiz (CAR-01)
+- **Owner**: `TEAM_MEMBER_B`
+- **Authentication**: Public. Nothing is stored; no database table.
+
+| Method | Path | Notes |
+|--------|------|-------|
+| `GET` | `/api/v1/career/meta` | Majors (`key`, `label`, `group`) and counts (careers, questions, `max_questions`). |
+| `POST` | `/api/v1/career/step` | `{ "major": "httt", "answers": [{ "question_id": "q4", "option": 0 }] }`; `option: null` = "Mình chưa rõ". No throttle (guests share the proxy IP; the step only reads a JSON file). |
+
+Both endpoints use the usual envelope `{ status, message, data }`. For `step`, `data` is either `{ done: false, answered, max_questions, question: { id, group, prompt, hint, options: [{ index, text }] } }`
+(no scores are sent) or `{ done: true, answered, unsure_count, result: { careers: [3 × { key, label, field, description, percent, placement_track }], reasons, major_matches } }`.
+Data: `backend/resources/data/career-orientation.json` (27 careers, 13 majors, 23 questions, each option with points per career).
+Next question = the unasked one whose options separate the two leading careers most; two "not sure" in a row bring an easy question;
+stop at 16 questions, or from 9 on when the leader is 10 percentage points ahead.
+- **Tests**: `tests/Feature/Content/CareerOrientationTest.php`
+
+---
+
 ## 6. Learning / Engagement
 
 **Common authentication**: all routes below use `auth:sanctum` Bearer tokens. Owner of the parent roadmap or an Admin may access. Token issuance/login is implemented by Identity/Auth AUTH-01; Learning tests use Sanctum test authentication and a real token regression test.

@@ -48,13 +48,22 @@ export default function PlacementPage() {
   useEffect(() => {
     const hasSession = Boolean(getAccessToken());
     setSignedIn(hasSession);
-    placementClient.tracks().then((result) => setTracks(result.data)).catch(() => setLoadError(true));
+    // CAR-01: trang hướng nghiệp mở /placement?track=... để vào thẳng bài của nghề được gợi ý.
+    const wanted = new URLSearchParams(window.location.search).get('track');
+    const suggested = wanted && Object.prototype.hasOwnProperty.call(TRACK_LABELS, wanted) ? (wanted as AssessmentTrack) : null;
+    placementClient.tracks()
+      .then((result) => {
+        setTracks(result.data);
+        if (suggested && hasSession && result.data.some((item) => item.key === suggested && item.ready)) void start(suggested);
+      })
+      .catch(() => setLoadError(true));
     if (hasSession) loadHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy một lần khi mở trang
   }, []);
 
   async function start(key: AssessmentTrack) {
-    if (!signedIn) {
-      router.push('/login?redirect=%2Fplacement');
+    if (!getAccessToken()) {
+      router.push(`/login?redirect=${encodeURIComponent(`/placement?track=${key}`)}`);
       return;
     }
     setTrack(key);
@@ -170,6 +179,7 @@ export default function PlacementPage() {
         <p className={s.kicker}>Dành cho người mới</p>
         <h1>Kiểm tra đầu vào</h1>
         <p>Trả lời vài câu trắc nghiệm từ dễ đến khó để biết bạn nên bắt đầu ở mức nào, kỹ năng nào còn yếu và lộ trình mẫu phù hợp.</p>
+        <p>Chưa biết chọn nghề nào? <Link href="/career">Làm bài hướng nghiệp trước</Link>.</p>
       </header>
       <div className={s.steps}>
         <div className={s.step}><b>Chọn hướng nghề</b>Data Engineer hoặc Software Engineer.</div>

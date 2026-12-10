@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "rules": {"max_questions": 16, "min_questions": 9, "stop_margin": 10, "unsure_run_for_easy": 2},
+  "careers": [
+    {"key": "de", "label": "Data Engineer", "field": "it", "description": "Xây hệ thống thu thập, làm sạch và lưu trữ dữ liệu.", "placement_track": "data-engineer"},
+    {"key": "da", "label": "Data Analyst", "field": "it", "description": "Phân tích số liệu và trình bày insight cho người ra quyết định.", "placement_track": null},
+    {"key": "se", "label": "Software Engineer", "field": "it", "description": "Thiết kế và xây dựng phần mềm, API, hệ thống phía sau.", "placement_track": "software-engineer"},
+    {"key": "fe", "label": "Frontend Developer", "field": "it", "description": "Làm giao diện web mà người dùng nhìn thấy và tương tác.", "placement_track": null},
+    {"key": "qa", "label": "QA / Tester", "field": "it", "description": "Tìm lỗi, viết kịch bản kiểm thử, giữ chất lượng sản phẩm.", "placement_track": null},
+    {"key": "ops", "label": "DevOps / Cloud", "field": "it", "description": "Vận hành máy chủ, tự động hóa triển khai, giữ hệ thống luôn chạy.", "placement_track": null},
+    {"key": "sec", "label": "An toàn thông tin", "field": "it", "description": "Phát hiện lỗ hổng, bảo vệ hệ thống và dữ liệu khỏi tấn công.", "placement_track": null},
+    {"key": "ux", "label": "UI/UX Designer", "field": "it", "description": "Nghiên cứu người dùng và thiết kế trải nghiệm, giao diện sản phẩm.", "placement_track": null},
+    {"key": "pm", "label": "Product Manager", "field": "it", "description": "Quyết định làm sản phẩm gì, cho ai, và điều phối các nhóm cùng làm.", "placement_track": null},
+    {"key": "ba", "label": "Business Analyst", "field": "business", "description": "Hiểu nghiệp vụ doanh nghiệp và chuyển nhu cầu thành yêu cầu rõ ràng.", "placement_track": null},
+    {"key": "mkt", "label": "Digital Marketing", "field": "business", "description": "Xây thương hiệu, chạy quảng cáo và nội dung để thu hút khách hàng.", "placement_track": null},
+    {"key": "fin", "label": "Tài chính – Kế toán", "field": "business", "description": "Quản lý dòng tiền, ngân sách, báo cáo tài chính và đầu tư.", "placement_track": null},
+    {"key": "sal", "label": "Kinh doanh / Sales", "field": "business", "description": "Tìm khách hàng, tư vấn, thương lượng và chốt hợp đồng.", "placement_track": null},
+    {"key": "hr", "label": "Nhân sự (HR)", "field": "business", "description": "Tuyển dụng, đào tạo và chăm lo môi trường làm việc cho mọi người.", "placement_track": null},
+    {"key": "log", "label": "Logistics – Chuỗi cung ứng", "field": "business", "description": "Điều phối mua hàng, kho bãi và vận chuyển cho trơn tru, tiết kiệm.", "placement_track": null},
+    {"key": "ai", "label": "AI / Machine Learning Engineer", "field": "it", "description": "Xây mô hình học máy để dự đoán, phân loại, gợi ý.", "placement_track": null},
+    {"key": "mob", "label": "Mobile Developer", "field": "it", "description": "Làm ứng dụng iOS, Android chạy trên điện thoại.", "placement_track": null},
+    {"key": "game", "label": "Game Developer", "field": "it", "description": "Lập trình cơ chế, đồ họa và trải nghiệm cho trò chơi.", "placement_track": null},
+    {"key": "sup", "label": "IT Support / Quản trị hệ thống", "field": "it", "description": "Cài đặt, bảo trì máy móc và mạng, hỗ trợ người dùng trong công ty.", "placement_track": null},
+    {"key": "aud", "label": "Kiểm toán", "field": "business", "description": "Kiểm tra sổ sách, chứng từ để đảm bảo báo cáo tài chính trung thực.", "placement_track": null},
+    {"key": "bank", "label": "Ngân hàng – Tín dụng", "field": "business", "description": "Thẩm định hồ sơ vay, tư vấn sản phẩm ngân hàng, quản lý rủi ro.", "placement_track": null},
+    {"key": "ecom", "label": "Thương mại điện tử", "field": "business", "description": "Vận hành gian hàng online, khuyến mãi, đơn hàng và trải nghiệm mua sắm.", "placement_track": null},
+    {"key": "pr", "label": "Truyền thông – PR / Content", "field": "business", "description": "Viết nội dung, làm việc với báo chí, xây hình ảnh thương hiệu.", "placement_track": null},
+    {"key": "proj", "label": "Quản lý dự án", "field": "business", "description": "Lập kế hoạch, tiến độ, ngân sách và điều phối đội nhóm hoàn thành dự án.", "placement_track": null},
+    {"key": "xnk", "label": "Xuất nhập khẩu", "field": "business", "description": "Làm thủ tục hải quan, chứng từ và đàm phán với đối tác nước ngoài.", "placement_track": null},
+    {"key": "cons", "label": "Tư vấn doanh nghiệp", "field": "business", "description": "Phân tích vấn đề của doanh nghiệp và đề xuất giải pháp cải thiện.", "placement_track": null},
+    {"key": "cs", "label": "Chăm sóc khách hàng", "field": "business", "description": "Giải đáp, xử lý khiếu nại và giữ chân khách hàng.", "placement_track": null}
+  ],
+  "majors": [
+    {"key": "httt", "label": "Hệ thống thông tin", "group": "Công nghệ", "boost": {"da": 1, "ba": 1, "de": 1}},
+    {"key": "khmt", "label": "Khoa học máy tính", "group": "Công nghệ", "boost": {"se": 1, "de": 1}},
+    {"key": "ktpm", "label": "Kỹ thuật phần mềm", "group": "Công nghệ", "boost": {"se": 1, "qa": 1, "fe": 1}},
+    {"key": "attt", "label": "An toàn thông tin", "group": "Công nghệ", "boost": {"sec": 2, "ops": 1}},
+    {"key": "kt", "label": "Kinh tế", "group": "Kinh tế – kinh doanh", "boost": {"fin": 1, "ba": 1, "log": 1}},
+    {"key": "qtkd", "label": "Quản trị kinh doanh", "group": "Kinh tế – kinh doanh", "boost": {"sal": 1, "hr": 1, "pm": 1, "mkt": 1}},
+    {"key": "tcnh", "label": "Tài chính – Ngân hàng / Kế toán", "group": "Kinh tế – kinh doanh", "boost": {"fin": 2}},
+    {"key": "mkt", "label": "Marketing", "group": "Kinh tế – kinh doanh", "boost": {"mkt": 2, "sal": 1}},
+    {"key": "tmdt", "label": "Thương mại điện tử", "group": "Kinh tế – kinh doanh", "boost": {"ecom": 2, "mkt": 1}},
+    {"key": "kdqt", "label": "Kinh doanh quốc tế / Logistics", "group": "Kinh tế – kinh doanh", "boost": {"xnk": 2, "log": 1}},
+    {"key": "bc", "label": "Báo chí, truyền thông, ngôn ngữ", "group": "Ngành khác", "boost": {"pr": 2, "mkt": 1}},
+    {"key": "tk", "label": "Thiết kế, mỹ thuật", "group": "Ngành khác", "boost": {"ux": 2, "game": 1}},
+    {"key": "none", "label": "Chưa đi học / ngành khác", "group": "Bắt đầu từ sở thích", "boost": {}}
+  ],
+  "questions": [
+    {"id": "q1", "group": "Sở thích công việc", "easy": false, "prompt": "Nhóm bạn vừa có dữ liệu bán hàng cả năm. Bạn muốn nhận phần việc nào?", "options": [
+      {"text": "Tìm sản phẩm bán chạy rồi trình bày cho nhóm", "scores": {"da": 2, "ba": 1, "mkt": 1}},
+      {"text": "Viết công cụ tự gom và làm sạch dữ liệu mỗi ngày", "scores": {"de": 2, "se": 1}},
+      {"text": "Làm trang web để mọi người tự xem số liệu", "scores": {"fe": 2, "da": 1}},
+      {"text": "Lên kế hoạch doanh số cho năm sau", "scores": {"sal": 2, "fin": 1}}
+    ]},
+    {"id": "q2", "group": "Sở thích công việc", "easy": false, "prompt": "Một ứng dụng vừa ra mắt bị người dùng chê. Bạn muốn làm gì đầu tiên?", "options": [
+      {"text": "Thử lại từng chức năng để tìm chính xác chỗ lỗi", "scores": {"qa": 2, "se": 1}},
+      {"text": "Thiết kế lại màn hình cho dễ dùng hơn", "scores": {"ux": 2, "fe": 1}},
+      {"text": "Xem số liệu người dùng bỏ đi ở bước nào", "scores": {"da": 2, "pm": 1}},
+      {"text": "Gọi hỏi trực tiếp vài người dùng", "scores": {"pm": 2, "ba": 1, "sal": 1}}
+    ]},
+    {"id": "q3", "group": "Sở thích công việc", "easy": false, "prompt": "Bạn thích kiểu bài tập nào nhất trên lớp?", "options": [
+      {"text": "Viết thuật toán, tối ưu cho chạy nhanh", "scores": {"se": 2, "de": 1}},
+      {"text": "Thiết kế màn hình, chọn màu, bố cục", "scores": {"ux": 2, "fe": 1}},
+      {"text": "Làm báo cáo từ bảng số liệu", "scores": {"da": 2, "fin": 1}},
+      {"text": "Phân tích tình huống kinh doanh của một công ty", "scores": {"ba": 2, "pm": 1, "mkt": 1}}
+    ]},
+    {"id": "q4", "group": "Môi trường làm việc", "easy": false, "prompt": "Bạn muốn công việc hằng ngày như thế nào?", "options": [
+      {"text": "Ngồi tập trung xây hệ thống chạy phía sau", "scores": {"de": 2, "se": 2, "ops": 1}},
+      {"text": "Gặp gỡ, trao đổi với nhiều người", "scores": {"sal": 2, "hr": 2, "ba": 1}},
+      {"text": "Làm ra thứ người khác nhìn thấy ngay", "scores": {"fe": 2, "ux": 2, "mkt": 1}},
+      {"text": "Làm việc với số liệu, giấy tờ có trật tự", "scores": {"fin": 2, "log": 1}}
+    ]},
+    {"id": "q5", "group": "Tính cách", "easy": false, "prompt": "Khi làm nhóm, bạn thường là người…", "options": [
+      {"text": "Soi kỹ chi tiết, phát hiện chỗ sai", "scores": {"qa": 2, "fin": 1, "sec": 1}},
+      {"text": "Dựng khung kỹ thuật cho cả nhóm", "scores": {"se": 2, "ops": 1}},
+      {"text": "Trình bày và thuyết phục người nghe", "scores": {"sal": 2, "mkt": 1, "pm": 1}},
+      {"text": "Kết nối mọi người, giữ tinh thần nhóm", "scores": {"hr": 2, "pm": 1}}
+    ]},
+    {"id": "q6", "group": "Sở thích công việc", "easy": false, "prompt": "Bạn thích trình bày kết quả cho người khác hay xây công cụ chạy tự động?", "options": [
+      {"text": "Trình bày kết quả, kể câu chuyện bằng số liệu", "scores": {"da": 2, "ba": 1, "de": -1}},
+      {"text": "Xây công cụ chạy tự động, ít người thấy", "scores": {"de": 2, "ops": 1, "da": -1}}
+    ]},
+    {"id": "q7", "group": "Môi trường làm việc", "easy": false, "prompt": "Hệ thống gặp sự cố lúc nửa đêm, cần người xử lý gấp. Bạn thấy sao?", "options": [
+      {"text": "Thích, xử lý sự cố khiến mình hứng thú", "scores": {"ops": 2, "sec": 2, "de": 1}},
+      {"text": "Được, nếu thỉnh thoảng thôi", "scores": {"se": 1, "qa": 1}},
+      {"text": "Không muốn, mình thích giờ giấc ổn định", "scores": {"fin": 1, "hr": 1, "ux": 1, "ops": -1}}
+    ]},
+    {"id": "q8", "group": "Sở thích công việc", "easy": false, "prompt": "Nếu làm một trang web bán hàng, bạn muốn nhận phần nào?", "options": [
+      {"text": "Giao diện: nút bấm, hiệu ứng, trải nghiệm", "scores": {"fe": 2, "ux": 1}},
+      {"text": "Máy chủ: API, database, hiệu năng", "scores": {"se": 2, "de": 1, "ops": 1}},
+      {"text": "Chạy quảng cáo để có người vào mua", "scores": {"mkt": 2, "sal": 1}},
+      {"text": "Tính giá, lãi lỗ và quản lý kho hàng", "scores": {"fin": 1, "log": 2, "ba": 1}}
+    ]},
+    {"id": "q9", "group": "Tính cách", "easy": false, "prompt": "Điều gì làm bạn hài lòng nhất sau một ngày?", "options": [
+      {"text": "Tìm ra một lỗi mà không ai thấy", "scores": {"qa": 2, "sec": 1}},
+      {"text": "Hiểu ra một quy luật từ số liệu", "scores": {"da": 2, "fin": 1}},
+      {"text": "Hoàn thành một chức năng chạy được", "scores": {"se": 2, "fe": 1}},
+      {"text": "Thuyết phục được một người đồng ý với mình", "scores": {"sal": 2, "mkt": 1}}
+    ]},
+    {"id": "q10", "group": "Sở thích công việc", "easy": false, "prompt": "Bạn hay đọc tin tức về chủ đề nào?", "options": [
+      {"text": "Công nghệ, các vụ tấn công mạng", "scores": {"sec": 2, "ops": 1}},
+      {"text": "Startup, sản phẩm mới ra mắt", "scores": {"pm": 2, "ux": 1}},
+      {"text": "Chứng khoán, kinh tế, lãi suất", "scores": {"fin": 2, "ba": 1}},
+      {"text": "Quảng cáo viral, câu chuyện thương hiệu", "scores": {"mkt": 2, "pr": 1}},
+      {"text": "Lãi suất vay, thẻ tín dụng, ví điện tử", "scores": {"bank": 2, "fin": 1}}
+    ]},
+    {"id": "q11", "group": "Sở thích công việc", "easy": false, "prompt": "Công ty mở chi nhánh mới. Bạn muốn lo phần nào?", "options": [
+      {"text": "Tuyển và đào tạo nhân viên mới", "scores": {"hr": 2}},
+      {"text": "Vận chuyển hàng và sắp xếp kho", "scores": {"log": 2}},
+      {"text": "Ngân sách và dòng tiền", "scores": {"fin": 2, "ba": 1}},
+      {"text": "Quảng bá ngày khai trương", "scores": {"mkt": 2, "sal": 1}}
+    ]},
+    {"id": "q12", "group": "Tính cách", "easy": false, "prompt": "Trước một quyết định quan trọng, bạn thường…", "options": [
+      {"text": "Phân tích số liệu thật kỹ", "scores": {"da": 1, "fin": 1, "ba": 1}},
+      {"text": "Hỏi ý kiến nhiều người", "scores": {"hr": 1, "pm": 1}},
+      {"text": "Thử nhanh rồi điều chỉnh", "scores": {"sal": 1, "mkt": 1, "pm": 1}},
+      {"text": "Lên quy trình từng bước rõ ràng", "scores": {"log": 2, "qa": 1}}
+    ]},
+    {"id": "q13", "group": "Môi trường làm việc", "easy": false, "prompt": "Bạn muốn làm việc ở đâu?", "options": [
+      {"text": "Văn phòng yên tĩnh, ít di chuyển", "scores": {"fin": 1, "de": 1, "se": 1}},
+      {"text": "Đi gặp khách hàng, di chuyển nhiều", "scores": {"sal": 2, "log": 1}},
+      {"text": "Môi trường sáng tạo, giờ giấc linh hoạt", "scores": {"ux": 2, "mkt": 1}},
+      {"text": "Nhóm sản phẩm, làm cùng nhiều phòng ban", "scores": {"pm": 2, "ba": 1}}
+    ]},
+    {"id": "q14", "group": "Sở thích công việc", "easy": false, "prompt": "Nếu chọn đề tài khóa luận, bạn chọn…", "options": [
+      {"text": "Bảo mật hệ thống", "scores": {"sec": 2}},
+      {"text": "Tối ưu chuỗi cung ứng", "scores": {"log": 2, "ba": 1}},
+      {"text": "Hành vi người tiêu dùng", "scores": {"mkt": 2, "ux": 1}},
+      {"text": "Mô hình định giá, đầu tư", "scores": {"fin": 2}},
+      {"text": "Hệ thống chạy trên nhiều máy chủ", "scores": {"ops": 2, "se": 1}}
+    ]},
+    {"id": "q15", "group": "Câu tình huống dễ", "easy": true, "prompt": "Nếu được chọn một món đồ chơi, bạn chọn…", "options": [
+      {"text": "Bộ lắp ráp mạch điện, máy móc", "scores": {"se": 1, "ops": 1}},
+      {"text": "Bộ màu vẽ, đất nặn", "scores": {"ux": 2, "fe": 1}},
+      {"text": "Trò giải đố, tìm điểm khác nhau", "scores": {"qa": 1, "da": 1, "sec": 1}},
+      {"text": "Cờ tỷ phú, trò mua bán", "scores": {"sal": 1, "fin": 1}}
+    ]},
+    {"id": "q16", "group": "Câu tình huống dễ", "easy": true, "prompt": "Bạn thường dùng điện thoại để…", "options": [
+      {"text": "Xem biểu đồ: thể thao, chứng khoán", "scores": {"da": 1, "fin": 1}},
+      {"text": "Thử app mới và để ý app nào đẹp, dễ dùng", "scores": {"ux": 1, "fe": 1}},
+      {"text": "Tìm hiểu cách app hoạt động phía sau", "scores": {"se": 1, "sec": 1}},
+      {"text": "Xem video viral, quảng cáo hay", "scores": {"mkt": 2}}
+    ]},
+    {"id": "q17", "group": "Câu tình huống dễ", "easy": true, "prompt": "Trong lớp, bạn hay được nhờ việc gì?", "options": [
+      {"text": "Giải bài khó", "scores": {"se": 1, "da": 1}},
+      {"text": "Làm slide cho đẹp", "scores": {"ux": 1, "mkt": 1}},
+      {"text": "Giữ quỹ lớp", "scores": {"fin": 2}},
+      {"text": "Tổ chức sự kiện, liên hệ mọi người", "scores": {"hr": 1, "sal": 1, "pm": 1}},
+      {"text": "Sửa máy tính, cài phần mềm cho bạn bè", "scores": {"sup": 2}}
+    ]},
+    {"id": "q18", "group": "Sở thích công việc", "easy": false, "prompt": "Bạn muốn sản phẩm mình làm ra chạy ở đâu?", "options": [
+      {"text": "Ứng dụng trên điện thoại", "scores": {"mob": 2, "fe": 1}},
+      {"text": "Một trò chơi", "scores": {"game": 2}},
+      {"text": "Mô hình AI biết dự đoán", "scores": {"ai": 2, "da": 1}},
+      {"text": "Hệ thống nội bộ cả công ty dùng", "scores": {"sup": 2, "ops": 1}}
+    ]},
+    {"id": "q19", "group": "Sở thích công việc", "easy": false, "prompt": "Môn học nào bạn thích nhất?", "options": [
+      {"text": "Toán, xác suất thống kê", "scores": {"ai": 2, "da": 1, "fin": 1}},
+      {"text": "Kế toán, thuế", "scores": {"aud": 2, "fin": 1}},
+      {"text": "Văn, viết lách", "scores": {"pr": 2, "mkt": 1}},
+      {"text": "Ngoại ngữ, thương mại quốc tế", "scores": {"xnk": 2, "log": 1}}
+    ]},
+    {"id": "q20", "group": "Tình huống", "easy": false, "prompt": "Khách phàn nàn vì đơn hàng giao trễ. Bạn muốn làm gì?", "options": [
+      {"text": "Xin lỗi và giải quyết cho khách ngay", "scores": {"cs": 2, "sal": 1}},
+      {"text": "Tìm nguyên nhân trong khâu vận chuyển", "scores": {"log": 2, "xnk": 1}},
+      {"text": "Rà lại quy trình và chứng từ", "scores": {"aud": 1, "qa": 1}},
+      {"text": "Viết thông báo giải thích cho mọi người", "scores": {"pr": 2}}
+    ]},
+    {"id": "q21", "group": "Tình huống", "easy": false, "prompt": "Một cửa hàng quen muốn bán online. Bạn giúp phần nào?", "options": [
+      {"text": "Mở gian hàng trên sàn và chạy khuyến mãi", "scores": {"ecom": 2, "mkt": 1}},
+      {"text": "Viết app riêng cho cửa hàng", "scores": {"mob": 2, "fe": 1}},
+      {"text": "Lên kế hoạch, tiến độ cho cả nhóm", "scores": {"proj": 2, "pm": 1}},
+      {"text": "Phân tích xem có đáng làm không", "scores": {"cons": 2, "ba": 1}}
+    ]},
+    {"id": "q22", "group": "Tính cách", "easy": false, "prompt": "Bạn thích công việc có…", "options": [
+      {"text": "Quy định rõ ràng, kiểm tra kỹ từng con số", "scores": {"aud": 2, "bank": 1}},
+      {"text": "Hạn chót và điều phối nhiều người", "scores": {"proj": 2, "pm": 1}},
+      {"text": "Bài toán mới của từng khách hàng", "scores": {"cons": 2, "ba": 1}},
+      {"text": "Giúp đỡ từng người một", "scores": {"cs": 2, "hr": 1, "sup": 1}}
+    ]},
+    {"id": "q23", "group": "Sở thích công việc", "easy": false, "prompt": "Bạn muốn tạo ra điều gì?", "options": [
+      {"text": "Trò chơi nhiều người thích chơi", "scores": {"game": 2, "ux": 1}},
+      {"text": "Máy móc biết tự học", "scores": {"ai": 2}},
+      {"text": "Câu chuyện lan tỏa trên mạng", "scores": {"pr": 2, "mkt": 1}},
+      {"text": "Hợp đồng lớn với đối tác nước ngoài", "scores": {"xnk": 2, "sal": 1}}
+    ]}
+  ]
+}

@@ -101,6 +101,7 @@
 /* Lối vào ở trang Khóa học */
 .banner { display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; margin: 20px 0 4px; padding: 16px 20px; border-radius: var(--r-card); border: 1px solid var(--line); background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 10%, var(--surface)), var(--surface)); }
 .banner b { font-size: 16px; }
+.bannerBtns { display: flex; gap: 8px; flex-wrap: wrap; }
 .banner p { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
 
 @media (max-width: 720px) {
