@@ -170,6 +170,7 @@ export default function PlacementPage() {
         <p className={s.kicker}>Dành cho người mới</p>
         <h1>Kiểm tra đầu vào</h1>
         <p>Trả lời vài câu trắc nghiệm từ dễ đến khó để biết bạn nên bắt đầu ở mức nào, kỹ năng nào còn yếu và lộ trình mẫu phù hợp.</p>
+        <p>Chưa biết chọn nghề nào? <Link href="/career">Làm bài hướng nghiệp trước</Link>.</p>
       </header>
       <div className={s.steps}>
         <div className={s.step}><b>Chọn hướng nghề</b>Data Engineer hoặc Software Engineer.</div>

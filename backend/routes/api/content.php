@@ -10,6 +10,7 @@ use App\Http\Controllers\Content\ArticleAttachmentController;
 use App\Http\Controllers\Content\ArticleController;
 use App\Http\Controllers\Content\AssessmentQuestionController;
 use App\Http\Controllers\Content\BookmarkController;
+use App\Http\Controllers\Content\CareerOrientationController;
 use App\Http\Controllers\Content\CategoryController;
 use App\Http\Controllers\Content\PlacementTestController;
 use App\Http\Controllers\Content\TagController;
@@ -29,6 +30,10 @@ Route::prefix('v1')->group(function () {
 
     // ASM-02: placement test tracks and how many questions each level has (public)
     Route::get('assessment/tracks', [PlacementTestController::class, 'tracks']);
+
+    // CAR-01: career orientation quiz (public, stateless: the client sends every answer)
+    Route::get('career/meta', [CareerOrientationController::class, 'meta']);
+    Route::post('career/step', [CareerOrientationController::class, 'step'])->middleware('throttle:60,1,career-step');
 
     // ── Authenticated Content Endpoints ────────────────────────────────────
     Route::middleware('auth:sanctum')->group(function () {
