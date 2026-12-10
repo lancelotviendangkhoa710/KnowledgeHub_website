@@ -8,6 +8,9 @@ import s from './career.module.css';
 
 type Phase = 'major' | 'quiz' | 'result';
 
+/** CAR-02: trang Lộ trình mẫu với ô tìm kiếm điền sẵn tên nghề. */
+const roadmapHref = (career: string) => `/learning/roadmaps?q=${encodeURIComponent(career)}`;
+
 /**
  * CAR-01: hướng nghiệp. Chọn ngành → từng câu hỏi (server chọn câu tiếp theo theo câu trả lời trước)
  * → kết quả 3 nghề kèm lý do. Không cần đăng nhập, không lưu lại.
@@ -148,9 +151,10 @@ export default function CareerPage() {
               </>
             )}
             <div className={s.actions}>
+              <Link className={p.btn} href={roadmapHref(step.result.careers[0].label)}>Xem lộ trình {step.result.careers[0].label}</Link>
               {step.result.careers[0].placement_track
-                ? <Link className={p.btn} href={`/placement?track=${encodeURIComponent(step.result.careers[0].placement_track)}`}>Kiểm tra trình độ nghề này</Link>
-                : <Link className={p.btn} href="/courses">Xem khóa học</Link>}
+                ? <Link className={`${p.btn} ${p.ghost}`} href={`/placement?track=${encodeURIComponent(step.result.careers[0].placement_track)}`}>Kiểm tra trình độ nghề này</Link>
+                : <Link className={`${p.btn} ${p.ghost}`} href="/courses">Xem khóa học</Link>}
               <button type="button" className={`${p.btn} ${p.ghost}`} onClick={restart}>Làm lại từ đầu</button>
             </div>
           </section>
@@ -160,6 +164,7 @@ export default function CareerPage() {
               <section key={c.key} className={`${p.card} ${s.other}`} aria-label={c.label}>
                 <div className={s.otherHead}><b>{c.label}</b><b>{c.percent}%</b></div>
                 <p>{c.description}</p>
+                <Link className={s.otherLink} href={roadmapHref(c.label)}>Xem lộ trình →</Link>
               </section>
             ))}
           </div>
