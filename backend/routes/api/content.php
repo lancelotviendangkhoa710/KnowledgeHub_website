@@ -32,8 +32,10 @@ Route::prefix('v1')->group(function () {
     Route::get('assessment/tracks', [PlacementTestController::class, 'tracks']);
 
     // CAR-01: career orientation quiz (public, stateless: the client sends every answer)
+    // No per-IP throttle: behind the proxy every guest shares one IP, so a cap would block everyone at once.
+    // The step only reads a bundled JSON file (no database, no external call).
     Route::get('career/meta', [CareerOrientationController::class, 'meta']);
-    Route::post('career/step', [CareerOrientationController::class, 'step'])->middleware('throttle:60,1,career-step');
+    Route::post('career/step', [CareerOrientationController::class, 'step']);
 
     // ── Authenticated Content Endpoints ────────────────────────────────────
     Route::middleware('auth:sanctum')->group(function () {

@@ -30,6 +30,8 @@
 .other p { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .note { font-size: 13px; color: var(--ink-3); line-height: 1.6; margin-top: 16px; }
+/* Tiêu đề nhận focus bằng code (tabIndex -1): không vẽ viền focus. */
+.focusTarget:focus { outline: none; }
 @media (max-width: 640px) {
   .majors, .others { grid-template-columns: 1fr; }
 }

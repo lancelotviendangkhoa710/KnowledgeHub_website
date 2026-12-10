@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CareerAnswer, careerClient, CareerMeta, CareerStep } from '@/lib/careerClient';
 import p from '../placement/placement.module.css';
 import s from './career.module.css';
@@ -20,10 +20,16 @@ export default function CareerPage() {
   const [step, setStep] = useState<CareerStep | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     careerClient.meta().then((r) => setMeta(r.data)).catch(() => setLoadError(true));
   }, []);
+
+  // Sau mỗi lần đổi câu hoặc sang kết quả, đưa focus tới tiêu đề để trình đọc màn hình đọc nội dung mới.
+  useEffect(() => {
+    if (step) headingRef.current?.focus();
+  }, [step]);
 
   const phase: Phase = !major || !step ? 'major' : step.done ? 'result' : 'quiz';
 
@@ -93,7 +99,7 @@ export default function CareerPage() {
           </div>
           <section className={p.card} aria-labelledby="career-q">
             <p className={s.hint}>{step.question.hint}</p>
-            <h1 id="career-q" className={p.prompt}>{step.question.prompt}</h1>
+            <h1 id="career-q" ref={headingRef} tabIndex={-1} className={`${p.prompt} ${s.focusTarget}`}>{step.question.prompt}</h1>
             <div className={s.options}>
               {step.question.options.map((o) => (
                 <button key={o.index} type="button" className={s.option} disabled={busy}
@@ -122,7 +128,7 @@ export default function CareerPage() {
         <>
           <header className={p.head}>
             <p className={p.kicker}>Kết quả · {step.answered} câu{step.unsure_count ? `, ${step.unsure_count} câu "Mình chưa rõ"` : ''}</p>
-            <h1>Bạn có thể hợp với nghề {step.result.careers[0].label}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className={s.focusTarget}>Bạn có thể hợp với nghề {step.result.careers[0].label}</h1>
             <p>Đây là gợi ý để tham khảo, dựa trên câu trả lời của bạn. Bạn có thể làm lại bất cứ lúc nào.</p>
           </header>
 
@@ -143,7 +149,7 @@ export default function CareerPage() {
             )}
             <div className={s.actions}>
               {step.result.careers[0].placement_track
-                ? <Link className={p.btn} href="/placement">Kiểm tra trình độ nghề này</Link>
+                ? <Link className={p.btn} href={`/placement?track=${encodeURIComponent(step.result.careers[0].placement_track)}`}>Kiểm tra trình độ nghề này</Link>
                 : <Link className={p.btn} href="/courses">Xem khóa học</Link>}
               <button type="button" className={`${p.btn} ${p.ghost}`} onClick={restart}>Làm lại từ đầu</button>
             </div>

@@ -48,13 +48,22 @@ export default function PlacementPage() {
   useEffect(() => {
     const hasSession = Boolean(getAccessToken());
     setSignedIn(hasSession);
-    placementClient.tracks().then((result) => setTracks(result.data)).catch(() => setLoadError(true));
+    // CAR-01: trang hướng nghiệp mở /placement?track=... để vào thẳng bài của nghề được gợi ý.
+    const wanted = new URLSearchParams(window.location.search).get('track');
+    const suggested = wanted && Object.prototype.hasOwnProperty.call(TRACK_LABELS, wanted) ? (wanted as AssessmentTrack) : null;
+    placementClient.tracks()
+      .then((result) => {
+        setTracks(result.data);
+        if (suggested && hasSession && result.data.some((item) => item.key === suggested && item.ready)) void start(suggested);
+      })
+      .catch(() => setLoadError(true));
     if (hasSession) loadHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy một lần khi mở trang
   }, []);
 
   async function start(key: AssessmentTrack) {
-    if (!signedIn) {
-      router.push('/login?redirect=%2Fplacement');
+    if (!getAccessToken()) {
+      router.push(`/login?redirect=${encodeURIComponent(`/placement?track=${key}`)}`);
       return;
     }
     setTrack(key);
