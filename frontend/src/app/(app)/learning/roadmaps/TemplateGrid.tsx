@@ -33,9 +33,9 @@ function TemplateTopics({ topics }: { topics: Topic[] }) {
   );
 }
 
-/** Tìm lộ trình mẫu (lọc ngay ở phía trình duyệt), hiện mỗi mẫu một thẻ. */
-export default function TemplateGrid() {
-  const [query, setQuery] = useState('');
+/** Tìm lộ trình mẫu (lọc ngay ở phía trình duyệt), hiện mỗi mẫu một thẻ. `initialQuery` điền sẵn ô tìm kiếm. */
+export default function TemplateGrid({ initialQuery = '' }: { initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const inputRef = useRef<HTMLInputElement>(null);
   const term = query.trim().toLowerCase();
   const shown = roadmapTemplates
@@ -73,7 +73,13 @@ export default function TemplateGrid() {
         </div>
       </div>
       <p className={styles.count} aria-live="polite">{shown.length} lộ trình mẫu</p>
-      {shown.length === 0 && <p className={styles.empty}>Không tìm thấy lộ trình mẫu nào khớp với “{query.trim()}”.</p>}
+      {shown.length === 0 && (
+        <p className={styles.empty}>
+          Chưa có lộ trình mẫu nào khớp với “{query.trim()}”.{' '}
+          <button type="button" className={styles.emptyLink} onClick={() => setQuery('')}>Xem tất cả lộ trình mẫu</button>
+          {' '}hoặc <Link href="/ai/companion">tạo lộ trình riêng bằng AI</Link>.
+        </p>
+      )}
       <div className={styles.grid}>
         {shown.map((template) => (
           <article className={styles.card} key={template.id}>

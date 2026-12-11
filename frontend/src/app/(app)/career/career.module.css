@@ -28,6 +28,7 @@
 .otherHead { display: flex; justify-content: space-between; gap: 8px; }
 .otherHead b:last-child { color: var(--ink-2); }
 .other p { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.otherLink { font-size: 14px; font-weight: 600; color: var(--brand); align-self: flex-start; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .note { font-size: 13px; color: var(--ink-3); line-height: 1.6; margin-top: 16px; }
 /* Tiêu đề nhận focus bằng code (tabIndex -1): không vẽ viền focus. */

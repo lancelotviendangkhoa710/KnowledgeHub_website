@@ -41,6 +41,8 @@
 .useTemplate:hover { border-color: var(--ink-3); }
 .useTemplate:focus-visible, .chip:focus-visible, .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .empty { color: var(--ink-2); padding: 24px 0 0; }
+.empty a, .emptyLink { color: var(--brand); font-weight: 600; }
+.emptyLink { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 
 /* Thẻ mẫu: chiều cao bằng nhau trong mỗi hàng, chân thẻ luôn nằm dưới cùng */
 .grid { align-items: stretch; }
