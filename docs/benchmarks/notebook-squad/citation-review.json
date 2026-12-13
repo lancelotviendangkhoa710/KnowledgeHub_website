@@ -1,0 +1,326 @@
+{
+  "reviewer": "assistant, single reviewer",
+  "criterion": "The cited passage supports the main factual answer to the question.",
+  "labels": [
+    {
+      "id": "56be53b8acb8001400a50314",
+      "main_answer_supported": true,
+      "answer_sha256": "06c891721d7c34792f5b097eae8c0164be9c4e1beea79e16c6800a418385f731",
+      "cited_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "57337ea24776f41900660bd0",
+      "main_answer_supported": true,
+      "answer_sha256": "c7bc202f18a5dffcc72fbf2e7b952f0691cca7ef8859615b2a9c2e0e90b2a8c0",
+      "cited_chunk_ids": [
+        2
+      ]
+    },
+    {
+      "id": "56ddde6b9a695914005b9628",
+      "main_answer_supported": true,
+      "answer_sha256": "678bd1b09cb4c7dd9bdfe7d29f3517549adbc3a0babf9be81b255480e162dae9",
+      "cited_chunk_ids": [
+        3
+      ]
+    },
+    {
+      "id": "56df9ee138dc421700152108",
+      "main_answer_supported": true,
+      "answer_sha256": "7aae70ab55798fa58fec7c2ca915bea245bb1435f3d58a3a61419bf316835b3b",
+      "cited_chunk_ids": [
+        4
+      ]
+    },
+    {
+      "id": "56e16182e3433e1400422e28",
+      "main_answer_supported": true,
+      "answer_sha256": "17f77719f4892aaff2434becdecd853dc62c3b86a5b140ad1a4b7728fe370f43",
+      "cited_chunk_ids": [
+        5
+      ]
+    },
+    {
+      "id": "56e7477700c9c71400d76f23",
+      "main_answer_supported": true,
+      "answer_sha256": "59fed076f1a432b01fe97b80f683379f816c95084f0abd7d91f799c39c283738",
+      "cited_chunk_ids": [
+        6
+      ]
+    },
+    {
+      "id": "56f7c8aba6d7ea1400e1727a",
+      "main_answer_supported": true,
+      "answer_sha256": "a675b8b3a21e7ba1e9106b45f10c3a022922c8083e87386df32c4c8415fc0d37",
+      "cited_chunk_ids": [
+        7
+      ]
+    },
+    {
+      "id": "5705e26d75f01819005e76d4",
+      "main_answer_supported": true,
+      "answer_sha256": "81adee7109a11c4188868cb7573db9e3f384544fac1e10a5ab5aad791cc7c258",
+      "cited_chunk_ids": [
+        8
+      ]
+    },
+    {
+      "id": "57092322efce8f15003a7db0",
+      "main_answer_supported": true,
+      "answer_sha256": "2efbf0a5d9afd677563da236611f25acda9ba177626be7ad390df3d9ee0a2b22",
+      "cited_chunk_ids": [
+        9
+      ]
+    },
+    {
+      "id": "570d2417fed7b91900d45c3d",
+      "main_answer_supported": true,
+      "answer_sha256": "71d2196d91d605d0fdf382de7529ad576f8f0b7907511b865b7aaab59a690676",
+      "cited_chunk_ids": [
+        10
+      ]
+    },
+    {
+      "id": "57105da9a58dae1900cd699e",
+      "main_answer_supported": true,
+      "answer_sha256": "91800646bed9ee6f079471ce6af037d0271ba86a102c142e2f82ed4ff07d47e4",
+      "cited_chunk_ids": [
+        12
+      ]
+    },
+    {
+      "id": "57112686b654c5140001fbd3",
+      "main_answer_supported": true,
+      "answer_sha256": "b999a98fb5d21c2454195662a7b07d7e5049e8c59e74b624534fa55db7584c20",
+      "cited_chunk_ids": [
+        13
+      ]
+    },
+    {
+      "id": "571a484210f8ca1400304fbd",
+      "main_answer_supported": true,
+      "answer_sha256": "941615b1fd0809b12c396318be041a861dbe27a6ebfe23b03efc4e47ceff9e00",
+      "cited_chunk_ids": [
+        14
+      ]
+    },
+    {
+      "id": "5725b33f6a3fe71400b8952d",
+      "main_answer_supported": true,
+      "answer_sha256": "d5bf0cd3ce10920690db156cdbdffaf13acd27ca88d630db15056fd2970d81c7",
+      "cited_chunk_ids": [
+        15
+      ]
+    },
+    {
+      "id": "5725b64d89a1e219009abd40",
+      "main_answer_supported": true,
+      "answer_sha256": "1499244f09a565f605208962fb408dd8751e7df4bfed4b6ca72b0493f55725fa",
+      "cited_chunk_ids": [
+        16
+      ]
+    },
+    {
+      "id": "5725b7f389a1e219009abd5c",
+      "main_answer_supported": true,
+      "answer_sha256": "89cb9a9d953e42025a71554ec690526dd350b8ebc6daa9a93785d10119156cca",
+      "cited_chunk_ids": [
+        17
+      ]
+    },
+    {
+      "id": "5725c41eec44d21400f3d50b",
+      "main_answer_supported": true,
+      "answer_sha256": "1c9737930324270869396b622bbc169f3ae4698035efd4769bbf2a79c9e2becf",
+      "cited_chunk_ids": [
+        18
+      ]
+    },
+    {
+      "id": "5725bdbe38643c19005acc39",
+      "main_answer_supported": true,
+      "answer_sha256": "e64d25d3a7501877458298a09d67aa7afd56be55d00cd1084647678ab6e1c47d",
+      "cited_chunk_ids": [
+        20
+      ]
+    },
+    {
+      "id": "5725d183271a42140099d23d",
+      "main_answer_supported": true,
+      "answer_sha256": "e4b211537112fd892b0629e76bd64719e7db2efc7dbdf8fe64e20d419a7faf52",
+      "cited_chunk_ids": [
+        21
+      ]
+    },
+    {
+      "id": "5725d34089a1e219009abf50",
+      "main_answer_supported": true,
+      "answer_sha256": "13dc0b5c07be31ba2749936121579cf81649eabbaf7e7398a3acd229a54e92b7",
+      "cited_chunk_ids": [
+        22
+      ]
+    },
+    {
+      "id": "57264845f1498d1400e8db0a",
+      "main_answer_supported": true,
+      "answer_sha256": "fd89b2e222bc1cc44c7c93d5cc9ed4866eb92e9cc9dfce8f7ec73ed2c3ec95de",
+      "cited_chunk_ids": [
+        24
+      ]
+    },
+    {
+      "id": "572657d9dd62a815002e8230",
+      "main_answer_supported": true,
+      "answer_sha256": "8a4a7f16649821266d42aaf514671350d7d345985b668931094ba87ad5ad21de",
+      "cited_chunk_ids": [
+        25
+      ]
+    },
+    {
+      "id": "572666d9dd62a815002e83b4",
+      "main_answer_supported": true,
+      "answer_sha256": "953a6fe4c18a54e735cd6daf5e01a13576da538ef8dd1be6ed609f074896aa24",
+      "cited_chunk_ids": [
+        27
+      ]
+    },
+    {
+      "id": "5726710b708984140094c61d",
+      "main_answer_supported": true,
+      "answer_sha256": "5d921d048aaad38ff6f6b21680387b40f99cac8c26794e9dd73e7d531889aeaf",
+      "cited_chunk_ids": [
+        28
+      ]
+    },
+    {
+      "id": "57267ca75951b619008f7469",
+      "main_answer_supported": true,
+      "answer_sha256": "8f3ef423ffe71c02865ca43ba1b187fcb4d3c682844b85d13292a24d7ea85fb2",
+      "cited_chunk_ids": [
+        29
+      ]
+    },
+    {
+      "id": "5726b879708984140094cf01",
+      "main_answer_supported": true,
+      "answer_sha256": "d51f16e26fc081aa0082612925d46747757908d8e9c38188e9a22f79b92cf0f6",
+      "cited_chunk_ids": [
+        31
+      ]
+    },
+    {
+      "id": "5726d9935951b619008f7fed",
+      "main_answer_supported": true,
+      "answer_sha256": "04febac083e25bef152644d8a0f52e3efd48437ad0191b9d6d93f5d2e15c0a70",
+      "cited_chunk_ids": [
+        32
+      ]
+    },
+    {
+      "id": "5726eb785951b619008f8275",
+      "main_answer_supported": true,
+      "answer_sha256": "161a6b15b753791608de8a4734b61c59800dcec0b64130bb6bc1cb1ca43628be",
+      "cited_chunk_ids": [
+        33
+      ]
+    },
+    {
+      "id": "57271c235951b619008f860b",
+      "main_answer_supported": true,
+      "answer_sha256": "14ac657aad95c73c6b4d58e9c0f5328c04ccb7ee8f92b50d7f682d6196272323",
+      "cited_chunk_ids": [
+        35
+      ]
+    },
+    {
+      "id": "57273a465951b619008f86ff",
+      "main_answer_supported": true,
+      "answer_sha256": "67fee310407e59f2819470a201831fc264c5e6ff4812079e8e8536071a279cc8",
+      "cited_chunk_ids": [
+        36
+      ]
+    },
+    {
+      "id": "572746addd62a815002e9a5e",
+      "main_answer_supported": true,
+      "answer_sha256": "84e93a4e9649c9389bf554e077b1775988a02fed065524bf3edcac6f167719c7",
+      "cited_chunk_ids": [
+        37
+      ]
+    },
+    {
+      "id": "5727aeac3acd2414000de987",
+      "main_answer_supported": true,
+      "answer_sha256": "0fde272d862b2533b7a1ac386a78b27c21c595550e2dc5f14b264a5359cf7637",
+      "cited_chunk_ids": [
+        38
+      ]
+    },
+    {
+      "id": "5727c94bff5b5019007d954a",
+      "main_answer_supported": true,
+      "answer_sha256": "f0bef96f53a6b8b384634f0a59c04265a7da7d947190bf44c365bd25e541735a",
+      "cited_chunk_ids": [
+        39
+      ]
+    },
+    {
+      "id": "5727e6cbff5b5019007d97ee",
+      "main_answer_supported": true,
+      "answer_sha256": "c7f53976d02da9bf68e335a84594bbe207a5b81a0ffc96e591deef7cbad33286",
+      "cited_chunk_ids": [
+        40
+      ]
+    },
+    {
+      "id": "5727f18c3acd2414000df063",
+      "main_answer_supported": true,
+      "answer_sha256": "a6096079b7a386879348321073ff6bff63fafba81fc3c5fe3e765076fd24c6d2",
+      "cited_chunk_ids": [
+        43
+      ]
+    },
+    {
+      "id": "57283c464b864d19001647c8",
+      "main_answer_supported": true,
+      "answer_sha256": "e6de96b0c724dae03e44d3f43300246b95ec4cd422473fced952ae4be8af7055",
+      "cited_chunk_ids": [
+        44
+      ]
+    },
+    {
+      "id": "572867d72ca10214002da2fc",
+      "main_answer_supported": true,
+      "answer_sha256": "e847d0dea8d800242ff17451afe799bf69e8edd9fa36e294fe9b29d7a56d9e1e",
+      "cited_chunk_ids": [
+        45
+      ]
+    },
+    {
+      "id": "5728de0e2ca10214002da9dc",
+      "main_answer_supported": true,
+      "answer_sha256": "18dd46e9aad130d272409e05a03e5ae9466ffb69064d0716c2724bad5f14c0fd",
+      "cited_chunk_ids": [
+        46
+      ]
+    },
+    {
+      "id": "57293b843f37b31900478133",
+      "main_answer_supported": true,
+      "answer_sha256": "eb05c9a63e644761ba707263a48e8ecee17d53653e63e2c7bc2e799b357c73ab",
+      "cited_chunk_ids": [
+        48
+      ]
+    },
+    {
+      "id": "572953013f37b3190047824d",
+      "main_answer_supported": true,
+      "answer_sha256": "accd87817a6b8a1e18c7c3182ab9d8f15622121eb840d94df56f559a7e2a4a19",
+      "cited_chunk_ids": [
+        50
+      ]
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "id": "56be53b8acb8001400a50314",
+    "question": "Who was the NFL Commissioner in early 2012?",
+    "answer": "Roger Goodell",
+    "page": 1,
+    "article": "Super_Bowl_50"
+  },
+  {
+    "id": "57337ea24776f41900660bd0",
+    "question": "What was Warsaw the most diverse of in Poland?",
+    "answer": "city",
+    "page": 2,
+    "article": "Warsaw"
+  },
+  {
+    "id": "56ddde6b9a695914005b9628",
+    "question": "In what country is Normandy located?",
+    "answer": "France",
+    "page": 3,
+    "article": "Normans"
+  },
+  {
+    "id": "56df9ee138dc421700152108",
+    "question": "In what year did Nikola Tesla emigrate to the United States?",
+    "answer": "1884",
+    "page": 4,
+    "article": "Nikola_Tesla"
+  },
+  {
+    "id": "56e16182e3433e1400422e28",
+    "question": "What branch of theoretical computer science deals with broadly classifying computational problems by difficulty and class of relationship?",
+    "answer": "Computational complexity theory",
+    "page": 5,
+    "article": "Computational_complexity_theory"
+  },
+  {
+    "id": "56e7477700c9c71400d76f23",
+    "question": "What is a course of study called?",
+    "answer": "the curriculum.",
+    "page": 6,
+    "article": "Teacher"
+  },
+  {
+    "id": "56f7c8aba6d7ea1400e1727a",
+    "question": "Since he didn't believe that salvation was acquired through good deeds, how was it achieved?",
+    "answer": "gift of God's grace",
+    "page": 7,
+    "article": "Martin_Luther"
+  },
+  {
+    "id": "5705e26d75f01819005e76d4",
+    "question": "What is Southern California often abbreviated as?",
+    "answer": "SoCal",
+    "page": 8,
+    "article": "Southern_California"
+  },
+  {
+    "id": "57092322efce8f15003a7db0",
+    "question": "What company was formed by the merger of Sky Television and British Satellite Broadcasting?",
+    "answer": "BSkyB",
+    "page": 9,
+    "article": "Sky_(United_Kingdom)"
+  },
+  {
+    "id": "570d2417fed7b91900d45c3d",
+    "question": "What kind of economy does Victoria have?",
+    "answer": "diversified",
+    "page": 10,
+    "article": "Victoria_(Australia)"
+  },
+  {
+    "id": "57105da9a58dae1900cd699e",
+    "question": "Where was France's Huguenot population largely centered?",
+    "answer": "the southern and central parts of France",
+    "page": 11,
+    "article": "Huguenot"
+  },
+  {
+    "id": "57112686b654c5140001fbd3",
+    "question": "Along with geothermal and nuclear, what is a notable non-combustion heat source?",
+    "answer": "solar",
+    "page": 12,
+    "article": "Steam_engine"
+  },
+  {
+    "id": "571a484210f8ca1400304fbd",
+    "question": "The atomic number of the periodic table for oxygen?",
+    "answer": "8",
+    "page": 13,
+    "article": "Oxygen"
+  },
+  {
+    "id": "5725b33f6a3fe71400b8952d",
+    "question": "When did the 1973 oil crisis begin?",
+    "answer": "October 1973",
+    "page": 14,
+    "article": "1973_oil_crisis"
+  },
+  {
+    "id": "5725b64d89a1e219009abd40",
+    "question": "In what year did the Apollo 1 cabin fire occur?",
+    "answer": "1967",
+    "page": 15,
+    "article": "Apollo_program"
+  },
+  {
+    "id": "5725b7f389a1e219009abd5c",
+    "question": "What are the three sources of European Union law?",
+    "answer": "primary law, secondary law and supplementary law.",
+    "page": 16,
+    "article": "European_Union_law"
+  },
+  {
+    "id": "5725c41eec44d21400f3d50b",
+    "question": "What does LGM stands for?",
+    "answer": "Last Glacial Maximum",
+    "page": 17,
+    "article": "Amazon_rainforest"
+  },
+  {
+    "id": "5725bdbe38643c19005acc39",
+    "question": "What sea were Ctenophores accidently introduced?",
+    "answer": "the Black Sea",
+    "page": 18,
+    "article": "Ctenophora"
+  },
+  {
+    "id": "5725d183271a42140099d23d",
+    "question": "In 1940, what percentage of the population in Fresno was Asian?",
+    "answer": "2.7%",
+    "page": 19,
+    "article": "Fresno,_California"
+  },
+  {
+    "id": "5725d34089a1e219009abf50",
+    "question": "What did Paul Baran develop ",
+    "answer": "Paul Baran developed the concept Distributed Adaptive Message Block Switching",
+    "page": 20,
+    "article": "Packet_switching"
+  },
+  {
+    "id": "57264845f1498d1400e8db0a",
+    "question": "Who introduced plague to Europe?",
+    "answer": "Genoese traders",
+    "page": 21,
+    "article": "Black_Death"
+  },
+  {
+    "id": "572657d9dd62a815002e8230",
+    "question": "An igneous rock is a rock that crystallizes from what?",
+    "answer": "melt (magma and/or lava)",
+    "page": 22,
+    "article": "Geology"
+  },
+  {
+    "id": "572666d9dd62a815002e83b4",
+    "question": "Newcastle served as a northern fortress for which country during the Middle Ages?",
+    "answer": "England's",
+    "page": 23,
+    "article": "Newcastle_upon_Tyne"
+  },
+  {
+    "id": "5726710b708984140094c61d",
+    "question": "where is the Victoria and Albert Museum located?",
+    "answer": "The V&A is located in the Brompton district of the Royal Borough of Kensington and Chelsea",
+    "page": 24,
+    "article": "Victoria_and_Albert_Museum"
+  },
+  {
+    "id": "57267ca75951b619008f7469",
+    "question": "When did ABC first start?",
+    "answer": "October 12, 1943",
+    "page": 25,
+    "article": "American_Broadcasting_Company"
+  },
+  {
+    "id": "5726b879708984140094cf01",
+    "question": "From whom did Genghis Khan learn seige warfare?",
+    "answer": "the Chinese",
+    "page": 26,
+    "article": "Genghis_Khan"
+  },
+  {
+    "id": "5726d9935951b619008f7fed",
+    "question": "What type of professionals are pharmacists?",
+    "answer": "healthcare professionals",
+    "page": 27,
+    "article": "Pharmacy"
+  },
+  {
+    "id": "5726eb785951b619008f8275",
+    "question": "How do pathogens avoid detection?",
+    "answer": "Pathogens can rapidly evolve and adapt",
+    "page": 28,
+    "article": "Immune_system"
+  },
+  {
+    "id": "57271c235951b619008f860b",
+    "question": "What is it called when people in society rebel against laws they think are unfair?",
+    "answer": "Civil disobedience",
+    "page": 29,
+    "article": "Civil_disobedience"
+  },
+  {
+    "id": "57273a465951b619008f86ff",
+    "question": "What is the process of constructing a building or infrastructure?",
+    "answer": "Construction",
+    "page": 30,
+    "article": "Construction"
+  },
+  {
+    "id": "572746addd62a815002e9a5e",
+    "question": "Along with non-governmental and nonstate schools, what is another name for private schools?",
+    "answer": "independent",
+    "page": 31,
+    "article": "Private_school"
+  },
+  {
+    "id": "5727aeac3acd2414000de987",
+    "question": "What is the worlds largest academic and private library system?",
+    "answer": "Harvard Library",
+    "page": 32,
+    "article": "Harvard_University"
+  },
+  {
+    "id": "5727c94bff5b5019007d954a",
+    "question": "Which Florida city has the biggest population?",
+    "answer": "Jacksonville",
+    "page": 33,
+    "article": "Jacksonville,_Florida"
+  },
+  {
+    "id": "5727e6cbff5b5019007d97ee",
+    "question": "What percentage of global assets does the richest 1% of people have?",
+    "answer": "40%",
+    "page": 34,
+    "article": "Economic_inequality"
+  },
+  {
+    "id": "5727f18c3acd2414000df063",
+    "question": "How many actors have played Doctor Who?",
+    "answer": "Twelve",
+    "page": 35,
+    "article": "Doctor_Who"
+  },
+  {
+    "id": "57283c464b864d19001647c8",
+    "question": "What kind of university is the University of Chicago?",
+    "answer": "a private research university",
+    "page": 36,
+    "article": "University_of_Chicago"
+  },
+  {
+    "id": "572867d72ca10214002da2fc",
+    "question": "Who was Kaidu's grandfather?",
+    "answer": "Ogedei",
+    "page": 37,
+    "article": "Yuan_dynasty"
+  },
+  {
+    "id": "5728de0e2ca10214002da9dc",
+    "question": "What type of climate does Kenya have?",
+    "answer": "a warm and humid tropical climate on its Indian Ocean coastline",
+    "page": 38,
+    "article": "Kenya"
+  },
+  {
+    "id": "57293b843f37b31900478133",
+    "question": "What organization is the IPCC a part of?",
+    "answer": "the United Nations",
+    "page": 39,
+    "article": "Intergovernmental_Panel_on_Climate_Change"
+  },
+  {
+    "id": "572953013f37b3190047824d",
+    "question": "What is the primary purpose of chloroplasts?",
+    "answer": "to conduct photosynthesis",
+    "page": 40,
+    "article": "Chloroplast"
+  }
+]
