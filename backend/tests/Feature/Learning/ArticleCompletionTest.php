@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Learning;
 
+use App\Models\ArticleCompletion;
 use App\Models\LearningRoadmap;
 use App\Models\RoadmapItem;
 use App\Models\User;
+use App\Services\Learning\RoadmapProgressService;
+use App\Services\Learning\RoadmapService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -121,6 +124,92 @@ class ArticleCompletionTest extends TestCase
         $this->assertSame('in_progress', $pending->fresh()->status);
         $this->assertDatabaseHas('learning_progress', ['roadmap_item_id' => $pending->id, 'status' => 'in_progress', 'completed_at' => null]);
         $this->assertSame('skipped', $skipped->fresh()->status);
+    }
+
+    public function test_a_step_added_after_course_completion_starts_completed(): void
+    {
+        $user = $this->user();
+        $article = $this->article($user, 'SQL', true);
+        Sanctum::actingAs($user);
+        $this->putJson("/api/learning/articles/{$article}/completion")->assertOk();
+
+        $item = app(RoadmapService::class)->createItem($this->roadmapFor($user), [
+            'title' => 'Learn SQL', 'position' => 1, 'article_id' => $article,
+        ]);
+        $this->assertSame('completed', $item->status);
+        $this->assertDatabaseHas('learning_progress', [
+            'roadmap_item_id' => $item->id, 'status' => 'completed', 'status_source' => 'course',
+        ]);
+        $this->deleteJson("/api/learning/articles/{$article}/completion")->assertNoContent();
+        $this->assertSame('in_progress', $item->fresh()->status);
+    }
+
+    public function test_unmarking_a_course_preserves_manually_completed_steps(): void
+    {
+        $user = $this->user();
+        $article = $this->article($user, 'SQL', true);
+        $item = $this->item($this->roadmapFor($user), 1, 'pending', $article);
+        app(RoadmapProgressService::class)->update($item, 'completed');
+        Sanctum::actingAs($user);
+
+        $this->putJson("/api/learning/articles/{$article}/completion")->assertOk();
+        $this->deleteJson("/api/learning/articles/{$article}/completion")->assertNoContent();
+        $this->assertSame('completed', $item->fresh()->status);
+        $this->assertDatabaseHas('learning_progress', [
+            'roadmap_item_id' => $item->id, 'status' => 'completed', 'status_source' => 'manual',
+        ]);
+    }
+
+    public function test_progress_source_migration_backfills_old_steps_without_overwriting_manual_or_skipped(): void
+    {
+        $user = $this->user();
+        $article = $this->article($user, 'SQL', true);
+        $roadmap = $this->roadmapFor($user);
+        $pending = $this->item($roadmap, 1, 'pending', $article);
+        $inProgress = $this->item($roadmap, 2, 'pending', $article);
+        $manual = $this->item($roadmap, 3, 'pending', $article);
+        $skipped = $this->item($roadmap, 4, 'skipped', $article);
+        $otherUserItem = $this->item($this->roadmapFor($this->user()), 1, 'pending', $article);
+        app(RoadmapProgressService::class)->update($inProgress, 'in_progress');
+        app(RoadmapProgressService::class)->update($manual, 'completed');
+        ArticleCompletion::query()->create([
+            'user_id' => $user->id, 'article_id' => $article, 'completed_at' => now(),
+        ]);
+
+        $migration = require database_path('migrations/2026_12_19_000001_track_roadmap_progress_source.php');
+        $migration->down();
+        $migration->up();
+
+        $this->assertSame('completed', $pending->fresh()->status);
+        $this->assertSame('completed', $inProgress->fresh()->status);
+        $this->assertSame('completed', $manual->fresh()->status);
+        $this->assertSame('skipped', $skipped->fresh()->status);
+        $this->assertSame('pending', $otherUserItem->fresh()->status);
+        $this->assertDatabaseHas('learning_progress', ['roadmap_item_id' => $pending->id, 'status_source' => 'course']);
+        $this->assertDatabaseHas('learning_progress', ['roadmap_item_id' => $inProgress->id, 'status_source' => 'course']);
+        $this->assertDatabaseHas('learning_progress', ['roadmap_item_id' => $manual->id, 'status_source' => 'manual']);
+        $this->assertDatabaseMissing('learning_progress', ['roadmap_item_id' => $skipped->id]);
+    }
+
+    public function test_relinking_a_course_sheds_only_automatic_completion(): void
+    {
+        $user = $this->user();
+        $old = $this->article($user, 'SQL', true);
+        $new = $this->article($user, 'Python', true);
+        Sanctum::actingAs($user);
+        $this->putJson("/api/learning/articles/{$old}/completion")->assertOk();
+        $service = app(RoadmapService::class);
+        $item = $service->createItem($this->roadmapFor($user), [
+            'title' => 'Learn SQL', 'position' => 1, 'article_id' => $old,
+        ]);
+        $this->assertSame('completed', $item->status);
+
+        $item = $service->updateItem($item, ['article_id' => $new]);
+        $this->assertSame('in_progress', $item->status);
+        $this->assertDatabaseHas('learning_progress', ['roadmap_item_id' => $item->id, 'status_source' => 'manual']);
+        $this->putJson("/api/learning/articles/{$new}/completion")->assertOk();
+        $this->assertSame('completed', $item->fresh()->status);
+        $this->assertDatabaseHas('learning_progress', ['roadmap_item_id' => $item->id, 'status_source' => 'course']);
     }
 
     public function test_a_course_outside_any_roadmap_counts_in_heatmap_and_history(): void

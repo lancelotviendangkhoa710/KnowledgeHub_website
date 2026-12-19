@@ -109,10 +109,11 @@ export default function RoadmapForm({ onBack }: Props) {
     } catch (caught) {
       if (!mountedRef.current) return;
       const status = apiStatus(caught);
+      if (status === 409 || status === 422) setPreview(null);
       setError(status === 401
         ? 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để lưu lộ trình này.'
         : status === 409 || status === 422
-          ? 'Bản xem trước đã hết hạn hoặc các khóa học đã thay đổi. Hãy chỉnh thông tin và tạo bản xem trước mới.'
+          ? 'Bản xem trước đã hết hạn, khóa học hoặc tiến độ học đã thay đổi. Hãy tạo bản xem trước mới.'
           : 'Chưa xác nhận được việc lưu. Bạn có thể thử lại an toàn, sẽ không tạo bản trùng.');
     } finally {
       saveInFlightRef.current = false;

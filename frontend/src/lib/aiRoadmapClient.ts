@@ -10,7 +10,7 @@ export interface CompanionRoadmapDraftItem {
   article_id: string | null;
   stage_title: string;
   estimated_minutes: number;
-  course?: { id: string; title: string; url: string; reason?: string } | null;
+  course?: { id: string; title: string; url: string; reason?: string; completed?: boolean } | null;
   external_resources: ExternalLearningResource[];
   week_start?: number;
   week_end?: number;

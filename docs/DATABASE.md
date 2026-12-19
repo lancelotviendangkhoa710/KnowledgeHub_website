@@ -110,7 +110,7 @@ The agent CV assessment adds nullable `assessment` JSONB to `user_cvs`. The PDF 
 |-------|---------------|
 | `learning_roadmaps` | Named plan owned by user. |
 | `roadmap_items` | Ordered steps. Optional content link. |
-| `learning_progress` | 1:1 progress tracker per item; `status` is the authoritative learning status. |
+| `learning_progress` | 1:1 progress tracker per item; `status` is authoritative. `status_source` records `manual` or `course` for safe course unmarking. |
 | `roadmap_item_prerequisites` | DAG prerequisites. Self-ref forbidden by CHECK. |
 | `article_completions` | ACT-DB-01: a user marked a course (published article) as completed. Unique per user and article; feeds the profile heatmap and history together with completed roadmap steps. RLS enabled. |
 
@@ -126,6 +126,8 @@ The existing `roadmap_items.article_id` FK remains the sole internal course
 link. Existing rows retain `origin=legacy`; no data is deleted or inferred.
 
 > **Status authority (2026-10-22):** `learning_progress.status` is authoritative. `roadmap_items.status` is a denormalized mirror updated in the same transaction by the progress service; item create/update endpoints reject `status`. The ADR `docs/decisions/2026-10-22-learning-progress-authority.md` is implemented but still **Proposed** pending Product/PM approval.
+
+Existing completed steps are treated as manually completed. A one-time migration marks pending or in-progress steps linked to already completed courses as completed with `status_source=course`; skipped steps remain unchanged. Future course unmarking resets only course-sourced steps.
 
 ### E – Payment
 | Table | Responsibility |

@@ -33,7 +33,7 @@ export interface RoadmapItemAiDetails {
   week_start?: number;
   week_end?: number;
   skills?: string[];
-  course?: { id: string; title: string; url: string; reason?: string | null } | null;
+  course?: { id: string; title: string; url: string; reason?: string | null; completed?: boolean } | null;
   external_resources?: ExternalLearningResource[];
 }
 

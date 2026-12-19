@@ -25,6 +25,7 @@ class ArticleCompletionService
     public function complete(User $user, Article $article): ArticleCompletion
     {
         return DB::transaction(function () use ($user, $article): ArticleCompletion {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
             // Idempotent: a retry keeps the first completion time.
             $completion = ArticleCompletion::query()->firstOrCreate(
                 ['user_id' => $user->id, 'article_id' => $article->id],
@@ -33,7 +34,7 @@ class ArticleCompletionService
 
             foreach ($this->ownItems($user, $article) as $item) {
                 if (! in_array($item->status, ['completed', 'skipped'], true)) {
-                    $this->progress->update($item, 'completed');
+                    $this->progress->update($item, 'completed', 'course');
                 }
             }
 
@@ -44,13 +45,14 @@ class ArticleCompletionService
     public function uncomplete(User $user, Article $article): void
     {
         DB::transaction(function () use ($user, $article): void {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
             ArticleCompletion::query()
                 ->where('user_id', $user->id)
                 ->where('article_id', $article->id)
                 ->delete();
 
             foreach ($this->ownItems($user, $article) as $item) {
-                if ($item->status === 'completed') {
+                if ($item->status === 'completed' && $item->progress?->status_source === 'course') {
                     $this->progress->update($item, 'in_progress');
                 }
             }
@@ -79,6 +81,30 @@ class ArticleCompletionService
         ]);
     }
 
+    public function syncItem(RoadmapItem $item): void
+    {
+        $item->refresh();
+        if ($item->article_id === null || ! in_array($item->status, ['pending', 'in_progress'], true)) {
+            return;
+        }
+        $ownerId = $item->roadmap()->value('user_id');
+        if (ArticleCompletion::query()->where('user_id', $ownerId)->where('article_id', $item->article_id)->exists()) {
+            $this->progress->update($item, 'completed', 'course');
+        }
+    }
+
+    public function syncChangedItem(RoadmapItem $item, ?string $previousArticleId): void
+    {
+        if ($previousArticleId === $item->article_id) {
+            return;
+        }
+        if ($item->status === 'completed' && $item->progress?->status_source === 'course') {
+            $this->progress->update($item, 'in_progress');
+            $item->refresh();
+        }
+        $this->syncItem($item);
+    }
+
     /** @return Collection<int, RoadmapItem> */
     private function ownItems(User $user, Article $article): Collection
     {
@@ -87,6 +113,7 @@ class ArticleCompletionService
             ->join('learning_roadmaps', 'learning_roadmaps.id', '=', 'roadmap_items.roadmap_id')
             ->where('learning_roadmaps.user_id', $user->id)
             ->where('roadmap_items.article_id', $article->id)
+            ->with('progress')
             ->orderBy('roadmap_items.id')
             ->get();
     }

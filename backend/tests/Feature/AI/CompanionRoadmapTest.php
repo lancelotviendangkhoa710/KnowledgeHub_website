@@ -5,12 +5,10 @@ namespace Tests\Feature\AI;
 use App\Models\Article;
 use App\Models\ArticleVersion;
 use App\Models\Conversation;
-use App\Models\LearningRoadmap;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -124,6 +122,89 @@ class CompanionRoadmapTest extends TestCase
         $this->assertDatabaseCount('learning_roadmaps', 0);
     }
 
+    public function test_preview_prefers_an_unfinished_course_even_when_a_completed_course_scores_higher(): void
+    {
+        $this->configureAi();
+        $owner = $this->user();
+        $conversation = $this->conversation($owner);
+        $this->message($conversation, 'Data engineering with SQL and Python, 12 weeks at 8 hours weekly.');
+        $completed = $this->article('published', 'SQL for Data Engineering', 'Learn SQL queries and joins.');
+        $new = $this->article('published', 'Data Engineering Foundations', 'Practice SQL concepts.');
+        Sanctum::actingAs($owner);
+        $this->putJson("/api/learning/articles/{$completed}/completion")->assertOk();
+        $this->fakeAi();
+
+        $this->postJson($this->previewUrl($conversation))->assertOk()
+            ->assertJsonPath('data.draft.items.0.article_id', $new)
+            ->assertJsonPath('data.draft.items.0.course.completed', false);
+        Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/v1/roadmaps/compose')
+            && in_array('SQL for Data Engineering', $request['completed_courses'], true));
+    }
+
+    public function test_completed_course_is_labeled_as_fallback_and_its_new_step_starts_completed(): void
+    {
+        $this->configureAi();
+        $owner = $this->user();
+        $conversation = $this->conversation($owner);
+        $this->message($conversation, 'Data engineering with SQL and Python, 12 weeks at 8 hours weekly.');
+        $completed = $this->article('published', 'SQL for Data Engineering', 'Learn SQL queries.');
+        $new = $this->article('published', 'Python for Data Engineering', 'Python scripts.');
+        Sanctum::actingAs($owner);
+        $this->putJson("/api/learning/articles/{$completed}/completion")->assertOk();
+        $this->fakeAi();
+
+        $preview = $this->postJson($this->previewUrl($conversation))->assertOk()
+            ->assertJsonPath('data.draft.items.0.article_id', $completed)
+            ->assertJsonPath('data.draft.items.0.course.completed', true)
+            ->assertJsonPath('data.draft.items.1.article_id', $new)
+            ->assertJsonPath('data.draft.items.1.course.completed', false);
+        $saved = $this->postJson($this->confirmUrl($conversation), ['preview_token' => $preview->json('data.preview_token')])
+            ->assertCreated();
+        $items = $saved->json('data.items');
+        $this->assertSame('completed', $items[0]['status']);
+        $this->assertSame('pending', $items[1]['status']);
+        $this->assertDatabaseHas('learning_progress', ['roadmap_item_id' => $items[0]['id'], 'status_source' => 'course']);
+        $this->getJson('/api/learning/roadmaps/'.$saved->json('data.id'))->assertOk()
+            ->assertJsonPath('data.completed_count', 1)
+            ->assertJsonPath('data.items.0.ai_details.course.completed', true);
+    }
+
+    public function test_confirmation_rejects_a_preview_when_course_completion_changes(): void
+    {
+        $this->configureAi();
+        $owner = $this->user();
+        $conversation = $this->conversation($owner);
+        $this->message($conversation, 'Data engineering with SQL and Python, 12 weeks at 8 hours weekly.');
+        $article = $this->article('published', 'SQL for Data Engineering', 'Learn SQL queries.');
+        $this->fakeAi();
+        Sanctum::actingAs($owner);
+
+        $preview = $this->postJson($this->previewUrl($conversation))->assertOk();
+        $this->putJson("/api/learning/articles/{$article}/completion")->assertOk();
+        $this->postJson($this->confirmUrl($conversation), ['preview_token' => $preview->json('data.preview_token')])
+            ->assertStatus(409);
+        $this->assertDatabaseCount('learning_roadmaps', 0);
+    }
+
+    public function test_multiple_courses_for_one_stage_become_separate_progress_steps(): void
+    {
+        $this->configureAi();
+        $owner = $this->user();
+        $conversation = $this->conversation($owner);
+        $this->message($conversation, 'Data engineering with SQL and Python, 12 weeks at 8 hours weekly.');
+        $sql = $this->article('published', 'SQL for Data Engineering', 'Learn SQL queries.');
+        $python = $this->article('published', 'Python for Data Engineering', 'Python scripts.');
+        $this->fakeAi(true, true);
+        Sanctum::actingAs($owner);
+
+        $preview = $this->postJson($this->previewUrl($conversation))->assertOk()
+            ->assertJsonPath('data.draft.items.0.article_id', $sql)
+            ->assertJsonPath('data.draft.items.1.article_id', $python);
+        $items = $preview->json('data.draft.items');
+        $this->assertSame(5760, array_sum(array_column($items, 'estimated_minutes')));
+        $this->assertSame([1, 2, 3, 4, 5], array_column($items, 'position'));
+    }
+
     public function test_no_matching_course_remains_an_explicit_internal_gap(): void
     {
         $this->configureAi();
@@ -188,8 +269,7 @@ class CompanionRoadmapTest extends TestCase
         $this->postJson('/api/ai/roadmaps/form-preview', $input)
             ->assertOk()->assertJsonPath('data.state', 'ready');
 
-        Http::assertSent(fn (Request $request): bool =>
-            str_ends_with($request->url(), '/v1/roadmaps/form-intent')
+        Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/v1/roadmaps/form-intent')
             && $request['target_job_requirements'] === null);
     }
 
@@ -209,9 +289,9 @@ class CompanionRoadmapTest extends TestCase
         config(['services.ai.url' => 'https://ai.example', 'services.ai.token' => 'internal-secret', 'services.ai.chat_enabled' => true]);
     }
 
-    private function fakeAi(bool $validExternal = true): void
+    private function fakeAi(bool $validExternal = true, bool $combinedStage = false): void
     {
-        Http::fake(function (Request $request) use ($validExternal) {
+        Http::fake(function (Request $request) use ($validExternal, $combinedStage) {
             if (str_ends_with($request->url(), '/v1/roadmaps/form-intent')) {
                 return Http::response(['profile' => [
                     'goal' => 'Become a data engineer', 'level' => 'beginner', 'weeks' => 12,
@@ -226,7 +306,7 @@ class CompanionRoadmapTest extends TestCase
             }
             if (str_ends_with($request->url(), '/v1/roadmaps/compose')) {
                 return Http::response(['title' => 'Data engineer path', 'summary' => 'A practical path.', 'items' => [
-                    ['title' => 'Learn SQL', 'description' => 'Query databases.', 'stage_title' => 'Foundation', 'skills' => ['SQL'], 'article_id' => (string) Str::uuid()],
+                    ['title' => 'Learn SQL', 'description' => 'Query databases.', 'stage_title' => 'Foundation', 'skills' => $combinedStage ? ['SQL', 'Python'] : ['SQL'], 'article_id' => (string) Str::uuid()],
                     ['title' => 'Learn Python', 'description' => 'Write scripts.', 'stage_title' => 'Foundation', 'skills' => ['Python']],
                     ['title' => 'Practice SQL', 'description' => 'Build queries.', 'stage_title' => 'Practice', 'skills' => ['SQL']],
                     ['title' => 'Practice Python', 'description' => 'Build pipelines.', 'stage_title' => 'Practice', 'skills' => ['Python']],
@@ -242,6 +322,7 @@ class CompanionRoadmapTest extends TestCase
             if ($request->url() === 'https://docs.python.org/3/tutorial/') {
                 return Http::response('', 200);
             }
+
             return Http::response(['detail' => ['code' => 'unexpected_request']], 500);
         });
     }
@@ -274,6 +355,7 @@ class CompanionRoadmapTest extends TestCase
             ]);
             $article->update(['published_version_id' => $version->id]);
         }
+
         return $article->id;
     }
 

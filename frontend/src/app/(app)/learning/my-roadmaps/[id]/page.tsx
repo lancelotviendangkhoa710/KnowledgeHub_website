@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import authStyles from '@/components/auth/authForm.module.css';
 import RoadmapDetailView from '@/components/profile/RoadmapDetailView';
 import p from '@/components/profile/profile.module.css';
@@ -25,6 +25,8 @@ export default function RoadmapDetailPage() {
   const id = params?.id ?? '';
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const lastSessionRef = useRef<string | null>(null);
+  const lastFocusRefreshRef = useRef(0);
 
   // Đăng xuất hoặc đổi tài khoản (cùng tab qua kho auth, tab khác qua sự kiện storage): tải lại theo phiên mới.
   useEffect(() => {
@@ -36,14 +38,30 @@ export default function RoadmapDetailPage() {
   }, []);
 
   useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastFocusRefreshRef.current < 500) return;
+      lastFocusRefreshRef.current = Date.now();
+      setAttempt((value) => value + 1);
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
     const session = getAccessToken();
     if (!session) {
+      lastSessionRef.current = null;
       setState({ kind: 'signed-out' });
       return;
     }
-    // Bỏ dữ liệu của phiên trước ngay, không đợi yêu cầu mới trả về.
-    setState({ kind: 'loading' });
+    const sameSession = lastSessionRef.current === session;
+    lastSessionRef.current = session;
+    setState((current) => sameSession && current.kind === 'ready' && current.roadmap.id === id ? current : { kind: 'loading' });
     roadmapClient.get(id).then((result) => {
       if (active && getAccessToken() === session) setState({ kind: 'ready', roadmap: result.data });
     }).catch((error: { status?: number }) => {

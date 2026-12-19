@@ -4,6 +4,7 @@ namespace App\Services\Learning;
 
 use App\Models\LearningProgress;
 use App\Models\RoadmapItem;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class RoadmapProgressService
@@ -13,9 +14,10 @@ class RoadmapProgressService
         return $item->progress()->first();
     }
 
-    public function update(RoadmapItem $item, string $status): LearningProgress
+    public function update(RoadmapItem $item, string $status, string $source = 'manual'): LearningProgress
     {
-        return DB::transaction(function () use ($item, $status) {
+        return DB::transaction(function () use ($item, $status, $source) {
+            User::query()->whereKey($item->roadmap()->value('user_id'))->lockForUpdate()->firstOrFail();
             // Serialize writes for one item. This prevents duplicate 1:1 tracker creation.
             $lockedItem = RoadmapItem::query()
                 ->whereKey($item->id)
@@ -29,6 +31,7 @@ class RoadmapProgressService
             $now = now();
             $attributes = [
                 'status' => $status,
+                'status_source' => $source,
                 'updated_at' => $now,
             ];
 
