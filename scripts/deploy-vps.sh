@@ -28,6 +28,8 @@ sudo docker compose --project-directory /opt/knowledgehub-infra exec -T db psql 
   -c 'GRANT USAGE, SELECT ON SEQUENCE public.jobs_id_seq, public.failed_jobs_id_seq TO knowledgehub_app;'
 unset POSTGRES_PASSWORD
 "${compose[@]}" up -d --remove-orphans
+# nginx is not recreated when only backend changes; restart it so it picks up config and the new backend address.
+"${compose[@]}" restart nginx
 for attempt in {1..30}; do
   if curl -fsS http://127.0.0.1:8080/up >/dev/null && curl -fsS http://127.0.0.1:3000/login >/dev/null; then
     echo "Deployed $sha; previous code $previous; database backup pre-deploy-$stamp.dump"
