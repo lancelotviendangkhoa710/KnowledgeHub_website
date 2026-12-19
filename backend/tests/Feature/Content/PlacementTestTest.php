@@ -40,6 +40,23 @@ class PlacementTestTest extends TestCase
             ->assertJsonPath('meta.pass_rate', 0.6);
     }
 
+    public function test_tracks_cover_every_career_link_and_carry_a_field(): void
+    {
+        $data = json_decode((string) file_get_contents(resource_path('data/career-orientation.json')), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($data['careers'] as $career) {
+            if ($career['placement_track'] !== null) {
+                $this->assertArrayHasKey($career['placement_track'], AssessmentQuestion::TRACKS, $career['key']);
+            }
+        }
+        $this->assertEmpty(array_diff(AssessmentQuestion::BUSINESS_TRACKS, array_keys(AssessmentQuestion::TRACKS)));
+
+        $tracks = collect($this->getJson('/api/v1/assessment/tracks')->assertOk()->json('data'))->keyBy('key');
+        $this->assertCount(count(AssessmentQuestion::TRACKS), $tracks);
+        $this->assertSame('it', $tracks['data-analyst']['field']);
+        $this->assertSame('business', $tracks['business-analyst']['field']);
+        $this->assertFalse($tracks['business-analyst']['ready']);
+    }
+
     public function test_questions_need_login_a_ready_track_and_hide_answers(): void
     {
         $this->seedTrack('data-engineer', 5);
