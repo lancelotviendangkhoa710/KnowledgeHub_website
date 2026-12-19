@@ -26,7 +26,7 @@ class PlacementTestService
     /** Roadmap template level used by the frontend templates (data/roadmapTemplates.ts). */
     public const TEMPLATE_LEVEL = ['beginner' => 'foundation', 'intermediate' => 'intermediate', 'advanced' => 'senior'];
 
-    /** @return list<array{key: string, label: string, counts: array<string, int>, ready: bool, question_count: int}> */
+    /** @return list<array{key: string, label: string, field: string, counts: array<string, int>, ready: bool, question_count: int}> */
     public function tracks(): array
     {
         $counts = AssessmentQuestion::query()
@@ -44,6 +44,7 @@ class PlacementTestService
             $result[] = [
                 'key' => $key,
                 'label' => $label,
+                'field' => in_array($key, AssessmentQuestion::BUSINESS_TRACKS, true) ? 'business' : 'it',
                 'counts' => $levels,
                 'ready' => min($levels) >= self::MIN_PER_LEVEL,
                 'question_count' => array_sum(array_map(fn (int $n) => min($n, self::PER_LEVEL), $levels)),
@@ -118,6 +119,9 @@ class PlacementTestService
                 throw ValidationException::withMessages(['answers' => 'Bài làm thiếu câu hỏi hoặc bài kiểm tra vừa thay đổi. Hãy làm lại bài mới.']);
             }
         }
+
+        // questions() refuses tracks below the threshold; grading must not accept them either.
+        $this->ensureReady($track);
 
         foreach ($questions as $question) {
             $optionId = $chosen[$question->id];

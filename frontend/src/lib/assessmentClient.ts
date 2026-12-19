@@ -1,7 +1,39 @@
 import { api } from './api';
 
 /** ASM-01: câu hỏi kiểm tra đầu vào do contributor soạn trong Studio. */
-export type AssessmentTrack = 'data-engineer' | 'software-engineer';
+/** ASM-04: mỗi nghề của bài hướng nghiệp là một hướng kiểm tra (khớp AssessmentQuestion::TRACKS ở backend). */
+export const TRACK_LABELS = {
+  'data-engineer': 'Data Engineer',
+  'data-analyst': 'Data Analyst',
+  'bi-analyst': 'BI Analyst',
+  'software-engineer': 'Software Engineer',
+  'frontend-developer': 'Frontend Developer',
+  'qa-tester': 'QA / Tester',
+  'devops-cloud': 'DevOps / Cloud',
+  security: 'An toàn thông tin',
+  'ui-ux-designer': 'UI/UX Designer',
+  'product-manager': 'Product Manager',
+  'ai-engineer': 'AI / Machine Learning Engineer',
+  'mobile-developer': 'Mobile Developer',
+  'game-developer': 'Game Developer',
+  'it-support': 'IT Support / Quản trị hệ thống',
+  'business-analyst': 'Business Analyst',
+  'digital-marketing': 'Digital Marketing',
+  'finance-accounting': 'Tài chính – Kế toán',
+  sales: 'Kinh doanh / Sales',
+  'human-resources': 'Nhân sự (HR)',
+  logistics: 'Logistics – Chuỗi cung ứng',
+  auditing: 'Kiểm toán',
+  banking: 'Ngân hàng – Tín dụng',
+  ecommerce: 'Thương mại điện tử',
+  communications: 'Truyền thông – PR / Content',
+  'project-management': 'Quản lý dự án',
+  'import-export': 'Xuất nhập khẩu',
+  'business-consulting': 'Tư vấn doanh nghiệp',
+  'customer-service': 'Chăm sóc khách hàng',
+} as const;
+
+export type AssessmentTrack = keyof typeof TRACK_LABELS;
 export type AssessmentLevel = 'beginner' | 'intermediate' | 'advanced';
 export type AssessmentStatus = 'draft' | 'published' | 'archived';
 
@@ -29,11 +61,6 @@ export type QuestionInput = {
   prompt: string;
   explanation: string;
   options: { body: string; is_correct: boolean }[];
-};
-
-export const TRACK_LABELS: Record<AssessmentTrack, string> = {
-  'data-engineer': 'Data Engineer',
-  'software-engineer': 'Software Engineer',
 };
 
 export const LEVEL_LABELS: Record<AssessmentLevel, string> = {
@@ -78,6 +105,7 @@ export function firstError(error: unknown, fallback: string): string {
 export type PlacementTrack = {
   key: AssessmentTrack;
   label: string;
+  field: 'it' | 'business';
   counts: Record<AssessmentLevel, number>;
   ready: boolean;
   question_count: number;

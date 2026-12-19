@@ -87,6 +87,14 @@ export default function PlacementResultPage() {
             </div>
           </section>
         )}
+        {!template && (
+          <section className={`${s.card} ${s.cta}`} aria-label="Lộ trình gợi ý">
+            <div>
+              <h3>Lộ trình gợi ý</h3>
+              <p>Lộ trình cho nghề này đang được soạn. Trong lúc chờ, bạn có thể xem các khóa học liên quan.</p>
+            </div>
+          </section>
+        )}
 
         <section className={s.card} aria-labelledby="by-level">
           <h3 id="by-level" className={s.cardTitle}>Theo mức độ <small style={{ fontWeight: 400, color: 'var(--ink-3)' }}>· đạt từ {passMark}%</small></h3>

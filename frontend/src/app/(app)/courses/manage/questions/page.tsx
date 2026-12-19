@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ConfirmDialog from '@/components/content/admin/ConfirmDialog';
 import {
   AssessmentLevel, AssessmentQuestion, AssessmentStatus, AssessmentTrack, firstError,
@@ -42,10 +42,18 @@ export default function QuestionBankPage() {
 
   // A contributor's list holds only their own questions; readiness depends on the whole bank.
   const [bankCounts, setBankCounts] = useState<Partial<Record<AssessmentTrack, Record<AssessmentLevel, number>>> | null>(null);
+  const [countsFailed, setCountsFailed] = useState(false);
+  // A slow earlier response must not overwrite counts fetched after a publish.
+  const countsRequest = useRef(0);
   const loadCounts = useCallback(() => {
+    const request = ++countsRequest.current;
+    setCountsFailed(false);
     placementClient.tracks()
-      .then((result) => setBankCounts(Object.fromEntries(result.data.map((item) => [item.key, item.counts]))))
-      .catch(() => setBankCounts(null));
+      .then((result) => {
+        if (request !== countsRequest.current) return;
+        setBankCounts(Object.fromEntries(result.data.map((item) => [item.key, item.counts])));
+      })
+      .catch(() => { if (request === countsRequest.current) setCountsFailed(true); });
   }, []);
 
   const load = useCallback(async () => {
@@ -69,11 +77,12 @@ export default function QuestionBankPage() {
       && (!text || question.prompt.toLowerCase().includes(text) || question.skill.toLowerCase().includes(text)));
   }, [questions, track, state, query]);
 
-  const coverage = useMemo(() => TRACKS.map((key) => ({
+  // ASM-04: có 28 hướng nghề; chỉ hiện thẻ cho hướng đã có câu xuất bản hoặc đang được lọc.
+  // Contributor's own list is not the whole bank, so no cards until the bank counts arrive.
+  const coverage = useMemo(() => (bankCounts ? TRACKS.map((key) => ({
     key,
-    counts: LEVELS.map((level) => bankCounts?.[key]?.[level]
-      ?? questions.filter((q) => q.track === key && q.level === level && q.status === 'published').length),
-  })), [questions, bankCounts]);
+    counts: LEVELS.map((level) => bankCounts[key]?.[level] ?? 0),
+  })).filter((row) => row.key === track || row.counts.some((count) => count > 0)) : []), [bankCounts, track]);
 
   function replace(next: AssessmentQuestion) {
     setQuestions((list) => list.map((question) => (question.id === next.id ? next : question)));
@@ -162,6 +171,12 @@ export default function QuestionBankPage() {
             </div>
           ))}
         </section>
+      )}
+      {status === 'ready' && countsFailed && (
+        <div className={`${studio.notice} ${studio.err}`} role="alert">
+          <span>Không tải được số câu đã xuất bản theo hướng nghề.</span>
+          <button type="button" onClick={loadCounts}>Thử lại</button>
+        </div>
       )}
 
       {notice && (
