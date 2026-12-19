@@ -206,7 +206,7 @@ export default function PlacementPage() {
       </header>
       <div className={s.steps}>
         <div className={s.step}><b>Chọn hướng nghề</b>{tracks ? `${tracks.length} nghề, gõ tên để tìm nhanh.` : 'Gõ tên nghề để tìm nhanh.'}</div>
-        <div className={s.step}><b>Làm 9–12 câu</b>Mất chừng 10 phút, không giới hạn thời gian.</div>
+        <div className={s.step}><b>Làm 6–12 câu</b>Mất chừng 10 phút, không giới hạn thời gian.</div>
         <div className={s.step}><b>Nhận kết quả</b>Trình độ, kỹ năng cần ôn và lộ trình gợi ý.</div>
       </div>
 
