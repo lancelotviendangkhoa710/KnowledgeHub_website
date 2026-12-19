@@ -8,7 +8,7 @@ use App\Http\Controllers\AI\RetentionPurgeController;
 use App\Http\Controllers\AI\RoadmapGenerationController;
 use App\Http\Controllers\AI\UserMemoryController;
 use App\Http\Controllers\AI\NotebookDocumentController;
-use App\Http\Controllers\AI\AgentCourseController;
+use App\Http\Controllers\AI\AgentCourseDraftController;
 use App\Http\Controllers\AI\AdminAgentController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,8 +23,16 @@ Route::middleware('auth:sanctum')->group(function () {
     // Role-scoped agent workflows. Laravel validates every action and owns all writes.
     // Each route gets its own throttle prefix: the default limiter keys on the
     // user id alone, so one shared counter would let a cheap route starve the rest.
-    Route::post('/ai/agents/courses/playlists', [AgentCourseController::class, 'playlists'])->middleware('throttle:6,1,agent-playlists');
-    Route::post('/ai/agents/courses', AgentCourseController::class)->middleware('throttle:3,1,agent-course');
+    Route::post('/ai/agents/courses/discover', [AgentCourseDraftController::class, 'discover'])->middleware('throttle:6,1,agent-playlists');
+    Route::post('/ai/agents/courses/page', [AgentCourseDraftController::class, 'page'])->middleware('throttle:30,1,agent-playlist-pages');
+    Route::get('/ai/agents/courses/drafts', [AgentCourseDraftController::class, 'index']);
+    Route::post('/ai/agents/courses/drafts', [AgentCourseDraftController::class, 'store'])->middleware('throttle:3,1,agent-course');
+    Route::get('/ai/agents/courses/drafts/{draft}', [AgentCourseDraftController::class, 'show'])->whereUuid('draft');
+    Route::get('/ai/agents/courses/drafts/{draft}/videos', [AgentCourseDraftController::class, 'videos'])->whereUuid('draft');
+    Route::patch('/ai/agents/courses/drafts/{draft}', [AgentCourseDraftController::class, 'update'])->whereUuid('draft');
+    Route::post('/ai/agents/courses/drafts/{draft}/retry', [AgentCourseDraftController::class, 'retry'])->whereUuid('draft');
+    Route::post('/ai/agents/courses/drafts/{draft}/rescan', [AgentCourseDraftController::class, 'rescan'])->whereUuid('draft');
+    Route::post('/ai/agents/courses/drafts/{draft}/publish', [AgentCourseDraftController::class, 'publish'])->whereUuid('draft');
     Route::post('/ai/agents/admin/plan', [AdminAgentController::class, 'plan'])->middleware('throttle:10,1,agent-admin-plan');
     Route::post('/ai/agents/admin/confirm', [AdminAgentController::class, 'confirm'])->middleware('throttle:10,1,agent-admin-confirm');
 

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Learning\ActivityController;
 use App\Http\Controllers\Learning\ArticleCompletionController;
+use App\Http\Controllers\Learning\CourseQuizController;
+use App\Http\Controllers\Learning\CourseVideoController;
 use App\Http\Controllers\Learning\RoadmapItemController;
 use App\Http\Controllers\Learning\RoadmapItemPrerequisiteController;
 use App\Http\Controllers\Learning\RoadmapController;
@@ -9,7 +11,14 @@ use App\Http\Controllers\Learning\RoadmapProgressController;
 use Illuminate\Support\Facades\Route;
 
 // Domain: Learning / Owner: TEAM_MEMBER_C
+Route::get('/v1/articles/{article}/quiz', [CourseQuizController::class, 'show'])->whereUuid('article');
+Route::get('/v1/articles/{article}/videos', CourseVideoController::class)->whereUuid('article');
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/v1/articles/{article}/quiz/draft', [CourseQuizController::class, 'draft'])->whereUuid('article');
+    Route::post('/v1/articles/{article}/quiz', [CourseQuizController::class, 'save'])->whereUuid('article');
+    Route::post('/v1/articles/{article}/quiz/publish', [CourseQuizController::class, 'publish'])->whereUuid('article');
+    Route::post('/learning/articles/{article}/quiz/attempts', [CourseQuizController::class, 'submit'])
+        ->whereUuid('article')->middleware('throttle:20,1,course-quiz-attempts');
     Route::get('/learning/roadmaps', [RoadmapController::class, 'index']);
     Route::post('/learning/roadmaps', [RoadmapController::class, 'store']);
     Route::get('/learning/roadmaps/{roadmap}', [RoadmapController::class, 'show'])->whereUuid('roadmap');

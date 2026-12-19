@@ -24,6 +24,7 @@ Sửa riêng `backend/.env`: `APP_ENV=local`, `APP_DEBUG=true`, `APP_URL=http://
 `DB_USERNAME=knowledgehub_local`, `DB_PASSWORD` bằng giá trị vừa tạo, `DB_SSLMODE=disable`,
 `DB_URL=` trống, `QUEUE_CONNECTION=database`, `DB_QUEUE_RETRY_AFTER=600`,
 `NOTEBOOK_STORAGE_DRIVER=local`, `AI_SERVICE_URL=http://ai-service:8000`.
+Worker xử lý cả hàng đợi `notebooks` và `agent-courses`; tác vụ tạo khóa học từ playlist lưu tiến độ từng trang và từng đợt AI.
 Điền provider key và service token qua kênh riêng. API và AI phải dùng cùng `AI_SERVICE_TOKEN`.
 
 ```powershell

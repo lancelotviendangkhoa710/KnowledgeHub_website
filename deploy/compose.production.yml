@@ -18,7 +18,7 @@ services:
   worker:
     extends:
       service: backend
-    command: ["php", "artisan", "queue:work", "database", "--queue=notebooks", "--sleep=2", "--tries=1", "--timeout=300"]
+    command: ["php", "artisan", "queue:work", "database", "--queue=notebooks,agent-courses", "--sleep=2", "--tries=1", "--timeout=300"]
     stop_grace_period: 310s
   nginx:
     image: nginx:stable-alpine

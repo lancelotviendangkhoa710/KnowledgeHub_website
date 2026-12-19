@@ -15,6 +15,9 @@ import { courseLevel, splitCourseTitle } from '@/lib/courseDisplay';
 import { coverTheme, type CoverTheme } from '@/lib/courseCover';
 import { highlightCode } from '@/lib/highlightCode';
 import { courseCompletionClient, migrateLegacyCompletions } from '@/lib/courseCompletionClient';
+import { courseQuizClient, type PublishedQuiz } from '@/lib/courseQuizClient';
+import CourseQuiz from '@/components/learning/CourseQuiz';
+import CourseVideos from '@/components/learning/CourseVideos';
 import s from './lesson.module.css';
 
 const THEME_COLOR: Record<CoverTheme, string> = {
@@ -186,6 +189,9 @@ export default function CourseDetailPage() {
   const [completionBusy, setCompletionBusy] = useState(false);
   const [completionLoading, setCompletionLoading] = useState(false);
   const [completionError, setCompletionError] = useState<string | null>(null);
+  const [quiz, setQuiz] = useState<PublishedQuiz | null>(null);
+  const [quizLoading, setQuizLoading] = useState(true);
+  const [quizError, setQuizError] = useState(false);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(getCurrentUser);
   const [mounted, setMounted] = useState(false); // the signed-in marker is browser-only: read it after mount
   useEffect(() => setMounted(true), []);
@@ -416,6 +422,18 @@ export default function CourseDetailPage() {
 
   const isGuest = !currentUser && !(mounted && getAccessToken());
 
+  useEffect(() => {
+    if (!article?.id || article.status !== 'published') { setQuiz(null); setQuizLoading(false); return; }
+    let active = true;
+    setQuizLoading(true);
+    setQuizError(false);
+    void courseQuizClient.published(article.id)
+      .then(response => { if (active) setQuiz(response.data); })
+      .catch(() => { if (active) { setQuiz(null); setQuizError(true); setCompletionError('Không tải được bài trắc nghiệm. Hãy tải lại trang.'); } })
+      .finally(() => { if (active) setQuizLoading(false); });
+    return () => { active = false; };
+  }, [article?.id, article?.status, currentUser?.id]);
+
   // Đọc trạng thái hoàn thành từ server (sau khi chuyển danh sách cũ trên trình duyệt lên, nếu có).
   useEffect(() => {
     if (!article?.id || isGuest) return;
@@ -432,7 +450,7 @@ export default function CourseDetailPage() {
   }, [article?.id, isGuest]);
 
   const handleToggleCompleted = async () => {
-    if (!article?.id || completionBusy || completionLoading) return;
+    if (!article?.id || completionBusy || completionLoading || quizLoading || (!isCompleted && (quizError || (quiz && !quiz.passed)))) return;
     const nextCompleted = !isCompleted;
     setCompletionBusy(true);
     setCompletionError(null);
@@ -907,6 +925,11 @@ export default function CourseDetailPage() {
             )}
           </div>
 
+          {article.status === 'published' && !isGuest && <CourseVideos articleId={article.id} />}
+          {article.status === 'published' && !isGuest && quiz && <CourseQuiz
+            articleId={article.id} quiz={quiz} signedIn={!isGuest}
+            onPassed={() => setQuiz(previous => previous ? { ...previous, passed: true } : previous)} />}
+
           {/* Completion Footer Action */}
           {!isGuest && (
             <div className={`${s.complete} ${isCompleted ? s.completeDone : ''}`}>
@@ -917,12 +940,13 @@ export default function CourseDetailPage() {
                     ? <>Đã lưu vào <Link href="/account">hoạt động học tập</Link> của bạn. Các bước gắn khóa học này trong lộ trình cũng được đánh dấu xong.</>
                     : 'Đánh dấu hoàn thành để ghi vào hoạt động học tập và cập nhật các lộ trình có khóa học này.'}
                   {completionError && <span role="alert" className={s.syncWarn}> {completionError}</span>}
+                  {!isCompleted && quiz && !quiz.passed && <span> Hãy đạt trên 70% bài trắc nghiệm cuối khóa trước.</span>}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => void handleToggleCompleted()}
-                disabled={completionBusy || completionLoading}
+                disabled={completionBusy || completionLoading || quizLoading || (!isCompleted && (quizError || Boolean(quiz && !quiz.passed)))}
                 aria-busy={completionBusy || completionLoading}
                 className={`${s.btn} ${isCompleted ? s.btnGhost : ''}`}
               >
@@ -967,6 +991,7 @@ export default function CourseDetailPage() {
                 >
                   Soạn bản sửa
                 </Link>
+                <Link href={`/courses/manage/quiz/${article.id}`} className={`${s.btn} ${s.btnGhost} ${s.btnSm}`}>Quản lý trắc nghiệm</Link>
               </div>
             </div>
           ) : (
