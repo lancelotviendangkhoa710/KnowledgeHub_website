@@ -116,6 +116,16 @@ class PlacementTestTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('answers');
     }
 
+    public function test_a_track_below_the_threshold_cannot_be_graded(): void
+    {
+        $only = $this->question('software-engineer', 'beginner', 'published');
+        Sanctum::actingAs($this->createUserWithRole('user'));
+
+        $this->postJson('/api/v1/assessment/attempts', ['track' => 'software-engineer', 'answers' => [['question_id' => $only['id'], 'option_id' => $only['correct']]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('track');
+        $this->assertDatabaseCount('assessment_attempts', 0);
+    }
+
     public function test_every_issued_level_must_be_answered(): void
     {
         $ids = $this->seedTrack('data-engineer', 2);

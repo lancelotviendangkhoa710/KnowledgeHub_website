@@ -120,6 +120,9 @@ class PlacementTestService
             }
         }
 
+        // questions() refuses tracks below the threshold; grading must not accept them either.
+        $this->ensureReady($track);
+
         foreach ($questions as $question) {
             $optionId = $chosen[$question->id];
             if ($optionId !== null && ! $question->options->contains('id', $optionId)) {
