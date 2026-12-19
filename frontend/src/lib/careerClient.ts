@@ -1,3 +1,4 @@
+import type { AssessmentTrack } from './assessmentClient';
 import { api } from './api';
 
 /** CAR-01: hướng nghiệp cho người mới. Server không lưu gì: mỗi bước gửi lại toàn bộ câu trả lời. */
@@ -28,7 +29,7 @@ export type CareerPick = {
   field: 'it' | 'business';
   description: string;
   percent: number;
-  placement_track: 'data-engineer' | 'software-engineer' | null;
+  placement_track: AssessmentTrack | null;
 };
 
 export type CareerStep =

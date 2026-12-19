@@ -69,11 +69,12 @@ export default function QuestionBankPage() {
       && (!text || question.prompt.toLowerCase().includes(text) || question.skill.toLowerCase().includes(text)));
   }, [questions, track, state, query]);
 
+  // ASM-04: có 28 hướng nghề; chỉ hiện thẻ cho hướng đã có câu xuất bản hoặc đang được lọc.
   const coverage = useMemo(() => TRACKS.map((key) => ({
     key,
     counts: LEVELS.map((level) => bankCounts?.[key]?.[level]
       ?? questions.filter((q) => q.track === key && q.level === level && q.status === 'published').length),
-  })), [questions, bankCounts]);
+  })).filter((row) => row.key === track || row.counts.some((count) => count > 0)), [questions, bankCounts, track]);
 
   function replace(next: AssessmentQuestion) {
     setQuestions((list) => list.map((question) => (question.id === next.id ? next : question)));

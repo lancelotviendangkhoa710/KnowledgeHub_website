@@ -11,6 +11,17 @@ import s from './placement.module.css';
 
 const LETTERS = 'ABCDEF';
 
+const FIELDS = [
+  { key: 'all', label: 'Tất cả' },
+  { key: 'it', label: 'Công nghệ thông tin' },
+  { key: 'business', label: 'Kinh tế – Kinh doanh' },
+] as const;
+
+/** Bỏ dấu và chữ hoa để "ky thuat" vẫn tìm ra "Kỹ thuật". */
+function fold(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+}
+
 function shortDate(value: string): string {
   return new Date(value).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
 }
@@ -35,6 +46,8 @@ export default function PlacementPage() {
   const [phase, setPhase] = useState<'choose' | 'loading' | 'quiz' | 'sending'>('choose');
   const [error, setError] = useState<string | null>(null);
   const [confirmMissing, setConfirmMissing] = useState(false);
+  const [search, setSearch] = useState('');
+  const [field, setField] = useState<(typeof FIELDS)[number]['key']>('all');
 
   function loadHistory() {
     setHistoryError(false);
@@ -55,6 +68,8 @@ export default function PlacementPage() {
       .then((result) => {
         setTracks(result.data);
         if (suggested && hasSession && result.data.some((item) => item.key === suggested && item.ready)) void start(suggested);
+        // Nghề chưa có bài: điền sẵn tên nghề vào ô tìm để người dùng thấy ngay trạng thái của nó.
+        else if (suggested) setSearch(TRACK_LABELS[suggested]);
       })
       .catch(() => setLoadError(true));
     if (hasSession) loadHistory();
@@ -102,6 +117,14 @@ export default function PlacementPage() {
   }
 
   const answered = useMemo(() => questions.filter((question) => answers[question.id]).length, [questions, answers]);
+
+  // ASM-04: tìm nghề theo tên (không dấu) và lọc theo lĩnh vực; nghề đã có bài đứng trước.
+  const visible = useMemo(() => {
+    const text = fold(search);
+    return (tracks ?? []).filter((item) => (field === 'all' || item.field === field) && (!text || fold(item.label).includes(text)));
+  }, [tracks, search, field]);
+  const readyTracks = visible.filter((item) => item.ready);
+  const soonTracks = visible.filter((item) => !item.ready);
 
   if (phase === 'quiz' || phase === 'sending') {
     const question = questions[index];
@@ -179,10 +202,10 @@ export default function PlacementPage() {
         <p className={s.kicker}>Dành cho người mới</p>
         <h1>Kiểm tra đầu vào</h1>
         <p>Trả lời vài câu trắc nghiệm từ dễ đến khó để biết bạn nên bắt đầu ở mức nào, kỹ năng nào còn yếu và lộ trình mẫu phù hợp.</p>
-        <p>Chưa biết chọn nghề nào? <Link href="/career">Làm bài hướng nghiệp trước</Link>.</p>
+        <p>Chưa biết chọn nghề nào? <Link className={s.careerLink} href="/career">Làm bài hướng nghiệp trước</Link>.</p>
       </header>
       <div className={s.steps}>
-        <div className={s.step}><b>Chọn hướng nghề</b>Data Engineer hoặc Software Engineer.</div>
+        <div className={s.step}><b>Chọn hướng nghề</b>{tracks ? `${tracks.length} nghề, gõ tên để tìm nhanh.` : 'Gõ tên nghề để tìm nhanh.'}</div>
         <div className={s.step}><b>Làm khoảng 12 câu</b>Mất chừng 10 phút, không giới hạn thời gian.</div>
         <div className={s.step}><b>Nhận kết quả</b>Trình độ, kỹ năng cần ôn và lộ trình gợi ý.</div>
       </div>
@@ -194,15 +217,53 @@ export default function PlacementPage() {
       ) : !tracks ? (
         <p role="status">Đang tải…</p>
       ) : (
-        <div className={s.tracks}>
-          {tracks.map((item) => (
-            <button key={item.key} type="button" className={s.track} disabled={!item.ready || phase === 'loading'} onClick={() => void start(item.key)}>
-              <strong>{item.label}</strong>
-              <span>{item.ready ? `${item.question_count} câu · Cơ bản, Trung cấp, Nâng cao` : 'Đang soạn thêm câu hỏi, chưa mở'}</span>
-              {item.ready && <span className={s.trackGo}>{phase === 'loading' && track === item.key ? 'Đang chuẩn bị…' : signedIn ? 'Bắt đầu →' : 'Đăng nhập để bắt đầu →'}</span>}
-            </button>
-          ))}
-        </div>
+        <>
+          <div className={s.finder}>
+            <label className={s.search}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <span className={s.srOnly}>Tìm nghề</span>
+              <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm nghề, ví dụ: Data Analyst, Kế toán…" maxLength={60} />
+            </label>
+            <div className={s.chips} role="group" aria-label="Lọc theo lĩnh vực">
+              {FIELDS.map((item) => (
+                <button key={item.key} type="button" className={s.chip} aria-pressed={field === item.key} onClick={() => setField(item.key)}>{item.label}</button>
+              ))}
+            </div>
+          </div>
+
+          {visible.length === 0 && (
+            <div className={s.state} role="status">
+              <p>Không tìm thấy nghề nào khớp với “{search.trim()}”.</p>
+              <button type="button" className={`${s.btn} ${s.ghost}`} onClick={() => { setSearch(''); setField('all'); }}>Xem tất cả nghề</button>
+            </div>
+          )}
+
+          {readyTracks.length > 0 && (
+            <>
+              <h3 className={s.h3}>Đã có bài kiểm tra <span>{readyTracks.length}</span></h3>
+              <div className={s.tracks}>
+                {readyTracks.map((item) => (
+                  <button key={item.key} type="button" className={s.track} disabled={phase === 'loading'} onClick={() => void start(item.key)}>
+                    <strong>{item.label}</strong>
+                    <span>{item.question_count} câu · Cơ bản, Trung cấp, Nâng cao</span>
+                    <span className={s.trackGo}>{phase === 'loading' && track === item.key ? 'Đang chuẩn bị…' : signedIn ? 'Bắt đầu →' : 'Đăng nhập để bắt đầu →'}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {soonTracks.length > 0 && (
+            <>
+              <h3 className={s.h3}>Đang phát triển câu hỏi <span>{soonTracks.length}</span></h3>
+              <ul className={s.soon}>
+                {soonTracks.map((item) => (
+                  <li key={item.key}><strong>{item.label}</strong><span>Đang phát triển câu hỏi</span></li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
       )}
 
       {historyLoading && history.length === 0 && (
