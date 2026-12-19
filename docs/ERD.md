@@ -269,6 +269,7 @@ erDiagram
         uuid id PK
         uuid roadmap_item_id FK "unique 1:1"
         string status "pending|in_progress|completed|skipped"
+        string status_source "manual|course|nullable"
         timestamptz started_at
         timestamptz completed_at
         timestamptz updated_at

@@ -35,7 +35,8 @@ export default function RoadmapDetailView({ roadmap, onChange }: { roadmap: Lear
   const [busyId, setBusyId] = useState<string | null>(null);
   const [progressError, setProgressError] = useState<string | null>(null);
   const isOwner = Boolean(onChange) && roadmap.user_id === getCurrentUser()?.id;
-  const coverage = roadmap.origin === 'ai' ? roadmap.coverage : null;
+  const courses = roadmap.origin === 'ai' ? roadmap.items.flatMap((item) =>
+    item.article_id && item.article_title ? [{ id: item.article_id, title: item.article_title, completed: item.ai_details?.course?.completed }] : []) : [];
   async function changeProgress(item: RoadmapItem, next: RoadmapItemStatus) {
     if (busyId || next === item.status || !onChange) return;
     setBusyId(item.id);
@@ -78,7 +79,6 @@ export default function RoadmapDetailView({ roadmap, onChange }: { roadmap: Lear
         </p>
         <div className={s.actions}>
           <Link className={`${p.btn} ${p.btnSm}`} href={`/learning/my-roadmaps/${encodeURIComponent(roadmap.id)}/edit`}>Chỉnh sửa</Link>
-          {isOwner && <button type="button" className={`${p.btn} ${p.btnGhost} ${p.btnSm}`} onClick={() => setTab('steps')}>Cập nhật tiến độ</button>}
         </div>
       </header>
 
@@ -107,14 +107,16 @@ export default function RoadmapDetailView({ roadmap, onChange }: { roadmap: Lear
               <p className={s.prose}>{roadmap.ai_summary}</p>
             </>
           )}
-          {coverage && (
+          {roadmap.origin === 'ai' && (
             <>
-              <h2>Độ phủ tài nguyên khi tạo</h2>
-              <p className={s.prose}>
-                Độ phù hợp {Math.round(coverage.overall_percent)}% · Khóa học trong hệ thống {Math.round(coverage.internal_percent)}% · Tài nguyên bên ngoài {Math.round(coverage.external_percent)}%.
-                {' '}Đây là ảnh chụp lúc tạo lộ trình, không phải thước đo mức thành thạo.
-              </p>
-              {coverage.gaps.length > 0 && <p className={s.note}>Kỹ năng còn thiếu: {coverage.gaps.join(', ')}</p>}
+              <h2>Khóa học phù hợp trong hệ thống</h2>
+              {courses.length > 0 ? (
+                <ul className={s.courseList}>
+                  {courses.map((course) => (
+                    <li key={course.id}><Link href={`/courses/${encodeURIComponent(course.id)}`}>{course.title}</Link>{course.completed && <span className={s.courseCompleted}>Đã hoàn thành</span>}</li>
+                  ))}
+                </ul>
+              ) : <p className={s.note}>Hiện chưa có khóa học đã xuất bản phù hợp trong lộ trình này.</p>}
             </>
           )}
           <h2>Chủ đề</h2>

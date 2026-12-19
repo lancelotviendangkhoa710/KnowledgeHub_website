@@ -35,11 +35,6 @@ export default function RoadmapCard({ roadmap, onDelete, deleting }: Props) {
           <h2><Link href={href} className={s.titleLink}>{roadmap.title}</Link></h2>
           <p className={s.muted}>{roadmap.goal}</p>
           {isAiRoadmap && roadmap.ai_summary && <p className={s.muted}>{roadmap.ai_summary}</p>}
-          {isAiRoadmap && roadmap.coverage && (
-            <p className={s.match}>
-              Độ phù hợp {Math.round(roadmap.coverage.overall_percent)}% · Khóa học trong hệ thống {Math.round(roadmap.coverage.internal_percent)}% · Tài nguyên bên ngoài {Math.round(roadmap.coverage.external_percent)}% · Còn thiếu {roadmap.coverage.gaps.length} kỹ năng
-            </p>
-          )}
           <div className={s.bar} aria-hidden="true"><b style={{ width: `${percent}%` }} /></div>
           <p className={s.count}>
             {completedCount} trên {roadmap.items.length} bước đã xong · {statusLabels[roadmap.status]}

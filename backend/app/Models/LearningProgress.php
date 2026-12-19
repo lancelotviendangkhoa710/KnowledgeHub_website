@@ -14,7 +14,7 @@ class LearningProgress extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['roadmap_item_id', 'status', 'started_at', 'completed_at', 'updated_at'];
+    protected $fillable = ['roadmap_item_id', 'status', 'status_source', 'started_at', 'completed_at', 'updated_at'];
 
     protected $casts = [
         'started_at' => 'datetime',

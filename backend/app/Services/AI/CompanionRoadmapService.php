@@ -2,12 +2,15 @@
 
 namespace App\Services\AI;
 
+use App\Models\ArticleCompletion;
 use App\Models\Conversation;
 use App\Models\LearningRoadmap;
 use App\Models\Message;
 use App\Models\User;
+use App\Services\Learning\ArticleCompletionService;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -29,6 +32,7 @@ class CompanionRoadmapService
         private readonly CompanionRoadmapAiClient $ai,
         private readonly RoadmapCatalogService $catalog,
         private readonly UserMemoryService $memories,
+        private readonly ArticleCompletionService $completions,
     ) {}
 
     public function preview(User $user, Conversation $conversation): array
@@ -41,12 +45,14 @@ class CompanionRoadmapService
         if ($messages === []) {
             $question = 'What career or learning goal would you like a roadmap for? Tell me your current level, available weeks, and study hours per week.';
             $this->appendQuestion($conversation, $question);
+
             return ['state' => 'needs_input', 'question' => $question, 'missing_fields' => ['goal', 'level', 'weeks', 'hours_per_week']];
         }
 
         $intent = $this->ai->post('/v1/roadmaps/intent', [
             'messages' => $messages,
             'memory' => array_map(static fn (string $value): string => mb_substr($value, 0, 500), $this->memories->activeForPrompt($user, 10)),
+            'completed_courses' => $this->completedCourseTitles($user),
         ]);
         if (($intent['status'] ?? null) === 'needs_input') {
             $question = $intent['question'] ?? null;
@@ -57,6 +63,7 @@ class CompanionRoadmapService
                 throw new RuntimeException('Roadmap generation returned an invalid response.', 502);
             }
             $this->appendQuestion($conversation, $question);
+
             return ['state' => 'needs_input', 'question' => $question, 'missing_fields' => $missing];
         }
         if (($intent['status'] ?? null) !== 'ready') {
@@ -64,6 +71,7 @@ class CompanionRoadmapService
         }
 
         $profile = $this->validateProfile($intent['profile'] ?? null);
+
         return $this->generateDraft($user, $conversation, $profile);
     }
 
@@ -75,18 +83,24 @@ class CompanionRoadmapService
             'target_job_requirements' => isset($input['target_job_requirements']) ? trim($input['target_job_requirements']) : null,
             'weeks' => (int) $input['weeks'],
             'hours_per_week' => (int) $input['hours_per_week'],
+            'completed_courses' => $this->completedCourseTitles($user),
         ]);
         $profile = $this->validateProfile($intent['profile'] ?? null);
         $profile['current_level_text'] = trim($input['current_level']);
+
         return $this->generateDraft($user, null, $profile);
     }
 
     private function generateDraft(User $user, ?Conversation $conversation, array $profile): array
     {
         $skills = $profile['skills'];
+        $completedIds = $this->completedCourseIds($user);
         $ranked = $this->catalog->rank($skills, $profile['goal']);
-        $composition = $this->ai->post('/v1/roadmaps/compose', ['profile' => $profile, 'skills' => $skills]);
+        $composition = $this->ai->post('/v1/roadmaps/compose', [
+            'profile' => $profile, 'skills' => $skills, 'completed_courses' => $this->completedCourseTitles($user),
+        ]);
         $items = $this->validateComposition($composition, $skills);
+        $items = $this->attachCourses($items, $ranked, array_fill_keys($completedIds, true));
         $totalMinutes = $profile['weeks'] * $profile['hours_per_week'] * 60;
         $baseMinutes = intdiv($totalMinutes, count($items));
         $remainingMinutes = $totalMinutes % count($items);
@@ -99,8 +113,6 @@ class CompanionRoadmapService
             $item['week_end'] = intdiv($endMinute - 1, $weeklyMinutes) + 1;
         }
         unset($item);
-        $items = $this->attachCourses($items, $ranked);
-
         $internal = $this->internalCoverage($skills, $items, $ranked);
         $needsResources = array_values(array_filter($skills, static fn (string $skill): bool => $internal[$skill]['score'] < 1.0));
         $resources = [];
@@ -130,12 +142,14 @@ class CompanionRoadmapService
             'conversation_id' => $conversation?->id,
             'generation_key' => (string) Str::uuid(),
             'expires_at' => $expires->timestamp,
+            'completion_fingerprint' => $this->completionFingerprint($completedIds),
             'draft' => $draft,
         ], JSON_THROW_ON_ERROR));
 
         if (strlen($previewCiphertext) > 150000) {
             throw new RuntimeException('Roadmap preview is too large. Please shorten your details and try again.', 502);
         }
+
         return ['state' => 'ready', 'draft' => $draft, 'preview_token' => $previewCiphertext, 'expires_at' => $expires->toIso8601String()];
     }
 
@@ -178,7 +192,12 @@ class CompanionRoadmapService
         }
 
         try {
-            $roadmap = DB::transaction(function () use ($user, $draft, $generationKey): LearningRoadmap {
+            $roadmap = DB::transaction(function () use ($user, $draft, $generationKey, $signed): LearningRoadmap {
+                User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                if (! is_string($signed['completion_fingerprint'] ?? null)
+                    || $signed['completion_fingerprint'] !== $this->completionFingerprint($this->completedCourseIds($user))) {
+                    throw new RuntimeException('Course completion changed since preview. Generate a new roadmap.', 409);
+                }
                 $roadmap = LearningRoadmap::query()->create([
                     'user_id' => $user->id,
                     'title' => $draft['title'],
@@ -209,6 +228,7 @@ class CompanionRoadmapService
                             'external_resources' => $item['external_resources'],
                         ],
                     ]);
+                    $this->completions->syncItem($createdItem);
                     if ($previousItemId !== null) {
                         DB::table('roadmap_item_prerequisites')->insert([
                             'roadmap_item_id' => $createdItem->id,
@@ -217,8 +237,10 @@ class CompanionRoadmapService
                     }
                     $previousItemId = $createdItem->id;
                 }
+
                 return $roadmap->load('items');
             });
+
             return ['roadmap' => $roadmap, 'replayed' => false];
         } catch (UniqueConstraintViolationException $exception) {
             $existing = LearningRoadmap::query()->where('generation_key', $generationKey)->where('user_id', $user->id)->first();
@@ -237,10 +259,34 @@ class CompanionRoadmapService
         } else {
             $query->orderByDesc('created_at')->orderByDesc('id');
         }
+
         return $query->limit(20)->get(['role', 'content'])->reverse()->map(static fn (Message $message): array => [
             'role' => $message->role,
             'content' => mb_substr((string) $message->content, 0, 8000),
         ])->values()->all();
+    }
+
+    private function completedCourseIds(User $user): array
+    {
+        return ArticleCompletion::query()->where('user_id', $user->id)
+            ->pluck('article_id')->all();
+    }
+
+    private function completionFingerprint(array $ids): string
+    {
+        sort($ids, SORT_STRING);
+
+        return hash('sha256', implode('|', $ids));
+    }
+
+    private function completedCourseTitles(User $user): array
+    {
+        return ArticleCompletion::query()->where('user_id', $user->id)
+            ->orderByDesc('completed_at')->limit(20)->with('article.publishedVersion')->get()
+            ->map(static fn (ArticleCompletion $completion): ?string => $completion->article?->publishedVersion?->title)
+            ->filter(static fn (?string $title): bool => $title !== null && trim($title) !== '')
+            ->map(static fn (string $title): string => mb_substr($title, 0, 255))
+            ->values()->all();
     }
 
     private function appendQuestion(Conversation $conversation, string $question): void
@@ -267,7 +313,7 @@ class CompanionRoadmapService
             $last = Message::query()->where('conversation_id', $conversation->id)->max('created_at');
             $created = now()->startOfSecond();
             if ($last !== null && $created->lessThanOrEqualTo($last)) {
-                $created = \Illuminate\Support\Carbon::parse($last)->addSecond();
+                $created = Carbon::parse($last)->addSecond();
             }
             $message->created_at = $created;
             $message->save();
@@ -301,6 +347,7 @@ class CompanionRoadmapService
             }
             $constraints[] = trim($constraint);
         }
+
         return [
             'goal' => trim($value['goal']), 'level' => $value['level'],
             'weeks' => $value['weeks'], 'hours_per_week' => $value['hours_per_week'],
@@ -347,38 +394,73 @@ class CompanionRoadmapService
                 $normalized[$index % count($normalized)]['skills'][] = $skill;
             }
         }
+
         return $normalized;
     }
 
-    private function attachCourses(array $items, array $ranked): array
+    private function attachCourses(array $items, array $ranked, array $completed): array
     {
-        $used = [];
-        foreach ($items as &$item) {
-            $choices = [];
-            foreach ($item['skills'] as $skill) {
-                foreach ($ranked[$skill] ?? [] as $candidate) {
-                    $choices[] = $candidate;
-                }
-            }
-            usort($choices, static fn (array $a, array $b): int => ($b['score'] <=> $a['score']) ?: strcmp($a['id'], $b['id']));
-            $selected = null;
-            foreach ($choices as $choice) {
-                if (! isset($used[$choice['id']])) {
-                    $selected = $choice;
+        $selected = [];
+        foreach ($ranked as $skill => $candidates) {
+            $selected[$skill] = null;
+            foreach ($candidates as $candidate) {
+                if (! isset($completed[$candidate['id']])) {
+                    $selected[$skill] = $candidate;
                     break;
                 }
             }
-            if ($selected !== null) {
-                $used[$selected['id']] = true;
-                $item['article_id'] = $selected['id'];
-                $item['course'] = [
-                    'id' => $selected['id'], 'title' => $selected['title'], 'url' => $selected['url'],
-                    'reason' => $selected['evidence'],
-                ];
+            $selected[$skill] ??= $candidates[0] ?? null;
+        }
+
+        $result = [];
+        $courseIndex = [];
+        foreach ($items as $item) {
+            $newCourses = [];
+            $unmatched = [];
+            foreach ($item['skills'] as $skill) {
+                $course = $selected[$skill] ?? null;
+                if ($course === null) {
+                    $unmatched[] = $skill;
+
+                    continue;
+                }
+                if (isset($courseIndex[$course['id']])) {
+                    $index = $courseIndex[$course['id']];
+                    if (! in_array($skill, $result[$index]['skills'], true)) {
+                        $result[$index]['skills'][] = $skill;
+                    }
+
+                    continue;
+                }
+                if (! isset($newCourses[$course['id']])) {
+                    $newCourses[$course['id']] = [
+                        ...$item,
+                        'title' => $course['title'],
+                        'skills' => [],
+                        'article_id' => $course['id'],
+                        'course' => [
+                            'id' => $course['id'], 'title' => $course['title'], 'url' => $course['url'],
+                            'reason' => $course['evidence'], 'completed' => isset($completed[$course['id']]),
+                        ],
+                    ];
+                }
+                $newCourses[$course['id']]['skills'][] = $skill;
+            }
+            foreach ($newCourses as $courseId => $courseItem) {
+                $courseIndex[$courseId] = count($result);
+                $result[] = $courseItem;
+            }
+            if ($unmatched !== [] || $newCourses === []) {
+                $item['skills'] = $unmatched !== [] ? $unmatched : $item['skills'];
+                $result[] = $item;
             }
         }
+        foreach ($result as $index => &$item) {
+            $item['position'] = $index + 1;
+        }
         unset($item);
-        return $items;
+
+        return $result;
     }
 
     private function internalCoverage(array $skills, array $items, array $ranked): array
@@ -398,6 +480,7 @@ class CompanionRoadmapService
             }
             $result[$skill] = $best;
         }
+
         return $result;
     }
 
@@ -423,6 +506,7 @@ class CompanionRoadmapService
                 $resources[$resource['skill']][] = $resource;
             }
         }
+
         return $resources;
     }
 
@@ -474,6 +558,7 @@ class CompanionRoadmapService
                 array_filter($skillScores, static fn (array $entry): bool => $entry['internal'] + $entry['external'] < 100))),
             'skills' => $skillScores,
         ];
+
         return [$items, $coverage];
     }
 
@@ -483,6 +568,7 @@ class CompanionRoadmapService
             return false;
         }
         $parts = parse_url($url);
+
         return is_array($parts) && ($parts['scheme'] ?? null) === 'https'
             && in_array(strtolower($parts['host'] ?? ''), self::OFFICIAL_HOSTS, true)
             && ! isset($parts['user']) && ! isset($parts['pass'])
@@ -520,6 +606,7 @@ class CompanionRoadmapService
                     $url = 'https://'.parse_url($url, PHP_URL_HOST).$base.'/'.$location;
                 }
             }
+
             return false;
         } catch (\Throwable) {
             return false;

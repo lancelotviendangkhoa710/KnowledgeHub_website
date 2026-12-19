@@ -66,7 +66,7 @@ class FormIntentTests(unittest.IsolatedAsyncioTestCase):
         return main.FormIntentInput(
             career_goal="Become a data engineer", current_level="I know basic SQL and am new to data engineering",
             target_job_requirements="Must know SQL and Python", weeks=12,
-            hours_per_week=8,
+            hours_per_week=8, completed_courses=["SQL basics"],
         )
 
     async def test_form_sends_job_requirements(self):
@@ -75,6 +75,7 @@ class FormIntentTests(unittest.IsolatedAsyncioTestCase):
             result = await main.roadmap_form_intent(self.request(), "internal")
         self.assertEqual(PROFILE["skills"], result["profile"]["skills"])
         self.assertIn("Must know SQL", str(completion.call_args.args[1]))
+        self.assertIn("SQL basics", str(completion.call_args.args[1]))
 
     async def test_provider_cannot_change_user_level_or_study_time(self):
         output = main.FormIntentOutput(profile={**PROFILE, "weeks": 24})

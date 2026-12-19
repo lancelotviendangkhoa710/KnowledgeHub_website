@@ -3,18 +3,18 @@
 namespace App\Services\Learning;
 
 use App\Models\Article;
+use App\Models\ArticleCompletion;
 use App\Models\LearningRoadmap;
 use App\Models\RoadmapItem;
 use App\Models\User;
 use App\Policies\RoadmapPolicy;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RoadmapService
 {
-    public function __construct(private readonly RoadmapPolicy $policy) {}
+    public function __construct(private readonly RoadmapPolicy $policy, private readonly ArticleCompletionService $completions) {}
 
     /**
      * @param  array{q?: ?string, level?: ?string, sort?: string}  $filters
@@ -70,6 +70,11 @@ class RoadmapService
         }
         $published = Article::query()->published()->whereIn('id', $ids)
             ->with('publishedVersion:id,article_id,title')->get()->keyBy('id');
+        $ownerIds = $roadmaps->pluck('user_id')->unique()->values()->all();
+        $completed = ArticleCompletion::query()->whereIn('user_id', $ownerIds)->whereIn('article_id', $ids)
+            ->get(['user_id', 'article_id'])->mapWithKeys(static fn (ArticleCompletion $row): array => [
+                $row->user_id.'|'.$row->article_id => true,
+            ]);
         foreach ($roadmaps as $roadmap) {
             if ($roadmap->origin !== 'ai') {
                 continue;
@@ -85,10 +90,12 @@ class RoadmapService
                     'title' => (string) $article->publishedVersion?->title,
                     'url' => '/courses/'.rawurlencode((string) $article->slug),
                     'reason' => $details['course']['reason'] ?? null,
+                    'completed' => $completed->has($roadmap->user_id.'|'.$article->id),
                 ];
                 $item->ai_details = $details;
             }
         }
+
         return $roadmaps;
     }
 
@@ -104,6 +111,7 @@ class RoadmapService
     {
         return DB::transaction(function () use ($roadmap, $attributes): LearningRoadmap {
             $roadmap->update($attributes);
+
             return $this->refreshCourseLinks(collect([$roadmap->fresh(['items'])]))->first();
         });
     }
@@ -116,7 +124,13 @@ class RoadmapService
     public function createItem(LearningRoadmap $roadmap, array $attributes): RoadmapItem
     {
         try {
-            return DB::transaction(fn (): RoadmapItem => $roadmap->items()->create($attributes));
+            return DB::transaction(function () use ($roadmap, $attributes): RoadmapItem {
+                User::query()->whereKey($roadmap->user_id)->lockForUpdate()->firstOrFail();
+                $item = $roadmap->items()->create($attributes);
+                $this->completions->syncItem($item);
+
+                return $item->fresh();
+            });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'position' => 'The position has already been taken.',
@@ -133,7 +147,13 @@ class RoadmapService
     {
         try {
             return DB::transaction(function () use ($item, $attributes): RoadmapItem {
+                User::query()->whereKey($item->roadmap()->value('user_id'))->lockForUpdate()->firstOrFail();
+                $previousArticleId = $item->article_id;
                 $item->update($attributes);
+                if (array_key_exists('article_id', $attributes)) {
+                    $this->completions->syncChangedItem($item, $previousArticleId);
+                }
+
                 return $item->fresh();
             });
         } catch (UniqueConstraintViolationException) {

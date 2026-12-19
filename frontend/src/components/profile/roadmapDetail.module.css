@@ -17,6 +17,11 @@
 .readme h2:first-child { margin-top: 0; }
 .prose { color: var(--ink); font-size: 15px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .note { color: var(--ink-3); font-size: 13px; }
+.courseList { margin: 0; padding-left: 20px; }
+.courseList li { padding: 3px 0; }
+.courseList a { color: var(--brand); overflow-wrap: anywhere; }
+.courseList a:hover { text-decoration: underline; }
+.courseCompleted { margin-left: 10px; color: var(--ok); font-size: 13px; font-weight: 700; }
 .progress { height: 8px; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; }
 .progress b { display: block; height: 100%; background: var(--brand); border-radius: var(--r-pill); }
 
