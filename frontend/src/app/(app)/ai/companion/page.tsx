@@ -9,13 +9,13 @@ import RoadmapForm from '@/components/learning/RoadmapForm';
 import { LogoMark } from '@/components/layout/Logo';
 import AssistantMarkdown from '@/components/ai/AssistantMarkdown';
 import { getAccessToken } from '@/lib/authToken';
+import { companionLoginRedirect } from '@/lib/companionNavigation';
 import { aiRoadmapClient } from '@/lib/aiRoadmapClient';
 import type { ConversationMode, NotebookDocument } from '@/lib/aiRoadmapClient';
 import type { AIConversation, AIMessage, SendMessageResult } from '@/types/ai';
 import styles from './companion.module.css';
 
 const MOBILE_QUERY = '(max-width: 980px)';
-const LOGIN_REDIRECT = '/login?redirect=%2Fai%2Fcompanion';
 const MAX_MESSAGE_LENGTH = 8000;
 const NOTEBOOK_SESSION_KEY = 'knowledgehub:active-notebook';
 const STALE_CONVERSATION_MESSAGE = 'Cuộc trò chuyện này không còn tồn tại, có thể đã bị xóa.';
@@ -200,8 +200,9 @@ export default function AICompanionPage() {
 
   useEffect(() => {
     mountedRef.current = true;
+    if (new URLSearchParams(window.location.search).get('roadmap') === '1') setRoadmapMode(true);
     if (!getAccessToken()) {
-      router.replace(LOGIN_REDIRECT);
+      router.replace(companionLoginRedirect(window.location.search));
       return;
     }
     const initialMode: ConversationMode = new URLSearchParams(window.location.search).get('mode') === 'notebook'
@@ -285,7 +286,7 @@ export default function AICompanionPage() {
   function handleApiError(caught: unknown, fallback: string): void {
     const apiError = toApiError(caught);
     if (apiError.status === 401) {
-      router.replace(LOGIN_REDIRECT);
+      router.replace(companionLoginRedirect(window.location.search));
       return;
     }
     if (apiError.code === 'chat_disabled') {
@@ -320,7 +321,7 @@ export default function AICompanionPage() {
       if (!mountedRef.current || requestVersion !== conversationRequestVersionRef.current || notebookModeRef.current !== (mode === 'notebook')) return;
       const apiError = toApiError(caught);
       if (apiError.status === 401) {
-        router.replace(LOGIN_REDIRECT);
+        router.replace(companionLoginRedirect(window.location.search));
         return;
       }
       if (isNotFoundError(apiError)) {
@@ -358,7 +359,7 @@ export default function AICompanionPage() {
       if (!mountedRef.current || requestVersion !== conversationRequestVersionRef.current || notebookModeRef.current !== (mode === 'notebook')) return;
       const apiError = toApiError(caught);
       if (apiError.status === 401) {
-        router.replace(LOGIN_REDIRECT);
+        router.replace(companionLoginRedirect(window.location.search));
         return;
       }
       setError('Không làm mới được danh sách cuộc trò chuyện. Vui lòng thử lại.');
@@ -928,10 +929,6 @@ export default function AICompanionPage() {
   const overviewDocument = readyNotebookDocuments[0] ?? null;
   const selectedNotebookSourceCount = readyNotebookDocuments.filter((document) => selectedNotebookDocumentIds.includes(document.id)).length;
   const notebookSourceLabel = notebookDocuments.length ? `${selectedNotebookSourceCount}/${notebookDocuments.length} nguồn` : 'Thêm nguồn';
-  const openRoadmapForm = () => {
-    roadmapReturnScrollRef.current = threadRef.current?.scrollTop ?? null;
-    setRoadmapMode(true);
-  };
   const dismissButton = (label: string, onClick: () => void) => (
     <button type="button" className={styles.iconButton} onClick={onClick} aria-label={label}>
       <Icon size={14}><path d="M18 6 6 18M6 6l12 12" /></Icon>
@@ -1213,10 +1210,6 @@ export default function AICompanionPage() {
 
             <div className={styles.compose}>
               <div className={styles.composeIn}>
-                {!notebookMode && <div className={styles.sugg} role="group" aria-label="Công cụ lộ trình">
-                  <button type="button" className={styles.suggAction} onClick={openRoadmapForm}>Tạo lộ trình bằng AI</button>
-                  <Link className={styles.suggAction} href="/learning/my-roadmaps">Lộ trình AI của tôi</Link>
-                </div>}
                 {notebookMode && (
                   <button type="button" className={styles.sourceChip} onClick={() => setNotebookSourcesOpen(true)} aria-haspopup="dialog">
                     <Icon size={15}><path d="M6 2h9l4 4v16H6zM15 2v5h4M9 13h6M9 17h6" /></Icon>

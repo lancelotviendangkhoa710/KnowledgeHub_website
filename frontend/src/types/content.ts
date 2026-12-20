@@ -18,6 +18,8 @@ export interface ArticleVersion {
   id: string;
   article_id: string;
   version_no: number;
+  cover_template?: string | null;
+  cover_image_url?: string | null;
   title: string;
   content: string;
   created_by?: string;

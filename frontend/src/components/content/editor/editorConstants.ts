@@ -8,6 +8,7 @@ export interface StoredDraft {
   tags: string[];
   content: string;
   isSlugLocked: boolean;
+  cover?: import('./CoverPicker').CoverChoice;
   savedAt: number;
 }
 

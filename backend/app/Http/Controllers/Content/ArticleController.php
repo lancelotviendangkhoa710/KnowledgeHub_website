@@ -131,6 +131,18 @@ class ArticleController extends Controller
     /**
      * Create a new article with initial version 1 (status: draft).
      */
+    public function cover(Request $request, \App\Models\ArticleVersion $version)
+    {
+        $article = $version->article;
+        abort_unless($article, 404);
+        $public = $article->isPublished() && $article->published_version_id === $version->id;
+        abort_unless($public || $this->canSeeAllVersions($this->resolveUser($request), $article), 403);
+        abort_unless($version->cover_image_path && \Illuminate\Support\Facades\Storage::disk('notebook')->exists($version->cover_image_path), 404);
+        return \Illuminate\Support\Facades\Storage::disk('notebook')->response($version->cover_image_path, null, [
+            'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function store(CreateArticleRequest $request): JsonResponse
     {
         $article = $this->articleService->create($request->validated(), $request->user());

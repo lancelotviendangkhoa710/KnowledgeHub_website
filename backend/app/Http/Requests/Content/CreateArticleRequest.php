@@ -15,6 +15,8 @@ class CreateArticleRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'cover_template' => 'nullable|in:sys,prog,data,career',
+            'cover_image' => 'nullable|file|mimes:jpg,jpeg,png,webp|mimetypes:image/jpeg,image/png,image/webp|max:5120',
             'title' => 'required|string|max:255',
             'content' => 'required|string',
             'slug' => 'nullable|string|max:255|unique:articles,slug',

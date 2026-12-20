@@ -20,6 +20,7 @@ Route::post('/internal/ai/purge-deleted-users', RetentionPurgeController::class)
 // assigned in docs/team/OWNERSHIP.md before merge (still TBD at the time of writing).
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/ai/companion/quick-chat', \App\Http\Controllers\AI\QuickChatController::class)->middleware('throttle:20,1,quick-chat');
     // Role-scoped agent workflows. Laravel validates every action and owns all writes.
     // Each route gets its own throttle prefix: the default limiter keys on the
     // user id alone, so one shared counter would let a cheap route starve the rest.

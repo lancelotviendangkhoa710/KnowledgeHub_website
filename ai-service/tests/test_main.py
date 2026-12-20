@@ -183,6 +183,14 @@ class RoadmapServiceTests(unittest.IsolatedAsyncioTestCase):
 
 
 class ChatServiceTests(unittest.IsolatedAsyncioTestCase):
+    def test_chat_message_length_depends_on_role(self):
+        self.assertEqual(len(main.ChatMessage(role="assistant", content="a" * 16000).content), 16000)
+        self.assertEqual(len(main.ChatMessage(role="user", content="a" * 8000).content), 8000)
+        with self.assertRaises(ValidationError):
+            main.ChatMessage(role="assistant", content="a" * 16001)
+        with self.assertRaises(ValidationError):
+            main.ChatMessage(role="user", content="a" * 8001)
+
     """Verify the AI-02 chat contract, prompt isolation, and provider error mapping."""
 
     def setUp(self):

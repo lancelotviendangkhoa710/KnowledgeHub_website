@@ -28,6 +28,7 @@ import { useEditorFormatting } from '@/components/content/editor/hooks/useEditor
 import { EditorHeader } from '@/components/content/editor/EditorHeader';
 import { DraftRecoveryBanner } from '@/components/content/editor/DraftRecoveryBanner';
 import { EditorNotices } from '@/components/content/editor/EditorNotices';
+import CoverPicker, { CoverChoice } from '@/components/content/editor/CoverPicker';
 import { CourseInfoPanel } from '@/components/content/editor/CourseInfoPanel';
 import { ContentEditor } from '@/components/content/editor/ContentEditor';
 import { VideoDialog } from '@/components/content/editor/VideoDialog';
@@ -48,6 +49,7 @@ export default function ContributorCourseCreatePage() {
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(getCurrentUser);
   const [authChecked, setAuthChecked] = useState(false);
+  const [cover, setCover] = useState<CoverChoice>({ template: '', image: '' });
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [isSlugLocked, setIsSlugLocked] = useState(true);
@@ -72,7 +74,7 @@ export default function ContributorCourseCreatePage() {
     parentAbortRef,
     loadTaxonomy,
     loadParentCourse,
-  } = useEditorLoaders({ setCategoryId, setTitle, setContent, setSelectedTags });
+  } = useEditorLoaders({ setCategoryId, setTitle, setContent, setSelectedTags, setCover });
 
   // Category hierarchy grouping (Domains and Sub-categories)
   const groupedCategories = useMemo(() => groupCategories(categories), [categories]);
@@ -107,6 +109,7 @@ export default function ContributorCourseCreatePage() {
     selectedTags,
     content,
     isSlugLocked,
+    cover, setCover,
     setTitle,
     setSlug,
     setCategoryId,
@@ -187,6 +190,7 @@ export default function ContributorCourseCreatePage() {
             }
           }
           if (parsed.content) setContent(parsed.content);
+          if (parsed.cover) setCover(parsed.cover);
         } catch {
           // ignore corrupted draft
         }
@@ -319,16 +323,30 @@ export default function ContributorCourseCreatePage() {
     let redirectTarget = '/courses';
 
     try {
+      const makePayload = async (fields: Record<string, unknown>) => {
+        const form = new FormData();
+        Object.entries(fields).forEach(([key, value]) => {
+          if (Array.isArray(value)) value.forEach(v => form.append(`${key}[]`, String(v)));
+          else if (value !== null && value !== undefined) form.append(key, String(value));
+        });
+        if (parentId && cover.sourceVersion) form.append('cover_source_version', cover.sourceVersion);
+        if (cover.template && !cover.existing) form.append('cover_template', cover.template);
+        if (cover.image) {
+          const blob = await (await fetch(cover.image)).blob();
+          form.append('cover_image', blob, `cover.${blob.type.split('/')[1] || 'png'}`);
+        }
+        return form;
+      };
       if (parentId) {
         type VersionCreateResponse = {
           status: string;
           message: string;
           data?: { id: string; article_id: string; version_no: number };
         };
-        const verRes = await api.post<VersionCreateResponse>(`/v1/articles/${parentId}/versions`, {
+        const verRes = await api.post<VersionCreateResponse>(`/v1/articles/${parentId}/versions`, await makePayload({
           title,
           content,
-        });
+        }));
 
         if (publish && verRes?.data?.id) {
           await api.post(`/v1/articles/${parentId}/publish`, {
@@ -352,7 +370,7 @@ export default function ContributorCourseCreatePage() {
           status: publish ? undefined : 'draft',
         };
 
-        const res = await api.post<ArticleCreateResponse>('/v1/articles', payload);
+        const res = await api.post<ArticleCreateResponse>('/v1/articles', await makePayload(payload));
 
         const createdId = res?.data?.id;
         const finalSlug = res?.data?.slug || slug;
@@ -458,6 +476,7 @@ export default function ContributorCourseCreatePage() {
       {/* Main layout: form + editor on the left (.ep), live preview on the right (.pv) */}
       <div className={styles.ed} data-mode={viewMode}>
         <div className={`${styles.col} ${styles.ep}`}>
+          <CoverPicker value={cover} onChange={setCover} />
           <CourseInfoPanel
             title={title}
             handleTitleChange={handleTitleChange}

@@ -24,6 +24,7 @@ sudo docker compose --project-directory /opt/knowledgehub-infra exec -T db psql 
   -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.jobs, public.failed_jobs TO knowledgehub_app;' \
   -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.password_reset_tokens TO knowledgehub_app;' \
   -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.article_completions TO knowledgehub_app;' \
+  -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.article_enrollments TO knowledgehub_app;' \
   -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.assessment_questions, public.assessment_options, public.assessment_attempts TO knowledgehub_app;' \
   -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.course_quizzes, public.course_quiz_versions, public.course_quiz_questions, public.course_quiz_options, public.course_quiz_attempts TO knowledgehub_app;' \
   -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.agent_course_drafts, public.agent_course_draft_videos, public.course_video_items TO knowledgehub_app;' \

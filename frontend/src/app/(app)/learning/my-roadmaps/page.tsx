@@ -111,7 +111,7 @@ export default function MyRoadmapsPage() {
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); }} placeholder="Tìm lộ trình theo tên hoặc mục tiêu…" aria-label="Tìm lộ trình của tôi" />
         </div>
         <div className={styles.btns}>
-          <Link className={`${styles.btn} ${styles.btnGhost}`} href="/ai/companion">Tạo bằng AI</Link>
+          <Link className={`${styles.btn} ${styles.btnGhost}`} href="/ai/companion?roadmap=1">Tạo bằng AI</Link>
           <Link className={styles.btn} href="/learning/my-roadmaps/new">
             <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
             Tạo lộ trình
@@ -125,7 +125,7 @@ export default function MyRoadmapsPage() {
           {!loaded ? null : roadmaps.length === 0 ? (
             <p className={styles.emptyMain}>
               Chưa có lộ trình nào. <Link href="/learning/my-roadmaps/new">Tự tạo lộ trình</Link>,{' '}
-              <Link href="/learning/roadmaps">dùng một lộ trình mẫu</Link> hoặc <Link href="/ai/companion">nhờ trợ lý AI</Link>.
+              <Link href="/learning/roadmaps">dùng một lộ trình mẫu</Link> hoặc <Link href="/ai/companion?roadmap=1">nhờ trợ lý AI</Link>.
             </p>
           ) : (
             <>

@@ -83,6 +83,8 @@ erDiagram
         uuid id PK
         uuid article_id FK
         int version_no "unique per article"
+        string cover_template "nullable"
+        string cover_image_path "nullable private object key"
         string title
         text content
         uuid created_by FK
@@ -286,6 +288,14 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
+    article_enrollments {
+        uuid id PK
+        uuid user_id FK "unique with article_id"
+        uuid article_id FK
+        timestamptz started_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
     users ||--o{ learning_roadmaps : "owns"
     learning_roadmaps ||--o{ roadmap_items : "contains"
     articles ||--o{ roadmap_items : "referenced by"
@@ -293,6 +303,8 @@ erDiagram
     roadmap_items ||--o{ roadmap_item_prerequisites : "depends on"
     users ||--o{ article_completions : "completes"
     articles ||--o{ article_completions : "completed by"
+    users ||--o{ article_enrollments : "starts"
+    articles ||--o{ article_enrollments : "started by"
 ```
 
 ---
@@ -380,6 +392,8 @@ erDiagram
 | prerequisite_item_id | roadmap_item_prerequisites | roadmap_items | CASCADE |
 | user_id | article_completions | users | CASCADE |
 | article_id | article_completions | articles | CASCADE |
+| user_id | article_enrollments | users | CASCADE |
+| article_id | article_enrollments | articles | CASCADE |
 | user_id | subscriptions | users | RESTRICT |
 | plan_id | subscriptions | plans | RESTRICT |
 | subscription_id | payments | subscriptions | RESTRICT |

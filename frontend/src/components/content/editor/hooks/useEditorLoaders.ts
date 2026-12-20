@@ -7,7 +7,9 @@ export function useEditorLoaders({
   setTitle,
   setContent,
   setSelectedTags,
+  setCover,
 }: {
+  setCover: Dispatch<SetStateAction<import('../CoverPicker').CoverChoice>>;
   setCategoryId: Dispatch<SetStateAction<string>>;
   setTitle: Dispatch<SetStateAction<string>>;
   setContent: Dispatch<SetStateAction<string>>;
@@ -92,6 +94,7 @@ export function useEditorLoaders({
       }
       const v = art.published_version || art.latest_version;
       if (v) {
+        setCover(prev => prev.template || prev.image || prev.existing ? prev : { template: v.cover_template ?? '', image: '', existing: v.cover_image_url, sourceVersion: v.id });
         // Prefill only empty fields so a late response never overwrites what the author already typed or restored.
         setTitle((prev) => (prev.trim() ? prev : `Revision: ${v.title}`));
         setContent((prev) => (prev.trim() ? prev : v.content));
@@ -117,7 +120,7 @@ export function useEditorLoaders({
         setParentWaking(false);
       }
     }
-  }, [setCategoryId, setContent, setSelectedTags, setTitle]);
+  }, [setCategoryId, setContent, setSelectedTags, setTitle, setCover]);
 
   return {
     categories,

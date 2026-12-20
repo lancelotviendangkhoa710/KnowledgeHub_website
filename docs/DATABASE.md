@@ -120,6 +120,9 @@ The agent CV assessment adds nullable `assessment` JSONB to `user_cvs`. The PDF 
 | `learning_progress` | 1:1 progress tracker per item; `status` is authoritative. `status_source` records `manual` or `course` for safe course unmarking. |
 | `roadmap_item_prerequisites` | DAG prerequisites. Self-ref forbidden by CHECK. |
 | `article_completions` | ACT-DB-01: a user marked a course (published article) as completed. Unique per user and article; feeds the profile heatmap and history together with completed roadmap steps. RLS enabled. |
+| `article_enrollments` | Explicit course starts, unique per user and article; `started_at` records the first start. User and article foreign keys cascade. Completion remains authoritative in `article_completions`. RLS is enabled; when present at migration time, `knowledgehub_app` receives a role-specific policy and the application enforces ownership. |
+
+Course cover selections are versioned on `article_versions` using nullable `cover_template` and `cover_image_path`. Cover files use the existing notebook storage disk under the separate `course-covers/` prefix; database backups must be accompanied by backups of that prefix.
 
 AI-05 Companion roadmaps use additive Learning columns: `learning_roadmaps.origin`
 (`legacy` by default, `ai` for the new flow), nullable unique UUID

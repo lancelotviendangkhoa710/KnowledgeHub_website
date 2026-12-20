@@ -3,6 +3,8 @@ import { LOCAL_STUDIO_DRAFT_KEY, StoredDraft } from '../editorConstants';
 import { formatClock, hasDraftContent } from '../editorUtils';
 
 interface DraftFields {
+  cover: import('../CoverPicker').CoverChoice;
+  setCover: (v: import('../CoverPicker').CoverChoice) => void;
   title: string;
   slug: string;
   categoryId: string;
@@ -18,6 +20,7 @@ interface DraftFields {
 }
 
 export function useDraftAutosave({
+  cover, setCover,
   title,
   slug,
   categoryId,
@@ -35,9 +38,9 @@ export function useDraftAutosave({
   const [lastSavedNotice, setLastSavedNotice] = useState<string | null>(null);
 
   // Giữ giá trị mới nhất trong ref để lịch tự lưu 20 giây không bị đặt lại sau mỗi ký tự gõ.
-  const latest = useRef<StoredDraft>({ title, slug, categoryId, tags: selectedTags, content, isSlugLocked, savedAt: 0 });
+  const latest = useRef<StoredDraft>({ cover, title, slug, categoryId, tags: selectedTags, content, isSlugLocked, savedAt: 0 });
   useEffect(() => {
-    latest.current = { title, slug, categoryId, tags: selectedTags, content, isSlugLocked, savedAt: 0 };
+    latest.current = { cover, title, slug, categoryId, tags: selectedTags, content, isSlugLocked, savedAt: 0 };
   });
 
   const pendingRef = useRef(pendingDraft);
@@ -73,7 +76,7 @@ export function useDraftAutosave({
           localStorage.setItem(LOCAL_STUDIO_DRAFT_KEY, JSON.stringify({ ...draft, savedAt: Date.now() }));
           setLastSavedNotice(`Đã tự lưu bản nháp lúc ${formatClock(Date.now())}`);
         } catch {
-          // ignore localStorage quota error
+          setLastSavedNotice('Không đủ dung lượng lưu bản nháp kèm ảnh trên máy. Hãy lưu bản nháp lên máy chủ.');
         }
       }
     }, 20000);
@@ -90,6 +93,7 @@ export function useDraftAutosave({
     if (Array.isArray(pendingDraft.tags)) setSelectedTags(pendingDraft.tags);
     if (typeof pendingDraft.content === 'string') setContent(pendingDraft.content);
     if (typeof pendingDraft.isSlugLocked === 'boolean') setIsSlugLocked(pendingDraft.isSlugLocked);
+    setCover(pendingDraft.cover ?? { template: '', image: '' });
     setPendingDraft(null);
     setLastSavedNotice('Đã khôi phục bản nháp từ máy này.');
     setTimeout(() => setLastSavedNotice(null), 4000);
