@@ -53,7 +53,7 @@ class AgentCourseDraftController extends Controller
         $this->allowed();
         $data = $request->validate([
             ...$this->criteriaRules(),
-            'notes' => ['sometimes', 'string', 'max:3000'],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:3000'],
             'playlist_id' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{2,100}$/D'],
             'playlist_title' => ['required', 'string', 'min:1', 'max:200'],
             'excluded_video_ids' => ['sometimes', 'array'],
@@ -79,7 +79,7 @@ class AgentCourseDraftController extends Controller
             'title' => ['sometimes', 'string', 'min:3', 'max:200'],
             'summary' => ['sometimes', 'string', 'min:10', 'max:2000'],
             'questions' => ['sometimes', 'array', 'min:5', 'max:10'],
-            'notes' => ['sometimes', 'string', 'max:3000'],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:3000'],
             'excluded_video_ids' => ['sometimes', 'array'],
             'excluded_video_ids.*' => ['required', 'string', 'distinct', 'regex:/^[A-Za-z0-9_-]{11}$/D'],
         ]);

@@ -16,6 +16,20 @@ class AgentCourseDraftTest extends TestCase
 {
     use RefreshDatabase, ContentTestHelper;
 
+    public function test_optional_notes_can_be_empty_when_creating_and_updating_a_draft(): void
+    {
+        config(['services.ai.agent_courses_enabled' => true]);
+        Queue::fake();
+        Sanctum::actingAs($this->createUserWithRole('contributor'));
+        $id = $this->postJson('/api/ai/agents/courses/drafts', [
+            'topic' => 'PHP', 'goal' => 'Build a project', 'level' => 'beginner', 'language' => 'vi',
+            'playlist_id' => 'PLabcdefghijk', 'playlist_title' => 'PHP', 'notes' => '',
+        ])->assertAccepted()->assertJsonPath('data.notes', '')->json('data.id');
+        DB::table('agent_course_drafts')->where('id', $id)->update(['status' => 'needs_input', 'notes' => 'Earlier notes']);
+        $this->patchJson("/api/ai/agents/courses/drafts/{$id}", ['notes' => ''])
+            ->assertOk()->assertJsonPath('data.notes', '');
+    }
+
     public function test_discovery_uses_learning_criteria_and_authorization(): void
     {
         config(['services.ai.url' => 'https://ai.example', 'services.ai.token' => 'test-token',
