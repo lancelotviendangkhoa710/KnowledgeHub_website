@@ -7,6 +7,7 @@ use App\Http\Requests\Content\CreateArticleRequest;
 use App\Http\Requests\Content\PublishArticleRequest;
 use App\Http\Requests\Content\UpdateArticleRequest;
 use App\Models\Article;
+use App\Models\Bookmark;
 use App\Models\User;
 use App\Services\Content\ArticleService;
 use Illuminate\Http\JsonResponse;
@@ -113,6 +114,10 @@ class ArticleController extends Controller
 
             Gate::forUser($user)->authorize('view', $article);
         }
+
+        // The course page shows "Đã lưu" from this flag; guests never have bookmarks.
+        $article->setAttribute('is_bookmarked', $user !== null
+            && Bookmark::query()->where('user_id', $user->id)->where('article_id', $article->id)->exists());
 
         // Readers only get the published version; author/admin get the full history.
         if ($includeVersions) {
