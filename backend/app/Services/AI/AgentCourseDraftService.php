@@ -83,7 +83,7 @@ class AgentCourseDraftService
                         ->whereIn('video_id', $excluded)->update(['excluded' => true]);
                 }
                 DB::table('agent_course_drafts')->where('id', $draft->id)->update([
-                    'notes' => $input['notes'] ?? $draft->notes,
+                    'notes' => array_key_exists('notes', $input) ? ($input['notes'] ?? '') : $draft->notes,
                     'excluded_video_ids' => json_encode($excluded, JSON_THROW_ON_ERROR),
                     'phase' => 'summarize', 'summary_cursor' => 0, 'summaries' => '[]',
                     'title' => null, 'summary' => null, 'questions' => null,
