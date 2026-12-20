@@ -59,7 +59,7 @@ KnowledgeHub is a **curated learning platform**, not a social or user-generated-
 > A full Course → Section → Material hierarchy will be designed in a future migration.
 > Until then, `articles` maps conceptually to "course learning material".
 
-For the approved Contributor playlist agent, one verified public YouTube playlist is published as one `articles` row with one `article_versions` content snapshot. This is the current course page representation; no separate playlist, section, or video table is added by that workflow.
+The Contributor playlist agent stores a resumable draft before publishing. A published course has one `articles` row, a course-level `article_versions` summary, and ordered `course_video_items` loaded in pages. No AI-written per-video prose is stored.
 
 | Table | Responsibility |
 |-------|---------------|
@@ -73,6 +73,11 @@ For the approved Contributor playlist agent, one verified public YouTube playlis
 | `assessment_questions` | ASM-01: placement-test question per track (`data-engineer`, `software-engineer`), skill and level (beginner/intermediate/advanced). Lifecycle draft/published/archived; author = contributor. RLS enabled. |
 | `assessment_options` | ASM-01: answer choices of a question, ordered by `position`; exactly one `is_correct` (enforced by the API). RLS enabled. |
 | `assessment_attempts` | ASM-02: one graded placement test of a user: track, placed level, score, and a `results` JSONB snapshot (per level, per skill, reviewed answers, recommended roadmap template). Owner-only. RLS enabled. |
+| `course_video_items` | Ordered, verified YouTube videos for a published AI course. Unique article and position; loaded in pages. |
+| `course_quizzes` | Optional end-of-course quiz for an article; points to one published quiz version. |
+| `course_quiz_versions` | Immutable question-set versions. Publishing a revision changes the pointer, not earlier attempts. |
+| `course_quiz_questions` / `course_quiz_options` | Ordered multiple-choice questions with exactly four options and one correct answer, enforced by the API. |
+| `course_quiz_attempts` | Immutable user result tied to a quiz version; answers JSONB stores the variable selected-option map. A pass requires `10 * correct_count > 7 * question_count`. |
 
 > `article_reviews` table from the old review workflow has been removed conceptually.
 > No Reviewer role, no editorial submission pipeline.
@@ -86,6 +91,8 @@ For the approved Contributor playlist agent, one verified public YouTube playlis
 | `user_memories` | Cross-session AI memory. Separate from history and articles. |
 | `ai_agent_approvals` | Short-lived, single-use Admin agent proposals; Laravel enforces actor and target policy. |
 | `ai_cv_confirmations` | Hash-only, single-use claims for explicitly confirmed CV assessment previews. |
+| `agent_course_drafts` | Owner-scoped, resumable playlist course draft; phase, page token, summary cursor, source notes and reviewed output. Variable exclusions and compact summaries are JSONB. |
+| `agent_course_draft_videos` | Playlist videos discovered page by page with availability, duration and exclusion state. |
 
 ### CV persistence (CV-02)
 
@@ -280,12 +287,14 @@ Planned: full-text search, pgvector, article analytics, notifications, audit log
 | 21 | 2026-12-05-000002 | `article_completions` (ACT-DB-01: course completion feeding learning activity) |
 | 22 | 2026-12-09-000001 | `assessment_questions`, `assessment_options` (ASM-01 placement-test question bank) |
 | 23 | 2026-12-09-000002 | `assessment_attempts` (ASM-02 placement test results) |
+| 24 | 2026-12-19-000002 | Course quiz, immutable versions/questions/options and attempts |
+| 25 | 2026-12-19-000003 | Resumable agent course drafts, draft videos and published video items |
 
 > `article_reviews` table exists in migration 000006 (old model). It will be dropped in a future
 > migration once the team approves the schema cleanup task. Until then it is dormant — no application
 > code should reference it.
 
-Total active conceptual tables: 26 (27 in DB until `article_reviews` is formally dropped)
+The dormant `article_reviews` table remains in the database and is not used by application code.
 
 ---
 

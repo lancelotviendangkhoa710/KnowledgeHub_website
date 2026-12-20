@@ -390,4 +390,25 @@ erDiagram
 
 ## Notebook processing queue (2026-12-02)
 
+## Course quizzes and playlist drafts (2026-12-19)
+
+```mermaid
+erDiagram
+    articles ||--o| course_quizzes : "has optional quiz"
+    course_quizzes ||--o{ course_quiz_versions : "versions"
+    course_quizzes }o--o| course_quiz_versions : "published version"
+    course_quiz_versions ||--o{ course_quiz_questions : "questions"
+    course_quiz_questions ||--|{ course_quiz_options : "four choices"
+    course_quiz_versions ||--o{ course_quiz_attempts : "graded attempts"
+    users ||--o{ course_quiz_attempts : "submits"
+    articles ||--o{ course_video_items : "ordered videos"
+    users ||--o{ agent_course_drafts : "authors"
+    agent_course_drafts ||--o{ agent_course_draft_videos : "scans"
+    agent_course_drafts }o--o| articles : "publishes"
+```
+
+Quiz attempts retain the question-set version and selected options after later edits. A course with a published quiz requires an earlier attempt with strictly more than 70% correct answers before a new `article_completions` row is inserted; existing completions are preserved. Drafts scan every playlist page and process summaries in bounded batches. `course_video_items` are read in pages, so the course page does not require one Markdown embed per video.
+
+## Notebook processing queue (2026-12-02)
+
 Migration `2026_12_02_000001_create_notebook_queue_tables.php` adds Laravel infrastructure tables `jobs` and `failed_jobs`. Framework integer IDs and epoch queue timestamps follow Laravel database queue semantics; these are not domain entities. No foreign keys to notebook data: jobs carry only a document ID and safely skip deleted documents. CV tables/data remain unchanged. See [runtime guide](LOCAL_POSTGRES_NOTEBOOK_DEPLOY.md).

@@ -993,22 +993,41 @@ The following additive contracts implement `docs/decisions/2026-11-15-role-scope
 
 | Method | Path | Actor and request | Success `data` | Main errors |
 |---|---|---|---|---|
-| POST | `/api/ai/agents/courses` | Contributor or Admin (the course belongs to its creator); JSON `{topic: string (3–200), max_videos?: 2–20, category_id?: UUID}` | `{id, slug, status:"published", title, source_playlist_id, source_playlist_title, lessons:[{video_id,title,description,learning_objective}]}` | 401 guest; 403 User/Admin; 422 input or unusable source; 502/503/504 upstream or disabled |
+| POST | `/api/ai/agents/courses/discover` | Contributor/Admin; `{topic,goal,level,language}` | Ranked playlists with sample availability, match signals, reasons, cautions and pagination token | 401/403; 422 input; 503 YouTube unavailable |
+| POST | `/api/ai/agents/courses/page` | Contributor/Admin; `{playlist_id,page_token?}` | Up to 50 video metadata rows and next token | 401/403; 422; 503 |
+| GET/POST | `/api/ai/agents/courses/drafts` | Contributor/Admin; GET own drafts; POST `{topic,goal,level,language,playlist_id,playlist_title,notes?,excluded_video_ids?}` | GET owner list; POST persisted draft with `202` | 401/403; 422 |
+| GET/PATCH | `/api/ai/agents/courses/drafts/{id}` | Draft owner; PATCH reviewed `title`, `summary`, `questions`, or changed notes/exclusions | Draft state, phase, counters, questions and unavailable video issues | 401/404; 409 while processing/published; 422 |
+| GET | `/api/ai/agents/courses/drafts/{id}/videos?page=N` | Draft owner | Up to 50 scanned video rows | 401/404 |
+| POST | `/api/ai/agents/courses/drafts/{id}/retry` or `/rescan` | Draft owner | Resume failed/stalled step or rescan playlist | 401/404/409 |
+| POST | `/api/ai/agents/courses/drafts/{id}/publish` | Draft owner | `{id,slug,status:"published"}` after explicit review | 401/404/409 unresolved videos or draft not ready |
 | POST | `/api/ai/agents/admin/plan` | Admin; JSON `{instruction:string (3–500), target_user_id:UUID}` | `{approval_id, action, value, summary, target_user_id, target_name, expires_at}` | 401/403; 404 target; 422 unsupported or ambiguous action; 502/503/504 |
 | POST | `/api/ai/agents/admin/confirm` | Admin; JSON `{approval_id:UUID, accepted:true, current_password?:string}` | `{id,status,roles}` for the affected user | 401/403; 404/409 missing, expired, replayed, or stale approval; 422 invalid step-up credential or payload |
 | POST | `/api/ai/cv/assessment/preview` | Authenticated owner; multipart `cv_file` (PDF, max 2 MiB), optional `target_role` (max 120) | `{assessment:{summary,strengths:[{skill,evidence}],recommendations,gaps},preview_token,expires_at}` | 401; 422 invalid PDF; 502/503 upstream or disabled |
 | POST | `/api/ai/cv/assessment/confirm` | Same authenticated owner; multipart `cv_file` (same PDF), `preview_token` | `{cv:{id,filename,size_bytes,consented_at,created_at},assessment}` | 401; 409/422 invalid, expired, mismatched, or replayed preview; 503 Storage unavailable |
 | GET | `/api/ai/cv/assessment` | Authenticated owner | saved assessment or `null` | 401 |
 
-Each agent route has its own throttle counter, keyed per authenticated user: course 3/min, Admin plan 10/min, Admin confirm 10/min, CV preview 3/min, CV confirm 5/min. A shared counter would let one workflow starve the others. Exceeding a limit returns `429` with the standard envelope.
+Each agent route has its own throttle counter, keyed per authenticated user: playlist discovery 6/min, playlist pages 30/min, draft creation 3/min, Admin plan 10/min, Admin confirm 10/min, CV preview 3/min, CV confirm 5/min. Exceeding a limit returns `429` with the standard envelope.
 
-Course generation finds one public YouTube playlist with 2–20 videos and creates one KnowledgeHub course from its complete ordered list. Every video must be public and embeddable; otherwise that source is rejected. The AI service returns only a bounded structured candidate and source playlist ID/title. Laravel revalidates IDs and content, creates a draft owned by the Contributor, and publishes it through existing Content policy/service in one transaction. Admin cannot invoke this auto-publish agent route because Admin agent actions require a separate acceptance step; existing manual Content routes remain available. It does not create a YouTube playlist or upload YouTube media.
+Course generation scans every playlist page and processes bounded video batches on the `agent-courses` queue. Public, embeddable, non-live videos are selected unless the creator excludes them. Unavailable video issues block publication until explicitly removed or rescanned. The draft retains progress and supports review before publication. AI writes one course-level summary and 5–10 quiz questions from metadata and optional creator notes; it does not claim to read third-party captions or write per-video descriptions. Publication stores ordered video items, a course article and a published quiz version in one transaction. The old synchronous auto-publish browser route is removed.
 
 Admin plan is a **proposal**, not execution. The initial allowlist contains `change_user_role` (`user`, `contributor`, `admin`) and `change_user_status` (only status values accepted by the existing User service). Every agent Admin operation, including a read-only proposal, requires an explicit Admin request; each mutation requires a separate `accepted:true` response. The approval binds actor, target, action, value, target state, and expiry; it is single use. Laravel rechecks the actor's live Admin role and target policy at confirmation. Existing password step-up for granting or revoking Admin still applies. No model-selected route, SQL, shell, or arbitrary HTTP tool is accepted.
 
 CV preview neither creates a `user_cvs` row nor uploads an object. The preview token is bound to actor, assessment, PDF digest, and expiry. Confirm requires the same PDF again and explicit user action; an atomic one-time claim id rejects concurrent or later replay. A failed confirmation consumes the claim, so the User must generate a new preview before retrying. Only then are CV and assessment saved together. The existing owner-only `DELETE /api/ai/cv` removes the CV and its assessment. Responses never expose extracted CV text, private Storage keys, provider credentials, or raw prompts.
 
-The private FastAPI contract is `POST /v1/agents/course` (`topic`, `max_videos`) returning `source_playlist_id`, `source_playlist_title`, `title`, `summary`, `lessons`; `POST /v1/agents/admin/plan` (`instruction`) returning allowlisted `action`, `value`, `summary`; and `POST /v1/agents/cv/assess` (`cv_text`, optional `target_role`) returning `summary`, `strengths` with evidence, `recommendations`, and `gaps`. Laravel never treats these responses as authorization. GitHub project search is deferred.
+The private FastAPI course contract uses `/v1/agents/course/discover`, `/page`, `/summarize-batch`, `/reduce`, and `/finalize`; each AI step is bounded and resumable by Laravel. Admin and CV internal contracts remain unchanged. Laravel never treats AI responses as authorization.
+
+### Course quiz and video items
+
+| Method | Path | Actor | Result |
+|---|---|---|---|
+| GET | `/api/v1/articles/{id}/videos?page=N` | Anyone for a published course | Ordered video page (50) and total count |
+| GET | `/api/v1/articles/{id}/quiz` | Anyone for a published course | Published questions/options without correct answers; `passed` for the authenticated learner |
+| GET | `/api/v1/articles/{id}/quiz/draft` | Author/Admin | Latest editable quiz version including answers |
+| POST | `/api/v1/articles/{id}/quiz` | Author/Admin | Save a new 5–10 question version; four distinct options and one correct answer per question |
+| POST | `/api/v1/articles/{id}/quiz/publish` | Author/Admin; published course | Point the course quiz at its latest version |
+| POST | `/api/learning/articles/{id}/quiz/attempts` | Authenticated learner; `{answers:{question_uuid:option_uuid}}` | Score and answer review; immutable attempt tied to the published version |
+
+For courses with a published quiz, `PUT /api/learning/articles/{id}/completion` returns `409` until the caller has any attempt with `10 * correct_count > 7 * question_count`. A prior completion remains valid when a quiz is added later. Courses without a published quiz keep the existing completion behavior. A later quiz edit does not change earlier attempts or passing eligibility.
 
 Laravel forwards a validated UUID `X-Request-ID` to FastAPI for each agent call. Both services log that ID with safe duration/status metadata; FastAPI logs aggregate input/output token counts under the same ID. Malformed IDs are replaced with generated UUIDs. Logs must not contain prompts, CV text, YouTube API keys, bearer/service tokens, or private tool results. Benchmark cost and quota fields stay unreported until joined to actual provider telemetry by request ID.
 

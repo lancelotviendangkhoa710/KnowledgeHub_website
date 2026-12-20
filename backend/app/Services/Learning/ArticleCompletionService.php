@@ -20,12 +20,16 @@ class ArticleCompletionService
 {
     public const MAX_IDS = 100;
 
-    public function __construct(private readonly RoadmapProgressService $progress) {}
+    public function __construct(private readonly RoadmapProgressService $progress, private readonly CourseQuizService $quizzes) {}
 
     public function complete(User $user, Article $article): ArticleCompletion
     {
         return DB::transaction(function () use ($user, $article): ArticleCompletion {
             User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $alreadyCompleted = ArticleCompletion::query()->where('user_id', $user->id)
+                ->where('article_id', $article->id)->exists();
+            abort_if(! $alreadyCompleted && $this->quizzes->hasPublishedQuiz($article)
+                && ! $this->quizzes->hasPassed($user, $article), 409, 'Complete the course quiz with more than 70% correct answers first.');
             // Idempotent: a retry keeps the first completion time.
             $completion = ArticleCompletion::query()->firstOrCreate(
                 ['user_id' => $user->id, 'article_id' => $article->id],

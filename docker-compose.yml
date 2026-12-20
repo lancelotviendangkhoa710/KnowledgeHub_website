@@ -41,7 +41,7 @@ services:
     env_file: ./backend/.env
     environment:
       AI_SERVICE_URL: http://ai-service:8000
-    command: ["php", "artisan", "queue:work", "database", "--queue=notebooks", "--sleep=2", "--tries=1", "--timeout=300"]
+    command: ["php", "artisan", "queue:work", "database", "--queue=notebooks,agent-courses", "--sleep=2", "--tries=1", "--timeout=300"]
     restart: unless-stopped
     stop_grace_period: 310s
     networks: [knowledgehub]

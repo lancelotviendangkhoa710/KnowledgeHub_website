@@ -17,6 +17,7 @@ from pypdf import PdfReader
 
 from .resources import search_resources
 from .agent_workflows import router as agent_router
+from .course_pipeline import router as course_pipeline_router
 from .rag_lite import app as rag_lite_app
 from .embedding import router as embedding_router
 from .notebook_rag import router as notebook_rag_router
@@ -25,6 +26,7 @@ logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("knowledgehub.ai")
 app = FastAPI(title="KnowledgeHub AI service", docs_url=None, redoc_url=None)
 app.include_router(agent_router)
+app.include_router(course_pipeline_router)
 app.include_router(embedding_router)
 app.include_router(notebook_rag_router)
 if os.getenv("RAG_LITE_ENABLED", "").lower() == "true":

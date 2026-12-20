@@ -21,7 +21,7 @@ Frontend and API share one host, so the session cookie is first-party and CORS i
 | `frontend` | Next.js production build (`deploy/frontend.Dockerfile`), bound to `127.0.0.1:3000` |
 | `nginx` | Serves Laravel to the frontend, bound to `127.0.0.1:8080` |
 | `backend` | PHP 8.3 FPM (`deploy/backend.Dockerfile`), runs `config:cache` at start |
-| `worker` | Same image, processes the `notebooks` database queue |
+| `worker` | Same image, processes the `notebooks` and `agent-courses` database queues |
 | `ai-service` | FastAPI, internal network only |
 
 The Compose project is `knowledgehub-web`. PostgreSQL (with pgvector) is a separate project in `/opt/knowledgehub-infra` on the external network `knowledgehub-production`; its files are not in this repository.
@@ -45,7 +45,7 @@ The Compose project is `knowledgehub-web`. PostgreSQL (with pgvector) is a separ
 Notes:
 
 - The script refuses a checkout with local changes, and any SHA that is not the current `origin/dev`.
-- A migration that adds a table may need a `GRANT` line for `knowledgehub_app` in the script (see the existing ones).
+- New quiz and agent-draft tables are granted to `knowledgehub_app` by the deploy script; their migrations add a role-specific RLS policy when that role exists.
 - Repository secrets used by the workflow: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS` (GitHub environment `Production`).
 - Never run `migrate:fresh`, `db:wipe`, seeders or PHPUnit against production.
 
