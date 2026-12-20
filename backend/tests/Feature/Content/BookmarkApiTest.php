@@ -116,6 +116,27 @@ class BookmarkApiTest extends TestCase
         ]);
     }
 
+    public function test_course_page_reports_bookmark_state_for_the_signed_in_user(): void
+    {
+        $user = $this->createUserWithRole('user');
+        $contributor = $this->createUserWithRole('contributor');
+        $articleService = app(ArticleService::class);
+        $article = $articleService->create(['title' => 'Bookmark State Article', 'content' => 'Content.'], $contributor);
+        $articleService->publish($article);
+
+        $this->getJson("/api/v1/articles/{$article->slug}")->assertOk()->assertJsonPath('data.is_bookmarked', false);
+
+        Sanctum::actingAs($user);
+        $this->getJson("/api/v1/articles/{$article->slug}")->assertOk()->assertJsonPath('data.is_bookmarked', false);
+
+        $this->postJson("/api/v1/articles/{$article->id}/bookmark")->assertCreated();
+        $this->getJson("/api/v1/articles/{$article->slug}")->assertOk()->assertJsonPath('data.is_bookmarked', true);
+        $this->getJson("/api/v1/articles/{$article->id}")->assertOk()->assertJsonPath('data.is_bookmarked', true);
+
+        $this->deleteJson("/api/v1/articles/{$article->id}/bookmark")->assertOk();
+        $this->getJson("/api/v1/articles/{$article->slug}")->assertOk()->assertJsonPath('data.is_bookmarked', false);
+    }
+
     public function test_cannot_bookmark_unpublished_article(): void
     {
         $user = $this->createUserWithRole('user');

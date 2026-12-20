@@ -244,13 +244,8 @@ export default function CourseDetailPage() {
       });
       if (controller.signal.aborted) return;
       setArticle(data);
-      const user = getCurrentUser();
-      const authBearer = getAccessToken();
-      if (user || authBearer) {
-        setBookmarked(data?.is_bookmarked ?? false);
-      } else {
-        setBookmarked(false);
-      }
+      // The API sets is_bookmarked for the signed-in user (cookie or bearer) and false for guests.
+      setBookmarked(Boolean(data?.is_bookmarked));
       if (data?.category_id) {
         const relatedController = new AbortController();
         relatedAbortRef.current = relatedController;
