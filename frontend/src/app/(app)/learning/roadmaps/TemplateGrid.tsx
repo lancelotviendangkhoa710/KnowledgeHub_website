@@ -65,7 +65,7 @@ export default function TemplateGrid({ initialQuery = '' }: { initialQuery?: str
           </button>
         </form>
         <div className={styles.actions}>
-          <Link href="/ai/companion" className={`${styles.btn} ${styles.btnGhost}`}>Tạo bằng AI</Link>
+          <Link href="/ai/companion?roadmap=1" className={`${styles.btn} ${styles.btnGhost}`}>Tạo bằng AI</Link>
           <Link href="/learning/my-roadmaps/new" className={styles.btn}>
             <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
             Tạo lộ trình
@@ -77,7 +77,7 @@ export default function TemplateGrid({ initialQuery = '' }: { initialQuery?: str
         <p className={styles.empty}>
           Chưa có lộ trình mẫu nào khớp với “{query.trim()}”.{' '}
           <button type="button" className={styles.emptyLink} onClick={() => setQuery('')}>Xem tất cả lộ trình mẫu</button>
-          {' '}hoặc <Link href="/ai/companion">tạo lộ trình riêng bằng AI</Link>.
+          {' '}hoặc <Link href="/ai/companion?roadmap=1">tạo lộ trình riêng bằng AI</Link>.
         </p>
       )}
       <div className={styles.grid}>

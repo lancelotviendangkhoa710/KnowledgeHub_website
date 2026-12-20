@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Learning\StudyProgressController;
 use App\Http\Controllers\Learning\ActivityController;
 use App\Http\Controllers\Learning\ArticleCompletionController;
 use App\Http\Controllers\Learning\CourseQuizController;
@@ -14,6 +15,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/v1/articles/{article}/quiz', [CourseQuizController::class, 'show'])->whereUuid('article');
 Route::get('/v1/articles/{article}/videos', CourseVideoController::class)->whereUuid('article');
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/learning/study-progress', [StudyProgressController::class, 'index']);
+    Route::put('/learning/articles/{article}/enrollment', [StudyProgressController::class, 'start'])
+        ->whereUuid('article')->middleware('throttle:60,1,course-enrollment');
     Route::get('/v1/articles/{article}/quiz/draft', [CourseQuizController::class, 'draft'])->whereUuid('article');
     Route::post('/v1/articles/{article}/quiz', [CourseQuizController::class, 'save'])->whereUuid('article');
     Route::post('/v1/articles/{article}/quiz/publish', [CourseQuizController::class, 'publish'])->whereUuid('article');

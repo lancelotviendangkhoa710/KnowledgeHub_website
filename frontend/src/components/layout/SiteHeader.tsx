@@ -13,7 +13,8 @@ const STUDIO_PATH = /^\/courses\/(manage|create|agent-create|[^/]+\/versions)/;
 // `auth: true` = chỉ hiện khi đã đăng nhập (user có trong kho `auth`; lúc đang khôi phục phiên thì chưa hiện).
 const NAV: { href: string; label: string; auth?: boolean; active: (p: string) => boolean }[] = [
   { href: '/courses', label: 'Khóa học', active: (p: string) => p.startsWith('/courses') && !STUDIO_PATH.test(p) },
-  { href: '/learning/roadmaps', label: 'Lộ trình', active: (p: string) => p.startsWith('/learning') },
+  { href: '/learning/progress', label: 'Tiến độ học tập', active: (p: string) => p.startsWith('/learning/progress') },
+  { href: '/learning/roadmaps', label: 'Lộ trình', active: (p: string) => p.startsWith('/learning') && !p.startsWith('/learning/progress') },
   { href: '/ai/companion', label: 'Trợ lý AI', active: (p: string) => p === '/ai' || p.startsWith('/ai/companion') },
   { href: '/bookmarks', label: 'Đã lưu', active: (p: string) => p.startsWith('/bookmarks'), auth: true },
 ];

@@ -16,9 +16,19 @@ class ArticleVersion extends Model
 
     protected $table = 'article_versions';
 
+    protected $hidden = ['cover_image_path'];
+    protected $appends = ['cover_image_url'];
+
+    public function getCoverImageUrlAttribute(): ?string
+    {
+        return $this->cover_image_path ? '/api/v1/versions/'.$this->id.'/cover' : null;
+    }
+
     protected $fillable = [
         'article_id',
         'version_no',
+        'cover_template',
+        'cover_image_path',
         'title',
         'content',
         'created_by',

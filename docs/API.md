@@ -1081,6 +1081,13 @@ Copy this block only after feature approval:
 
 ## Notebook processing update (2026-12-02)
 
+### Learning dashboard, temporary chat and course covers
+
+- `GET /api/learning/study-progress` requires authentication and returns the current user's explicitly started or completed courses and up to four related published course recommendations. Roadmaps continue to use the existing roadmap API.
+- `PUT /api/learning/articles/{article}/enrollment` requires authentication and records a first explicit start for a published course; repeated requests are idempotent.
+- `POST /api/ai/companion/quick-chat` requires authentication and accepts up to 20 user/assistant messages plus optional `context` fields `title`, `topic`, and `description`. It returns `data.content`; the application does not store a conversation or messages for this endpoint. The request is sent to the configured AI provider.
+- Article create and version endpoints accept `cover_template` and an optional `cover_image` upload (JPEG, PNG or WebP, maximum 5 MB). A version update can specify `cover_source_version` belonging to the same article to retain that version's cover. Version data exposes `cover_image_url` without exposing the storage path. `GET /api/v1/versions/{version}/cover` serves the currently published version publicly and restricts other versions to authorized users.
+
 - `POST /api/ai/notebook/documents`: ownership validation and private source storage occur before HTTP 201; response documents initially have `status=processing`. AI inference runs on the `notebooks` database queue, not the upload request.
 - `GET /api/ai/notebook/documents?conversation_id=<uuid>` / `GET /api/ai/notebook/documents/<uuid>`: poll owner-scoped state until `ready` or `failed`.
 - `POST /api/ai/notebook/documents/<uuid>/retry`: owner only (foreign/guest 404/401), failed documents with an existing source only; HTTP 200 `processing`, same ID, no new upload. Other states/missing source 409.

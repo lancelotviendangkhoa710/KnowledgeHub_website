@@ -26,6 +26,7 @@ Route::prefix('v1')->group(function () {
     Route::get('articles', [ArticleController::class, 'index']);
     Route::get('articles/{slugOrId}', [ArticleController::class, 'show']);
     Route::get('articles/{article}/versions', [ArticleController::class, 'versions']);
+    Route::get('versions/{version}/cover', [ArticleController::class, 'cover'])->whereUuid('version');
     Route::get('versions/{versionId}/attachments', [ArticleAttachmentController::class, 'index']);
 
     // ASM-02: placement test tracks and how many questions each level has (public)

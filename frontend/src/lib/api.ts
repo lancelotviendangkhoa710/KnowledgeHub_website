@@ -10,6 +10,11 @@ import { getFallbackBearer } from '@/lib/authToken';
 const rawBase = process.env.NEXT_PUBLIC_API_URL || '/api';
 const BASE_URL = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
 
+/** Resolve an API path against the configured backend or same-origin proxy. */
+export function apiUrl(path: string): string {
+  return `${BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 function readXsrfCookie(): string | null {
   if (typeof document === 'undefined') return null;
   const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
@@ -68,7 +73,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 
   try {
-    response = await sessionFetch(`${BASE_URL}${normalizedPath}`, options);
+    response = await sessionFetch(apiUrl(normalizedPath), options);
   } catch {
     throw {
       message: 'Không kết nối được máy chủ KnowledgeHub. Kiểm tra kết nối mạng rồi thử lại.',

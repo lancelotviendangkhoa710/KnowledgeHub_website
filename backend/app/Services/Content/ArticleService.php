@@ -24,6 +24,32 @@ class ArticleService
         protected TagService $tagService
     ) {}
 
+    private array $newCoverPaths = [];
+
+    protected function coverTransaction(callable $callback): mixed
+    {
+        $this->newCoverPaths = [];
+        try {
+            return DB::transaction($callback);
+        } catch (\Throwable $error) {
+            foreach ($this->newCoverPaths as $path) {
+                \Illuminate\Support\Facades\Storage::disk('notebook')->delete($path);
+            }
+            throw $error;
+        } finally {
+            $this->newCoverPaths = [];
+        }
+    }
+
+    protected function storeCover(array $data): ?string
+    {
+        if (empty($data['cover_image'])) return null;
+        $path = $data['cover_image']->store('course-covers/'.Str::uuid(), 'notebook');
+        if (!$path) throw new \RuntimeException('Cannot store course cover.');
+        $this->newCoverPaths[] = $path;
+        return $path;
+    }
+
     /**
      * Safely resolve the UUID string of a user model instance.
      */
@@ -153,7 +179,7 @@ class ArticleService
      */
     public function create(array $data, User $author): Article
     {
-        return DB::transaction(function () use ($data, $author) {
+        return $this->coverTransaction(function () use ($data, $author) {
             $title = $data['title'];
             $slug = !empty($data['slug']) ? Str::slug($data['slug']) : Str::slug($title);
 
@@ -180,6 +206,8 @@ class ArticleService
             $version = ArticleVersion::create([
                 'article_id' => $article->id,
                 'version_no' => 1,
+                'cover_template' => $data['cover_template'] ?? null,
+                'cover_image_path' => $this->storeCover($data),
                 'title' => $title,
                 'content' => $data['content'],
                 'created_by' => $authorId,
@@ -199,13 +227,18 @@ class ArticleService
      */
     public function createVersion(Article $article, array $data, User $creator): ArticleVersion
     {
-        return DB::transaction(function () use ($article, $data, $creator) {
+        return $this->coverTransaction(function () use ($article, $data, $creator) {
+            $coverSource = isset($data['cover_source_version'])
+                ? $article->versions()->findOrFail($data['cover_source_version'])
+                : $article->versions()->latest('version_no')->first();
             $nextVersionNo = ((int) $article->versions()->max('version_no')) + 1;
             $creatorId = $this->resolveUserId($creator);
 
             $version = ArticleVersion::create([
                 'article_id' => $article->id,
                 'version_no' => $nextVersionNo,
+                'cover_template' => $data['cover_template'] ?? $coverSource?->cover_template,
+                'cover_image_path' => $this->storeCover($data) ?? (array_key_exists('cover_template', $data) ? null : $coverSource?->cover_image_path),
                 'title' => $data['title'],
                 'content' => $data['content'],
                 'created_by' => $creatorId,

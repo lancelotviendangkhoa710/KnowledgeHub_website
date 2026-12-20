@@ -14,6 +14,7 @@ import { extractYouTubeVideoId } from '@/lib/videoUtils';
 import { courseLevel, splitCourseTitle } from '@/lib/courseDisplay';
 import { coverTheme, type CoverTheme } from '@/lib/courseCover';
 import { highlightCode } from '@/lib/highlightCode';
+import CourseStartButton from '@/components/learning/CourseStartButton';
 import { courseCompletionClient, migrateLegacyCompletions } from '@/lib/courseCompletionClient';
 import { courseQuizClient, type PublishedQuiz } from '@/lib/courseQuizClient';
 import CourseQuiz from '@/components/learning/CourseQuiz';
@@ -929,6 +930,8 @@ export default function CourseDetailPage() {
           {article.status === 'published' && !isGuest && quiz && <CourseQuiz
             articleId={article.id} quiz={quiz} signedIn={!isGuest}
             onPassed={() => setQuiz(previous => previous ? { ...previous, passed: true } : previous)} />}
+
+          {article.status === 'published' && <CourseStartButton key={article.id} articleId={article.id} />}
 
           {/* Completion Footer Action */}
           {!isGuest && (

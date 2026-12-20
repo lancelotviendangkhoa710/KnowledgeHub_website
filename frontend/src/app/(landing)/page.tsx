@@ -33,7 +33,7 @@ export default function HomePage() {
             </p>
             <div className={s.cta} data-motion="item">
               <Link className={`${s.btn} ${s.btnLight}`} href="/courses">Xem khóa học</Link>
-              <Link className={`${s.btn} ${s.btnLine}`} href="/ai/companion">Tạo lộ trình bằng AI</Link>
+              <Link className={`${s.btn} ${s.btnLine}`} href="/ai/companion?roadmap=1">Tạo lộ trình bằng AI</Link>
             </div>
           </div>
         </div>

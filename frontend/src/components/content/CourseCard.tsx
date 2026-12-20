@@ -8,6 +8,8 @@ import { getAccessToken } from '@/lib/authToken';
 import { api } from '@/lib/api';
 import { courseLevel, splitCourseTitle } from '@/lib/courseDisplay';
 import styles from './CourseCard.module.css';
+import CourseCover from './CourseCover';
+import { coverColors } from './editor/CoverPicker';
 
 interface CourseCardProps {
   article: Article;
@@ -94,19 +96,20 @@ export default function CourseCard({ article }: CourseCardProps) {
   const level = courseLevel(article.tags);
   const { kicker, main: title } = splitCourseTitle(version?.title || 'Khóa học chưa có tiêu đề', level);
   const excerpt = buildExcerpt(version?.content) || 'Nội dung khóa học đã được biên tập.';
-  const theme = coverTheme(article.category);
+  const theme = (['sys','prog','data','career'].includes(version?.cover_template ?? '') ? version?.cover_template : coverTheme(article.category)) as CoverTheme;
   const art = ['', styles.v1, styles.v2][hash(article.id) % 3];
   const authorName = article.author?.name || 'Contributor';
 
   return (
     <article className={styles.card}>
-      <div className={`${styles.cover} ${styles[theme]}`}>
-        <span className={styles.pills}>
+      <div className={`${styles.cover} ${styles[theme]}`} style={version?.cover_template ? { background: coverColors[theme] } : undefined}>
+        <CourseCover src={version?.cover_image_url} />
+        <span className={styles.pills} style={{ position: 'relative', zIndex: 1 }}>
           <span className={styles.pill}>{article.category?.name ?? 'Khóa học'}</span>
           {article.status === 'draft' && <span className={styles.pill}>Bản nháp</span>}
         </span>
         {level && <span className={styles.pill}>{level}</span>}
-        <span className={`${styles.art} ${art}`} aria-hidden="true"><i /><i /><i /></span>
+        {!version?.cover_image_url && <span className={`${styles.art} ${art}`} aria-hidden="true"><i /><i /><i /></span>}
       </div>
       <div className={styles.body}>
         {kicker && <span className={styles.role}>{kicker}</span>}
