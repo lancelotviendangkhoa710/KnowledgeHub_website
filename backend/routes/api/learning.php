@@ -18,6 +18,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/learning/study-progress', [StudyProgressController::class, 'index']);
     Route::put('/learning/articles/{article}/enrollment', [StudyProgressController::class, 'start'])
         ->whereUuid('article')->middleware('throttle:60,1,course-enrollment');
+    Route::get('/v1/articles/{article}/videos/draft', [CourseVideoController::class, 'draft'])->whereUuid('article');
+    Route::put('/v1/articles/{article}/videos', [CourseVideoController::class, 'update'])->whereUuid('article');
     Route::get('/v1/articles/{article}/quiz/draft', [CourseQuizController::class, 'draft'])->whereUuid('article');
     Route::post('/v1/articles/{article}/quiz', [CourseQuizController::class, 'save'])->whereUuid('article');
     Route::post('/v1/articles/{article}/quiz/publish', [CourseQuizController::class, 'publish'])->whereUuid('article');

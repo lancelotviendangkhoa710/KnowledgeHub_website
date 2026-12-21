@@ -298,6 +298,13 @@ filters, pagination, token revocation, strict payload).
 
 ---
 
+### Course management and recovery
+
+- `GET /api/v1/contributor/courses` requires a contributor or admin. Contributors see their own courses; admins see all courses. Supports `page`, `per_page` (1–100), `status`, and `search`.
+- `GET /api/v1/contributor/courses?trashed=only` lists soft-deleted courses for admins only.
+- `POST /api/v1/contributor/courses/{article}/restore` restores a soft-deleted course for admins only. Its prior publication state and associated learning data are retained. Active or missing courses return 404.
+- Deletion is soft deletion; deleted courses are unavailable to readers until restored. There is no permanent deletion endpoint in this workflow.
+
 ### IMPLEMENTED — GET /api/v1/articles/{slugOrId}
 - **Owner**: `TEAM_MEMBER_B`
 - **Authentication**: None for published; author/admin required for draft/archived
@@ -1021,6 +1028,8 @@ The private FastAPI course contract uses `/v1/agents/course/discover`, `/page`, 
 | Method | Path | Actor | Result |
 |---|---|---|---|
 | GET | `/api/v1/articles/{id}/videos?page=N` | Anyone for a published course | Ordered video page (50) and total count |
+| GET | `/api/v1/articles/{id}/videos/draft?page=N` | Author/Admin | Ordered editable video page (50) and total count |
+| PUT | `/api/v1/articles/{id}/videos` | Author/Admin | Replace the ordered list using `videos: [{video_id, title}]` (up to 5000); existing video metadata is retained for matching occurrences |
 | GET | `/api/v1/articles/{id}/quiz` | Anyone for a published course | Published questions/options without correct answers; `passed` for the authenticated learner |
 | GET | `/api/v1/articles/{id}/quiz/draft` | Author/Admin | Latest editable quiz version including answers |
 | POST | `/api/v1/articles/{id}/quiz` | Author/Admin | Save a new 5–10 question version; four distinct options and one correct answer per question |

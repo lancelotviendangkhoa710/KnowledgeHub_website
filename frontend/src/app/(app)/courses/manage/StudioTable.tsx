@@ -9,6 +9,10 @@ type RowProps = {
   archiving: boolean;
   onPublish: (id: string) => void;
   onArchive: (article: Article) => void;
+  trash: boolean;
+  busyId: string | null;
+  onDelete: (article: Article) => void;
+  onRestore: (id: string) => void;
 };
 
 const STATUS: Record<Article['status'], { label: string; className: string }> = {
@@ -17,7 +21,7 @@ const STATUS: Record<Article['status'], { label: string; className: string }> = 
   archived: { label: 'Đã lưu trữ', className: styles.bad },
 };
 
-function CourseRow({ article, publishing, archiving, onPublish, onArchive }: RowProps) {
+function CourseRow({ article, publishing, archiving, onPublish, onArchive, trash, busyId, onDelete, onRestore }: RowProps) {
   const title = courseTitle(article);
   const isDraft = article.status === 'draft';
   const isPublished = article.status === 'published';
@@ -28,7 +32,8 @@ function CourseRow({ article, publishing, archiving, onPublish, onArchive }: Row
   return (
     <tr>
       <td className={styles.title}>
-        <Link href={isPublished ? `/courses/${article.slug}` : newVersionHref}>{title}</Link>
+        {trash ? <span>{title}</span> : <Link href={isPublished ? `/courses/${article.slug}` : newVersionHref}>{title}</Link>}
+        <small>Người tạo: {article.author?.name || article.author_id}</small>
         <small>/{article.slug}</small>
       </td>
       <td>
@@ -47,7 +52,11 @@ function CourseRow({ article, publishing, archiving, onPublish, onArchive }: Row
       </td>
       <td>
         <div className={styles.acts}>
+          {trash ? <button type="button" className={styles.btn} disabled={busyId !== null} onClick={() => onRestore(article.id)}>{busyId === article.id ? 'Đang khôi phục...' : 'Khôi phục'}</button> : <>
+          <button type="button" className={styles.btn} disabled={busyId !== null} onClick={() => onDelete(article)} aria-label={`Xóa khóa học ${title}`}>Xóa</button>
           <Link className={`${styles.btn} ${styles.ghost} ${styles.sm}`} href={`/courses/${article.slug}`} aria-label={`Xem khóa học ${title}`}>Xem</Link>
+          <Link className={`${styles.btn} ${styles.ghost} ${styles.sm}`} href={`/courses/${article.id}/videos/edit`}>Sửa video</Link>
+          <Link className={`${styles.btn} ${styles.ghost} ${styles.sm}`} href={`/courses/manage/quiz/${article.id}`}>Sửa trắc nghiệm</Link>
           <Link className={`${styles.btn} ${styles.ghost} ${styles.sm}`} href={newVersionHref} aria-label={`Tạo phiên bản mới của khóa học ${title}`}>Phiên bản mới</Link>
           <Link className={`${styles.btn} ${styles.ghost} ${styles.sm}`} href={`/courses/${article.id}/versions`} aria-label={`Lịch sử phiên bản của khóa học ${title}`}>Lịch sử</Link>
           {isDraft && (
@@ -60,6 +69,7 @@ function CourseRow({ article, publishing, archiving, onPublish, onArchive }: Row
               {archiving ? 'Đang lưu trữ...' : 'Lưu trữ'}
             </button>
           )}
+          </>}
         </div>
       </td>
     </tr>
@@ -72,14 +82,18 @@ type TableProps = {
   archivingId: string | null;
   onPublish: (id: string) => void;
   onArchive: (article: Article) => void;
+  trash: boolean;
+  busyId: string | null;
+  onDelete: (article: Article) => void;
+  onRestore: (id: string) => void;
 };
 
 /** Bảng khóa học của người đóng góp: cuộn ngang trong khung khi màn hẹp. */
-export default function StudioTable({ articles, publishingId, archivingId, onPublish, onArchive }: TableProps) {
+export default function StudioTable({ articles, publishingId, archivingId, onPublish, onArchive, trash, busyId, onDelete, onRestore }: TableProps) {
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
-        <caption className={styles.srOnly}>Khóa học của bạn</caption>
+        <caption className={styles.srOnly}>Danh sách quản lý khóa học</caption>
         <thead>
           <tr>
             <th scope="col">Khóa học</th>
@@ -98,6 +112,10 @@ export default function StudioTable({ articles, publishingId, archivingId, onPub
               archiving={archivingId === article.id}
               onPublish={onPublish}
               onArchive={onArchive}
+              trash={trash}
+              busyId={busyId}
+              onDelete={onDelete}
+              onRestore={onRestore}
             />
           ))}
         </tbody>

@@ -45,6 +45,11 @@ Route::prefix('v1')->group(function () {
         Route::post('articles/{articleId}/bookmark', [BookmarkController::class, 'store']);
         Route::delete('articles/{articleId}/bookmark', [BookmarkController::class, 'destroy']);
 
+        // Course administration and recovery.
+        Route::get('contributor/courses', [ArticleController::class, 'managedIndex']);
+        Route::post('contributor/courses/{article}/restore', [ArticleController::class, 'restore'])
+            ->whereUuid('article')->withTrashed();
+
         // Articles Management (Contributors & Admins)
         Route::post('articles', [ArticleController::class, 'store']);
         Route::post('articles/{article}/versions', [ArticleController::class, 'update']);

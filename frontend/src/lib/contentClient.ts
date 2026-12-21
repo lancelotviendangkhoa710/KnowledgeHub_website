@@ -545,3 +545,35 @@ export async function deleteArticle(articleId: string): Promise<void> {
     throw new Error(err.message || 'Không xóa được khóa học.');
   }
 }
+
+/** Fetch all pages in the server-authorized management scope. */
+export async function fetchManagedArticles(trashed = false): Promise<Article[]> {
+  const items: Article[] = [];
+  let page = 1, lastPage = 1;
+  do {
+    const query = new URLSearchParams({ page: String(page), per_page: '100' });
+    if (trashed) query.set('trashed', 'only');
+    const res = await apiFetch(buildApiUrl('/contributor/courses?' + query), {
+      cache: 'no-store', headers: { Accept: 'application/json' },
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Không tải được danh sách khóa học.');
+    const list = extractList<Article>(json);
+    if (!list) throw new Error('Máy chủ trả về dữ liệu sai định dạng.');
+    items.push(...list);
+    lastPage = toNonNegativeInt(json.last_page ?? json.meta?.last_page) || 1;
+    page++;
+  } while (page <= lastPage);
+  return items;
+}
+
+/** Restore a soft-deleted course (admin only). */
+export async function restoreArticle(articleId: string): Promise<void> {
+  const res = await apiFetch(buildApiUrl('/contributor/courses/' + encodeURIComponent(articleId) + '/restore'), {
+    method: 'POST', headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || 'Không khôi phục được khóa học.');
+  }
+}
