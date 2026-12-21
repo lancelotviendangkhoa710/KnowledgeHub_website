@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AdminUserController;
+use App\Http\Controllers\Auth\AdminReportController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -14,6 +15,8 @@ Route::post('/auth/login', [AuthController::class, 'login'])
     ->middleware('throttle:auth-login');
 Route::post('/auth/logout', [AuthController::class, 'logout'])
     ->middleware('auth:sanctum');
+Route::post('/activity/visit', [AdminReportController::class, 'visit'])->middleware('auth:sanctum');
+Route::get('/admin/reports', [AdminReportController::class, 'show'])->middleware('auth:sanctum');
 
 // Identity/Auth - TEAM_MEMBER_A (AUTH-09 email verification)
 Route::post('/auth/email/verification-notification', [EmailVerificationController::class, 'resend'])
