@@ -1090,6 +1090,14 @@ Copy this block only after feature approval:
 
 ## Notebook processing update (2026-12-02)
 
+### Admin reports and visit tracking
+
+`GET /api/admin/reports?days=30&page=1&filter=all` requires an authenticated admin. `days` is 7, 30 or 90; `page` is a positive integer; `filter` is `all`, `never` (no eligible enrollment ever), or `period` (no eligible enrollment in the selected period). It returns `data.top_users`, `data.contributors`, `data.daily`, and paginated `data.courses`. Dates use Vietnam calendar days including today. Deleted accounts are excluded; course learner counts exclude the course author. Contributor and course information uses current published courses and current roles, so it is not a historical snapshot. Course completion reflects users marking courses complete.
+
+Daily rows contain `date`, `signups`, `visits`, `active_users`, and `activities`. `visits` is null for days before or on the first day of collection, which may be partial. The activity series counts course completions and roadmap-step completions; a step linked to a course completed by the same user on the same day is not counted twice. One account can generate multiple activity completions.
+
+`POST /api/activity/visit` requires authentication and records at most one visit per account per Vietnam day. It returns `status: success`. No historical visit data exists before tracking begins.
+
 ### Learning dashboard, temporary chat and course covers
 
 - `GET /api/learning/study-progress` requires authentication and returns the current user's explicitly started or completed courses and up to four related published course recommendations. Roadmaps continue to use the existing roadmap API.

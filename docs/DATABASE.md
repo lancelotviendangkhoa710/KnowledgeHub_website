@@ -51,6 +51,10 @@ KnowledgeHub is a **curated learning platform**, not a social or user-generated-
 | `password_reset_tokens` | Laravel password broker: `email` (PK), hashed `token`, `created_at` timestamptz. Framework-defined shape, so no UUID PK or FK. |
 | `roles` | Named roles. Seeded: `user`, `contributor`, `admin`. |
 | `user_roles` | Many-to-many join. Composite PK = uniqueness. |
+| `daily_user_visits` | One authenticated account visit per Vietnam calendar day; UUID PK, user FK with cascade, unique `(user_id, visit_date)`, indexed date. |
+| `visit_tracking_settings` | UUID PK and `started_at` timestamptz record the beginning of visit measurement. |
+
+Visit data starts at deployment and cannot reconstruct earlier traffic. The app role may insert and read visits, and only read the tracking settings; both tables have RLS enabled. Reports omit soft-deleted accounts. The measurement-start day is partial and reported as unavailable.
 
 ### B – Course / Content
 
