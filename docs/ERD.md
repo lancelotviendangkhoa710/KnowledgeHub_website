@@ -37,12 +37,22 @@ erDiagram
         uuid role_id PK,FK
         timestamptz created_at
     }
+    daily_user_visits {
+        uuid id PK
+        uuid user_id FK
+        date visit_date "unique with user_id"
+    }
+    visit_tracking_settings {
+        uuid id PK
+        timestamptz started_at
+    }
     password_reset_tokens {
         string email PK "matches users.email, no FK"
         string token "hashed"
         timestamptz created_at
     }
     users ||--o{ user_roles : "holds"
+    users ||--o{ daily_user_visits : "visits per day"
     roles ||--o{ user_roles : "assigned via"
 ```
 

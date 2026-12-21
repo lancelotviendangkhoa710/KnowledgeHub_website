@@ -6,6 +6,7 @@ import styles from './admin.module.css';
 
 const TABS = [
   { href: '/admin/users', label: 'Người dùng' },
+  { href: '/admin/reports', label: 'Báo cáo' },
   { href: '/admin/categories', label: 'Danh mục' },
   { href: '/admin/tags', label: 'Thẻ' },
   { href: '/admin/agent', label: 'Trợ lý quản trị' },
@@ -18,7 +19,7 @@ export default function AdminTabs() {
     <>
       <header className={styles.head}>
         <h1>Quản trị</h1>
-        <p>Quản lý người dùng, danh mục và thẻ của nền tảng.</p>
+        <p>Quản lý người dùng, nội dung và xem báo cáo hoạt động của nền tảng.</p>
       </header>
       <nav className={styles.tabs} aria-label="Phần quản trị">
         {TABS.map((tab) => (

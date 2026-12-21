@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AuthActions from '@/components/auth/AuthActions';
 import Logo from '@/components/layout/Logo';
 import ThemeToggle from '@/components/layout/ThemeToggle';
 import { getCurrentUser, restoreSession, subscribeCurrentUser, AuthUser } from '@/lib/auth';
+import { api } from '@/lib/api';
 
 const STUDIO_PATH = /^\/courses\/(manage|create|agent-create|[^/]+\/versions)/;
 
@@ -25,6 +26,8 @@ const NAV: { href: string; label: string; auth?: boolean; active: (p: string) =>
 export default function SiteHeader() {
   const [user, setUser] = useState<AuthUser | null>(getCurrentUser);
   const pathname = usePathname() ?? '';
+  const recordedVisits = useRef(new Set<string>());
+  const pendingVisits = useRef(new Set<string>());
 
   useEffect(() => {
     setUser(getCurrentUser());
@@ -32,6 +35,25 @@ export default function SiteHeader() {
     void restoreSession(); // keeps the session after a page reload (AUTH-06)
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const record = () => {
+      if (document.visibilityState !== 'visible') return;
+      const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const key = `kh-visit:${user.id}:${date}`;
+      if (recordedVisits.current.has(key) || pendingVisits.current.has(key)) return;
+      pendingVisits.current.add(key);
+      void api.post('/activity/visit', {})
+        .then(() => { recordedVisits.current.add(key); })
+        .catch(() => { console.warn('Không ghi nhận được lượt truy cập; sẽ thử lại sau.'); })
+        .finally(() => { pendingVisits.current.delete(key); });
+    };
+    record();
+    const timer = window.setInterval(record, 60000);
+    document.addEventListener('visibilitychange', record);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', record); };
+  }, [user, pathname]);
 
   const isContributorOrAdmin =
     user?.roles?.includes('contributor') || user?.roles?.includes('admin');

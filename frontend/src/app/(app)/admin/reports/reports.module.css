@@ -1,0 +1,21 @@
+.heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0; }
+.heading h2, .heading h3 { margin: 0; }
+.heading p { margin: .4rem 0; }
+.heading select { margin-left: .5rem; padding: .45rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1rem; margin: 1rem 0; }
+.card { border: 1px solid var(--border, #d8dce4); border-radius: 12px; padding: 1rem; min-width: 0; margin-bottom: 1rem; }
+.card h3 { margin-top: 0; }
+.card table { width: 100%; border-collapse: collapse; text-align: left; }
+.card th, .card td { padding: .6rem; border-bottom: 1px solid var(--border, #d8dce4); }
+.scroll { overflow-x: auto; }
+.bars { height: 150px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid #aaa; }
+.barSlot { flex: 1; min-width: 1px; height: 100%; display: flex; align-items: flex-end; }
+.bar { display: block; width: 100%; background: #6474db; border-radius: 2px 2px 0 0; }
+.missing { font-size: 10px; color: #888; overflow: hidden; }
+.dates, .pager { display: flex; justify-content: space-between; gap: .5rem; margin-top: .6rem; }
+.dailyList { max-height: 180px; overflow: auto; }
+.note { opacity: .8; font-size: .9rem; }
+
+.pager { align-items: center; flex-wrap: wrap; }
+.card summary { cursor: pointer; margin-top: .75rem; }
+.card td { overflow-wrap: anywhere; }
