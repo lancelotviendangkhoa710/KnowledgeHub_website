@@ -1,0 +1,682 @@
+[
+  {
+    "id": "56be53b8acb8001400a50314",
+    "question": "Who was the NFL Commissioner in early 2012?",
+    "gold_answer": "Roger Goodell",
+    "answer": "Roger Goodell was the NFL Commissioner in early 2012. [source:1]",
+    "cited_chunk_ids": [
+      1
+    ],
+    "citations": [
+      {
+        "id": 1,
+        "content": "In early 2012, NFL Commissioner Roger Goodell stated that the league planned to make the 50th Super Bowl\n\"spectacular\" and that it would be \"an important game for us as a league\"."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57337ea24776f41900660bd0",
+    "question": "What was Warsaw the most diverse of in Poland?",
+    "gold_answer": "city",
+    "answer": "Warsaw was the most diverse **city** in Poland, with significant numbers of foreign-born inhabitants [source:2].",
+    "cited_chunk_ids": [
+      2
+    ],
+    "citations": [
+      {
+        "id": 2,
+        "content": "Demographically, it was the most diverse city in Poland, with significant numbers of foreign-born inhabitants. In\naddition to the Polish majority, there was a significant Jewish minority in Warsaw. According to Russian census of\n1897, out of the total population of 638,000, Jews constituted 219,000 (around 34% percent). Warsaw's prewar\nJewish population of more than 350,000 constituted about 30 percent of the city's total population. In 1933, out of\n1,178,914 inhabitants 833,500 were of Polish mother tongue. World War II changed the demographics of the city,\nand to this day there is much less ethnic diversity than in the previous 300 years of Warsaw's history. Most of the\nmodern day population growth is based on internal migration and urbanisation."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "56ddde6b9a695914005b9628",
+    "question": "In what country is Normandy located?",
+    "gold_answer": "France",
+    "answer": "Normandy is located in France. The Normans gave their name to Normandy, \"a region in France\" [source:3].",
+    "cited_chunk_ids": [
+      3
+    ],
+    "citations": [
+      {
+        "id": 3,
+        "content": "The Normans (Norman: Nourmands; French: Normands; Latin: Normanni) were the people who in the 10th and 11th\ncenturies gave their name to Normandy, a region in France. They were descended from Norse (\"Norman\" comes\nfrom \"Norseman\") raiders and pirates from Denmark, Iceland and Norway who, under their leader Rollo, agreed to\nswear fealty to King Charles III of West Francia. Through generations of assimilation and mixing with the native\nFrankish and Roman-Gaulish populations, their descendants would gradually merge with the Carolingian-based\ncultures of West Francia. The distinct cultural and ethnic identity of the Normans emerged initially in the first half of\nthe 10th century, and it continued to evolve over the succeeding centuries."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "56df9ee138dc421700152108",
+    "question": "In what year did Nikola Tesla emigrate to the United States?",
+    "gold_answer": "1884",
+    "answer": "Nikola Tesla emigrated to the United States in **1884** [source:4].",
+    "cited_chunk_ids": [
+      4
+    ],
+    "citations": [
+      {
+        "id": 4,
+        "content": "Tesla gained experience in telephony and electrical engineering before emigrating to the United States in 1884 to\nwork for Thomas Edison in New York City. He soon struck out on his own with financial backers, setting up\nlaboratories and companies to develop a range of electrical devices. His patented AC induction motor and\ntransformer were licensed by George Westinghouse, who also hired Tesla for a short time as a consultant. His work\nin the formative years of electric power development was involved in a corporate alternating current/direct current\n\"War of Currents\" as well as various patent battles."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "56e16182e3433e1400422e28",
+    "question": "What branch of theoretical computer science deals with broadly classifying computational problems by difficulty and class of relationship?",
+    "gold_answer": "Computational complexity theory",
+    "answer": "Computational complexity theory is the branch of the theory of computation in theoretical computer science that focuses on classifying computational problems according to their inherent difficulty and relating those classes to each other [source:5].",
+    "cited_chunk_ids": [
+      5
+    ],
+    "citations": [
+      {
+        "id": 5,
+        "content": "Computational complexity theory is a branch of the theory of computation in theoretical computer science that\nfocuses on classifying computational problems according to their inherent difficulty, and relating those classes to\neach other. A computational problem is understood to be a task that is in principle amenable to being solved by a\ncomputer, which is equivalent to stating that the problem may be solved by mechanical application of mathematical\nsteps, such as an algorithm."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "56e7477700c9c71400d76f23",
+    "question": "What is a course of study called?",
+    "gold_answer": "the curriculum.",
+    "answer": "A course of study is called the curriculum [source:6].",
+    "cited_chunk_ids": [
+      6
+    ],
+    "citations": [
+      {
+        "id": 6,
+        "content": "The role of teacher is often formal and ongoing, carried out at a school or other place of formal education. In many\ncountries, a person who wishes to become a teacher must first obtain specified professional qualifications or\ncredentials from a university or college. These professional qualifications may include the study of pedagogy, the\nscience of teaching. Teachers, like other professionals, may have to continue their education after they qualify, a\nprocess known as continuing professional development. Teachers may use a lesson plan to facilitate student\nlearning, providing a course of study which is called the curriculum."
+      }
+    ],
+    "gold_in_answer": false,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "56f7c8aba6d7ea1400e1727a",
+    "question": "Since he didn't believe that salvation was acquired through good deeds, how was it achieved?",
+    "gold_answer": "gift of God's grace",
+    "answer": "According to Luther's teaching, salvation and eternal life are not earned by good deeds but are received only as a free gift of God's grace through faith in Jesus Christ as redeemer from sin [source:7].",
+    "cited_chunk_ids": [
+      7
+    ],
+    "citations": [
+      {
+        "id": 7,
+        "content": "Luther taught that salvation and subsequently eternal life is not earned by good deeds but is received only as a free\ngift of God's grace through faith in Jesus Christ as redeemer from sin. His theology challenged the authority and\noffice of the Pope by teaching that the Bible is the only source of divinely revealed knowledge from God and\nopposed sacerdotalism by considering all baptized Christians to be a holy priesthood. Those who identify with these,\nand all of Luther's wider teachings, are called Lutherans even though Luther insisted on Christian or Evangelical as\nthe only acceptable names for individuals who professed Christ."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5705e26d75f01819005e76d4",
+    "question": "What is Southern California often abbreviated as?",
+    "gold_answer": "SoCal",
+    "answer": "Southern California is often abbreviated as SoCal [source:8].",
+    "cited_chunk_ids": [
+      8
+    ],
+    "citations": [
+      {
+        "id": 8,
+        "content": "Southern California, often abbreviated SoCal, is a geographic and cultural region that generally comprises\nCalifornia's southernmost 10 counties. The region is traditionally described as \"eight counties\", based on\ndemographics and economic ties: Imperial, Los Angeles, Orange, Riverside, San Bernardino, San Diego, Santa\nBarbara, and Ventura. The more extensive 10-county definition, including Kern and San Luis Obispo counties, is\nalso used based on historical political divisions. Southern California is a major economic center for the state of\nCalifornia and the United States."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57092322efce8f15003a7db0",
+    "question": "What company was formed by the merger of Sky Television and British Satellite Broadcasting?",
+    "gold_answer": "BSkyB",
+    "answer": "BSkyB (British Sky Broadcasting) was formed in November 1990 by the equal merger of Sky Television and British Satellite Broadcasting [source:9].",
+    "cited_chunk_ids": [
+      9
+    ],
+    "citations": [
+      {
+        "id": 9,
+        "content": "Formed in November 1990 by the equal merger of Sky Television and British Satellite Broadcasting, BSkyB became\nthe UK's largest digital subscription television company. Following BSkyB's 2014 acquisition of Sky Italia and a\nmajority 90.04% interest in Sky Deutschland in November 2014, its holding company British Sky Broadcasting\nGroup plc changed its name to Sky plc. The United Kingdom operations also changed the company name from\nBritish Sky Broadcasting Limited to Sky UK Limited, still trading as Sky."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "570d2417fed7b91900d45c3d",
+    "question": "What kind of economy does Victoria have?",
+    "gold_answer": "diversified",
+    "answer": "Victoria has a highly diversified economy: service sectors including financial and property services, health, education, wholesale, retail, hospitality and manufacturing constitute the majority of employment [source:10].",
+    "cited_chunk_ids": [
+      10
+    ],
+    "citations": [
+      {
+        "id": 10,
+        "content": "The economy of Victoria is highly diversified: service sectors including financial and property services, health,\neducation, wholesale, retail, hospitality and manufacturing constitute the majority of employment. Victoria's total\ngross state product (GSP) is ranked second in Australia, although Victoria is ranked fourth in terms of GSP per\ncapita because of its limited mining activity. Culturally, Melbourne is home to a number of museums, art galleries\nand theatres and is also described as the \"sporting capital of Australia\". The Melbourne Cricket Ground is the largest\nstadium in Australia, and the host of the 1956 Summer Olympics and the 2006 Commonwealth Games. The ground\nis also considered the \"spiritual home\" of Australian cricket and Australian rules football, and hosts the grand final of"
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57105da9a58dae1900cd699e",
+    "question": "Where was France's Huguenot population largely centered?",
+    "gold_answer": "the southern and central parts of France",
+    "answer": "France's Huguenot population was largely concentrated mainly in the southern and central parts of France [source:12].",
+    "cited_chunk_ids": [
+      12
+    ],
+    "citations": [
+      {
+        "id": 12,
+        "content": "Huguenot numbers peaked near an estimated two million by 1562, concentrated mainly in the southern and central\nparts of France, about one-eighth the number of French Catholics. As Huguenots gained influence and more openly\ndisplayed their faith, Catholic hostility grew, in spite of increasingly liberal political concessions and edicts of\ntoleration from the French crown. A series of religious conflicts followed, known as the Wars of Religion, fought\nintermittently from 1562 to 1598. The wars finally ended with the granting of the Edict of Nantes, which granted the\nHuguenots substantial religious, political and military autonomy."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57112686b654c5140001fbd3",
+    "question": "Along with geothermal and nuclear, what is a notable non-combustion heat source?",
+    "gold_answer": "solar",
+    "answer": "Solar power is a notable non-combustion heat source alongside geothermal and nuclear energy [source:13].",
+    "cited_chunk_ids": [
+      13
+    ],
+    "citations": [
+      {
+        "id": 13,
+        "content": "Steam engines are external combustion engines, where the working fluid is separate from the combustion products.\nNon-combustion heat sources such as solar power, nuclear power or geothermal energy may be used. The ideal\nthermodynamic cycle used to analyze this process is called the Rankine cycle. In the cycle, water is heated and\ntransforms into steam within a boiler operating at a high pressure. When expanded through pistons or turbines,\nmechanical work is done. The reduced-pressure steam is then condensed and pumped back into the boiler."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "571a484210f8ca1400304fbd",
+    "question": "The atomic number of the periodic table for oxygen?",
+    "gold_answer": "8",
+    "answer": "The atomic number of oxygen is 8. [source:14]",
+    "cited_chunk_ids": [
+      14
+    ],
+    "citations": [
+      {
+        "id": 14,
+        "content": "Oxygen is a chemical element with symbol O and atomic number 8. It is a member of the chalcogen group on the\nperiodic table and is a highly reactive nonmetal and oxidizing agent that readily forms compounds (notably oxides)\nwith most elements. By mass, oxygen is the third-most abundant element in the universe, after hydrogen and\nhelium. At standard temperature and pressure, two atoms of the element bind to form dioxygen, a colorless and\nodorless diatomic gas with the formula O\n2. Diatomic oxygen gas constitutes 20.8% of the Earth's atmosphere. However, monitoring of atmospheric oxygen\nlevels show a global downward trend, because of fossil-fuel burning. Oxygen is the most abundant element by mass\nin the Earth's crust as part of oxide compounds such as silicon dioxide, making up almost half of the crust's mass."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5725b33f6a3fe71400b8952d",
+    "question": "When did the 1973 oil crisis begin?",
+    "gold_answer": "October 1973",
+    "answer": "The 1973 oil crisis began in October 1973, when members of the Organization of Arab Petroleum Exporting Countries (OAPEC) proclaimed an oil embargo [source:15].",
+    "cited_chunk_ids": [
+      15
+    ],
+    "citations": [
+      {
+        "id": 15,
+        "content": "The 1973 oil crisis began in October 1973 when the members of the Organization of Arab Petroleum Exporting\nCountries (OAPEC, consisting of the Arab members of OPEC plus Egypt and Syria) proclaimed an oil embargo. By\nthe end of the embargo in March 1974, the price of oil had risen from US$3 per barrel to nearly $12 globally; US\nprices were significantly higher. The embargo caused an oil crisis, or \"shock\", with many short- and long-term effects\non global politics and the global economy. It was later called the \"first oil shock\", followed by the 1979 oil crisis,\ntermed the \"second oil shock.\""
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5725b64d89a1e219009abd40",
+    "question": "In what year did the Apollo 1 cabin fire occur?",
+    "gold_answer": "1967",
+    "answer": "The Apollo 1 cabin fire occurred in 1967 [source:16].",
+    "cited_chunk_ids": [
+      16
+    ],
+    "citations": [
+      {
+        "id": 16,
+        "content": "The Apollo program succeeded in achieving its goal of manned lunar landing, despite the major setback of a 1967\nApollo 1 cabin fire that killed the entire crew during a prelaunch test. After the first landing, sufficient flight hardware\nremained for nine follow-on landings with a plan for extended lunar geological and astrophysical exploration. Budget\ncuts forced the cancellation of three of these. Five of the remaining six missions achieved successful landings, but\nthe Apollo 13 landing was prevented by an oxygen tank explosion in transit to the Moon, which disabled the\ncommand spacecraft's propulsion and life support. The crew returned to Earth safely by using the Lunar Module as\na \"lifeboat\" for these functions."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5725b7f389a1e219009abd5c",
+    "question": "What are the three sources of European Union law?",
+    "gold_answer": "primary law, secondary law and supplementary law.",
+    "answer": "The three sources of European Union law are primary law, secondary law and supplementary law [source:17].",
+    "cited_chunk_ids": [
+      17
+    ],
+    "citations": [
+      {
+        "id": 17,
+        "content": "European Union law is a body of treaties and legislation, such as Regulations and Directives, which have direct\neffect or indirect effect on the laws of European Union member states. The three sources of European Union law are\nprimary law, secondary law and supplementary law. The main sources of primary law are the Treaties establishing\nthe European Union. Secondary sources include regulations and directives which are based on the Treaties. The\nlegislature of the European Union is principally composed of the European Parliament and the Council of the\nEuropean Union, which under the Treaties may establish secondary law to pursue the objective set out in the\nTreaties."
+      }
+    ],
+    "gold_in_answer": false,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5725c41eec44d21400f3d50b",
+    "question": "What does LGM stands for?",
+    "gold_answer": "Last Glacial Maximum",
+    "answer": "LGM stands for \"Last Glacial Maximum\" [source:18].",
+    "cited_chunk_ids": [
+      18
+    ],
+    "citations": [
+      {
+        "id": 18,
+        "content": "There is evidence that there have been significant changes in Amazon rainforest vegetation over the last 21,000\nyears through the Last Glacial Maximum (LGM) and subsequent deglaciation. Analyses of sediment deposits from\nAmazon basin paleolakes and from the Amazon Fan indicate that rainfall in the basin during the LGM was lower\nthan for the present, and this was almost certainly associated with reduced moist tropical vegetation cover in the\nbasin. There is debate, however, over how extensive this reduction was. Some scientists argue that the rainforest\nwas reduced to small, isolated refugia separated by open forest and grassland; other scientists argue that the\nrainforest remained largely intact but extended less far to the north, south, and east than is seen today. This debate"
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5725bdbe38643c19005acc39",
+    "question": "What sea were Ctenophores accidently introduced?",
+    "gold_answer": "the Black Sea",
+    "answer": "Ctenophores (specifically *Mnemiopsis*) were accidentally introduced into the **Black Sea** [source:20].",
+    "cited_chunk_ids": [
+      20
+    ],
+    "citations": [
+      {
+        "id": 20,
+        "content": "Ctenophores may be abundant during the summer months in some coastal locations, but in other places they are\nuncommon and difficult to find. In bays where they occur in very high numbers, predation by ctenophores may\ncontrol the populations of small zooplanktonic organisms such as copepods, which might otherwise wipe out the\nphytoplankton (planktonic plants), which are a vital part of marine food chains. One ctenophore, Mnemiopsis, has\naccidentally been introduced into the Black Sea, where it is blamed for causing fish stocks to collapse by eating both\nfish larvae and organisms that would otherwise have fed the fish. The situation was aggravated by other factors,\nsuch as over-fishing and long-term environmental changes that promoted the growth of the Mnemiopsis population.\nThe later accidental introduction of Beroe helped to mitigate the problem, as Beroe preys on other ctenophores."
+      }
+    ],
+    "gold_in_answer": false,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5725d183271a42140099d23d",
+    "question": "In 1940, what percentage of the population in Fresno was Asian?",
+    "gold_answer": "2.7%",
+    "answer": "2.7% [source:21]",
+    "cited_chunk_ids": [
+      21
+    ],
+    "citations": [
+      {
+        "id": 21,
+        "content": "Before World War II, Fresno had many ethnic neighborhoods, including Little Armenia, German Town, Little Italy,\nand Chinatown. In 1940, the Census Bureau reported Fresno's population as 94.0% white, 3.3% black and 2.7%\nAsian. (Incongruously, Chinatown was primarily a Japanese neighborhood and today Japanese-American\nbusinesses still remain). During 1942, Pinedale, in what is now North Fresno, was the site of the Pinedale Assembly\nCenter, an interim facility for the relocation of Fresno area Japanese Americans to internment camps. The Fresno\nFairgrounds was also utilized as an assembly center."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5725d34089a1e219009abf50",
+    "question": "What did Paul Baran develop ",
+    "gold_answer": "Paul Baran developed the concept Distributed Adaptive Message Block Switching",
+    "answer": "Paul Baran developed the concept **Distributed Adaptive Message Block Switching**, intended to provide a fault-tolerant, efficient routing method for telecommunication messages as part of a RAND Corporation research program funded by the US Department of Defense [source:22].",
+    "cited_chunk_ids": [
+      22
+    ],
+    "citations": [
+      {
+        "id": 22,
+        "content": "Starting in the late 1950s, American computer scientist Paul Baran developed the concept Distributed Adaptive\nMessage Block Switching with the goal to provide a fault-tolerant, efficient routing method for telecommunication\nmessages as part of a research program at the RAND Corporation, funded by the US Department of Defense. This\nconcept contrasted and contradicted the theretofore established principles of pre-allocation of network bandwidth,\nlargely fortified by the development of telecommunications in the Bell System. The new concept found little\nresonance among network implementers until the independent work of Donald Davies at the National Physical\nLaboratory (United Kingdom) (NPL) in the late 1960s. Davies is credited with coining the modern name packet\nswitching and inspiring numerous packet switching networks in Europe in the decade following, including the"
+      }
+    ],
+    "gold_in_answer": false,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57264845f1498d1400e8db0a",
+    "question": "Who introduced plague to Europe?",
+    "gold_answer": "Genoese traders",
+    "answer": "The Genoese traders reportedly first introduced plague to Europe, at the port city of Kaffa in the Crimea in 1347 [source:24].",
+    "cited_chunk_ids": [
+      24
+    ],
+    "citations": [
+      {
+        "id": 24,
+        "content": "Plague was reportedly first introduced to Europe via Genoese traders at the port city of Kaffa in the Crimea in 1347.\nAfter a protracted siege, during which the Mongol army under Jani Beg was suffering from the disease, the army\ncatapulted the infected corpses over the city walls of Kaffa to infect the inhabitants. The Genoese traders fled, taking\nthe plague by ship into Sicily and the south of Europe, whence it spread north. Whether or not this hypothesis is\naccurate, it is clear that several existing conditions such as war, famine, and weather contributed to the severity of\nthe Black Death."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "572657d9dd62a815002e8230",
+    "question": "An igneous rock is a rock that crystallizes from what?",
+    "gold_answer": "melt (magma and/or lava)",
+    "answer": "An igneous rock is a rock that crystallizes from melt (magma and/or lava) [source:25].",
+    "cited_chunk_ids": [
+      25
+    ],
+    "citations": [
+      {
+        "id": 25,
+        "content": "There are three major types of rock: igneous, sedimentary, and metamorphic. The rock cycle is an important\nconcept in geology which illustrates the relationships between these three types of rock, and magma. When a rock\ncrystallizes from melt (magma and/or lava), it is an igneous rock. This rock can be weathered and eroded, and then\nredeposited and lithified into a sedimentary rock, or be turned into a metamorphic rock due to heat and pressure that\nchange the mineral content of the rock which gives it a characteristic fabric. The sedimentary rock can then be\nsubsequently turned into a metamorphic rock due to heat and pressure and is then weathered, eroded, deposited,\nand lithified, ultimately becoming a sedimentary rock. Sedimentary rock may also be re-eroded and redeposited, and"
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "572666d9dd62a815002e83b4",
+    "question": "Newcastle served as a northern fortress for which country during the Middle Ages?",
+    "gold_answer": "England's",
+    "answer": "Newcastle served as England's northern fortress during the Middle Ages [source:27].",
+    "cited_chunk_ids": [
+      27
+    ],
+    "citations": [
+      {
+        "id": 27,
+        "content": "Throughout the Middle Ages, Newcastle was England's northern fortress. Incorporated first by Henry II, the city had\na new charter granted by Elizabeth in 1589. A 25-foot (7.6 m) high stone wall was built around the town in the 13th\ncentury, to defend it from invaders during the Border war against Scotland. The Scots king William the Lion was\nimprisoned in Newcastle in 1174, and Edward I brought the Stone of Scone and William Wallace south through the\ntown. Newcastle was successfully defended against the Scots three times during the 14th century, and was created\na county corporate with its own sheriff by Henry IV in 1400."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5726710b708984140094c61d",
+    "question": "where is the Victoria and Albert Museum located?",
+    "gold_answer": "The V&A is located in the Brompton district of the Royal Borough of Kensington and Chelsea",
+    "answer": "The Victoria and Albert Museum is located in the Brompton district of the Royal Borough of Kensington and Chelsea, London [source:28].",
+    "cited_chunk_ids": [
+      28
+    ],
+    "citations": [
+      {
+        "id": 28,
+        "content": "The Victoria and Albert Museum (often abbreviated as the V&A), London, is the world's largest museum of\ndecorative arts and design, housing a permanent collection of over 4.5 million objects. It was founded in 1852 and\nnamed after Queen Victoria and Prince Albert. The V&A is located in the Brompton district of the Royal Borough of\nKensington and Chelsea, in an area that has become known as \"Albertopolis\" because of its association with Prince\nAlbert, the Albert Memorial and the major cultural institutions with which he was associated. These include the\nNatural History Museum, the Science Museum and the Royal Albert Hall. The museum is a non-departmental public\nbody sponsored by the Department for Culture, Media and Sport. Like other national British museums, entrance to\nthe museum has been free since 2001."
+      }
+    ],
+    "gold_in_answer": false,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57267ca75951b619008f7469",
+    "question": "When did ABC first start?",
+    "gold_answer": "October 12, 1943",
+    "answer": "ABC first started on October 12, 1943, when it launched as a radio network [source:29].",
+    "cited_chunk_ids": [
+      29
+    ],
+    "citations": [
+      {
+        "id": 29,
+        "content": "ABC originally launched on October 12, 1943 as a radio network, separated from and serving as the successor to\nthe NBC Blue Network, which had been purchased by Edward J. Noble. It extended its operations to television in\n1948, following in the footsteps of established broadcast networks CBS and NBC. In the mid-1950s, ABC merged\nwith United Paramount Theatres, a chain of movie theaters that formerly operated as a subsidiary of Paramount\nPictures. Leonard Goldenson, who had been the head of UPT, made the new television network profitable by\nhelping develop and greenlight many successful series. In the 1980s, after purchasing an 80% interest in cable\nsports channel ESPN, the network's parent merged with Capital Cities Communications, owner of several print\npublications, and television and radio stations. In 1996, most of Capital Cities/ABC's assets were purchased by The"
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5726b879708984140094cf01",
+    "question": "From whom did Genghis Khan learn seige warfare?",
+    "gold_answer": "the Chinese",
+    "answer": "Genghis Khan adopted siege warfare from the Chinese: he \"seemed to be a quick student, adopting new technologies and ideas that he encountered, such as siege warfare from the Chinese\" [source:31].",
+    "cited_chunk_ids": [
+      31
+    ],
+    "citations": [
+      {
+        "id": 31,
+        "content": "Accounts of Genghis Khan's life are marked by claims of a series of betrayals and conspiracies. These include rifts\nwith his early allies such as Jamukha (who also wanted to be a ruler of Mongol tribes) and Wang Khan (his and his\nfather's ally), his son Jochi, and problems with the most important shaman, who was allegedly trying to drive a\nwedge between him and his loyal brother Khasar. His military strategies showed a deep interest in gathering good\nintelligence and understanding the motivations of his rivals, exemplified by his extensive spy network and Yam route\nsystems. He seemed to be a quick student, adopting new technologies and ideas that he encountered, such as\nsiege warfare from the Chinese. He was also ruthless, demonstrated by his tactic of measuring against the linchpin,\nused against the tribes led by Jamukha."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5726d9935951b619008f7fed",
+    "question": "What type of professionals are pharmacists?",
+    "gold_answer": "healthcare professionals",
+    "answer": "Pharmacists are healthcare professionals with specialised education and training who perform various roles to ensure optimal health outcomes for their patients through the quality use of medicines [source:32].",
+    "cited_chunk_ids": [
+      32
+    ],
+    "citations": [
+      {
+        "id": 32,
+        "content": "Pharmacists are healthcare professionals with specialised education and training who perform various roles to\nensure optimal health outcomes for their patients through the quality use of medicines. Pharmacists may also be\nsmall-business proprietors, owning the pharmacy in which they practice. Since pharmacists know about the mode of\naction of a particular drug, and its metabolism and physiological effects on the human body in great detail, they play\nan important role in optimisation of a drug treatment for an individual."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5726eb785951b619008f8275",
+    "question": "How do pathogens avoid detection?",
+    "gold_answer": "Pathogens can rapidly evolve and adapt",
+    "answer": "Pathogens can rapidly evolve and adapt, which allows them to avoid detection and neutralization by the immune system [source:33].",
+    "cited_chunk_ids": [
+      33
+    ],
+    "citations": [
+      {
+        "id": 33,
+        "content": "Pathogens can rapidly evolve and adapt, and thereby avoid detection and neutralization by the immune system;\nhowever, multiple defense mechanisms have also evolved to recognize and neutralize pathogens. Even simple\nunicellular organisms such as bacteria possess a rudimentary immune system, in the form of enzymes that protect\nagainst bacteriophage infections. Other basic immune mechanisms evolved in ancient eukaryotes and remain in\ntheir modern descendants, such as plants and invertebrates. These mechanisms include phagocytosis, antimicrobial\npeptides called defensins, and the complement system. Jawed vertebrates, including humans, have even more\nsophisticated defense mechanisms, including the ability to adapt over time to recognize specific pathogens more\nefficiently. Adaptive (or acquired) immunity creates immunological memory after an initial response to a specific"
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57271c235951b619008f860b",
+    "question": "What is it called when people in society rebel against laws they think are unfair?",
+    "gold_answer": "Civil disobedience",
+    "answer": "Civil disobedience. The source states that \"Civil disobedience is one of the many ways people have rebelled against what they deem to be unfair laws\" [source:35].",
+    "cited_chunk_ids": [
+      35
+    ],
+    "citations": [
+      {
+        "id": 35,
+        "content": "One of its earliest massive implementations was brought about by Egyptians against the British occupation in the\n1919 Revolution. Civil disobedience is one of the many ways people have rebelled against what they deem to be\nunfair laws. It has been used in many nonviolent resistance movements in India (Gandhi's campaigns for\nindependence from the British Empire), in Czechoslovakia's Velvet Revolution and in East Germany to oust their\ncommunist governments, In South Africa in the fight against apartheid, in the American Civil Rights Movement, in\nthe Singing Revolution to bring independence to the Baltic countries from the Soviet Union, recently with the 2003\nRose Revolution in Georgia and the 2004 Orange Revolution in Ukraine, among other various movements\nworldwide."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57273a465951b619008f86ff",
+    "question": "What is the process of constructing a building or infrastructure?",
+    "gold_answer": "Construction",
+    "answer": "The process of constructing a building or infrastructure is called **construction** [source:36].",
+    "cited_chunk_ids": [
+      36
+    ],
+    "citations": [
+      {
+        "id": 36,
+        "content": "Construction is the process of constructing a building or infrastructure. Construction differs from manufacturing in\nthat manufacturing typically involves mass production of similar items without a designated purchaser, while\nconstruction typically takes place on location for a known client. Construction as an industry comprises six to nine\npercent of the gross domestic product of developed countries. Construction starts with planning,[citation needed]\ndesign, and financing and continues until the project is built and ready for use."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "572746addd62a815002e9a5e",
+    "question": "Along with non-governmental and nonstate schools, what is another name for private schools?",
+    "gold_answer": "independent",
+    "answer": "Along with non-governmental and nonstate schools, private schools are also known as independent schools [source:37].",
+    "cited_chunk_ids": [
+      37
+    ],
+    "citations": [
+      {
+        "id": 37,
+        "content": "Private schools, also known as independent schools, non-governmental, or nonstate schools, are not administered\nby local, state or national governments; thus, they retain the right to select their students and are funded in whole or\nin part by charging their students tuition, rather than relying on mandatory taxation through public (government)\nfunding; at some private schools students may be able to get a scholarship, which makes the cost cheaper,\ndepending on a talent the student may have (e.g. sport scholarship, art scholarship, academic scholarship), financial\nneed, or tax credit scholarships that might be available."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5727aeac3acd2414000de987",
+    "question": "What is the worlds largest academic and private library system?",
+    "gold_answer": "Harvard Library",
+    "answer": "The world's largest academic and private library system is the Harvard Library, comprising 79 individual libraries with over 18 million volumes [source:38].",
+    "cited_chunk_ids": [
+      38
+    ],
+    "citations": [
+      {
+        "id": 38,
+        "content": "Harvard is a large, highly residential research university. The nominal cost of attendance is high, but the University's\nlarge endowment allows it to offer generous financial aid packages. It operates several arts, cultural, and scientific\nmuseums, alongside the Harvard Library, which is the world's largest academic and private library system,\ncomprising 79 individual libraries with over 18 million volumes. Harvard's alumni include eight U.S. presidents,\nseveral foreign heads of state, 62 living billionaires, 335 Rhodes Scholars, and 242 Marshall Scholars. To date,\nsome 150 Nobel laureates, 18 Fields Medalists and 13 Turing Award winners have been affiliated as students,\nfaculty, or staff."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5727c94bff5b5019007d954a",
+    "question": "Which Florida city has the biggest population?",
+    "gold_answer": "Jacksonville",
+    "answer": "Jacksonville là thành phố đông dân nhất ở Florida, theo ước tính 853.382 người vào năm 2014 [source:39].",
+    "cited_chunk_ids": [
+      39
+    ],
+    "citations": [
+      {
+        "id": 39,
+        "content": "Jacksonville is the largest city by population in the U.S. state of Florida, and the largest city by area in the\ncontiguous United States. It is the county seat of Duval County, with which the city government consolidated in\n1968. Consolidation gave Jacksonville its great size and placed most of its metropolitan population within the city\nlimits; with an estimated population of 853,382 in 2014, it is the most populous city proper in Florida and the\nSoutheast, and the 12th most populous in the United States. Jacksonville is the principal city in the Jacksonville\nmetropolitan area, with a population of 1,345,596 in 2010."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5727e6cbff5b5019007d97ee",
+    "question": "What percentage of global assets does the richest 1% of people have?",
+    "gold_answer": "40%",
+    "answer": "The richest 1% of adults alone owned **40% of global assets** in the year 2000 [source:40].",
+    "cited_chunk_ids": [
+      40
+    ],
+    "citations": [
+      {
+        "id": 40,
+        "content": "A study by the World Institute for Development Economics Research at United Nations University reports that the\nrichest 1% of adults alone owned 40% of global assets in the year 2000. The three richest people in the world\npossess more financial assets than the lowest 48 nations combined. The combined wealth of the \"10 million dollar\nmillionaires\" grew to nearly $41 trillion in 2008. A January 2014 report by Oxfam claims that the 85 wealthiest\nindividuals in the world have a combined wealth equal to that of the bottom 50% of the world's population, or about\n3.5 billion people. According to a Los Angeles Times analysis of the report, the wealthiest 1% owns 46% of the\nworld's wealth; the 85 richest people, a small part of the wealthiest 1%, own about 0.7% of the human population's"
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5727f18c3acd2414000df063",
+    "question": "How many actors have played Doctor Who?",
+    "gold_answer": "Twelve",
+    "answer": "Twelve actors have headlined the series as the Doctor [source:43].",
+    "cited_chunk_ids": [
+      43
+    ],
+    "citations": [
+      {
+        "id": 43,
+        "content": "Twelve actors have headlined the series as the Doctor. The transition from one actor to another is written into the\nplot of the show, as well as the differing approach to the role that each brings, under the concept of regeneration into\na new incarnation. The show's premise is that this is a life process of Time Lords through which the character of the\nDoctor takes on a new body and, to some extent, new personality, which occurs after sustaining an injury which\nwould be fatal to most other species. Each actor's portrayal differs, but they are all intended to be aspects of the\nsame character and form part of the same storyline. The time-travelling nature of the plot means that, on occasion,\ndifferent Doctors have met each other. Peter Capaldi took on the role after Matt Smith's exit in the 2013 Christmas\nspecial \"The Time of the Doctor\"."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57283c464b864d19001647c8",
+    "question": "What kind of university is the University of Chicago?",
+    "gold_answer": "a private research university",
+    "answer": "The University of Chicago is a private research university in Chicago [source:44].",
+    "cited_chunk_ids": [
+      44
+    ],
+    "citations": [
+      {
+        "id": 44,
+        "content": "The University of Chicago (UChicago, Chicago, or U of C) is a private research university in Chicago. The university,\nestablished in 1890, consists of The College, various graduate programs, interdisciplinary committees organized into\nfour academic research divisions and seven professional schools. Beyond the arts and sciences, Chicago is also\nwell known for its professional schools, which include the Pritzker School of Medicine, the University of Chicago\nBooth School of Business, the Law School, the School of Social Service Administration, the Harris School of Public\nPolicy Studies, the Graham School of Continuing Liberal and Professional Studies and the Divinity School. The\nuniversity currently enrolls approximately 5,000 students in the College and around 15,000 students overall."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "572867d72ca10214002da2fc",
+    "question": "Who was Kaidu's grandfather?",
+    "gold_answer": "Ogedei",
+    "answer": "Kaidu's grandfather was Ogedei. [source:45]",
+    "cited_chunk_ids": [
+      45
+    ],
+    "citations": [
+      {
+        "id": 45,
+        "content": "Instability troubled the early years of Kublai Khan's reign. Ogedei's grandson Kaidu refused to submit to Kublai and\nthreatened the western frontier of Kublai's domain. The hostile but weakened Song dynasty remained an obstacle in\nthe south. Kublai secured the northeast border in 1259 by installing the hostage prince Wonjong as the ruler of\nKorea, making it a Mongol tributary state. Kublai was also threatened by domestic unrest. Li Tan, the son-in-law of a\npowerful official, instigated a revolt against Mongol rule in 1262. After successfully suppressing the revolt, Kublai\ncurbed the influence of the Han Chinese advisers in his court. He feared that his dependence on Chinese officials\nleft him vulnerable to future revolts and defections to the Song."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "5728de0e2ca10214002da9dc",
+    "question": "What type of climate does Kenya have?",
+    "gold_answer": "a warm and humid tropical climate on its Indian Ocean coastline",
+    "answer": "Kenya has a warm and humid tropical climate on its Indian Ocean coastline. The climate is cooler in the savannah grasslands around Nairobi and especially closer to Mount Kenya, while the Nyanza region inland has a hot and dry climate that becomes humid around Lake Victoria; the north-eastern regions along the borders with Somalia and Ethiopia are arid and semi-arid [source:46].",
+    "cited_chunk_ids": [
+      46
+    ],
+    "citations": [
+      {
+        "id": 46,
+        "content": "Kenya has a warm and humid tropical climate on its Indian Ocean coastline. The climate is cooler in the savannah\ngrasslands around the capital city, Nairobi, and especially closer to Mount Kenya, which has snow permanently on\nits peaks. Further inland, in the Nyanza region, there is a hot and dry climate which becomes humid around Lake\nVictoria, the largest tropical fresh-water lake in the world. This gives way to temperate and forested hilly areas in the\nneighboring western region. The north-eastern regions along the border with Somalia and Ethiopia are arid and\nsemi-arid areas with near-desert landscapes. Kenya is known for its safaris, diverse climate and geography, and\nexpansive wildlife reserves and national parks such as the East and West Tsavo National Park, the Maasai Mara,"
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "57293b843f37b31900478133",
+    "question": "What organization is the IPCC a part of?",
+    "gold_answer": "the United Nations",
+    "answer": "The IPCC is a scientific intergovernmental body under the auspices of the United Nations [source:48].",
+    "cited_chunk_ids": [
+      48
+    ],
+    "citations": [
+      {
+        "id": 48,
+        "content": "The Intergovernmental Panel on Climate Change (IPCC) is a scientific intergovernmental body under the auspices\nof the United Nations, set up at the request of member governments. It was first established in 1988 by two United\nNations organizations, the World Meteorological Organization (WMO) and the United Nations Environment\nProgramme (UNEP), and later endorsed by the United Nations General Assembly through Resolution 43/53.\nMembership of the IPCC is open to all members of the WMO and UNEP. The IPCC produces reports that support\nthe United Nations Framework Convention on Climate Change (UNFCCC), which is the main international treaty on\nclimate change. The ultimate objective of the UNFCCC is to \"stabilize greenhouse gas concentrations in the\natmosphere at a level that would prevent dangerous anthropogenic [i.e., human-induced] interference with the"
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  },
+  {
+    "id": "572953013f37b3190047824d",
+    "question": "What is the primary purpose of chloroplasts?",
+    "gold_answer": "to conduct photosynthesis",
+    "answer": "The primary purpose of chloroplasts is to conduct photosynthesis, in which the photosynthetic pigment chlorophyll captures energy from sunlight and converts and stores it in the energy-storage molecules ATP and NADPH while freeing oxygen from water [source:50].",
+    "cited_chunk_ids": [
+      50
+    ],
+    "citations": [
+      {
+        "id": 50,
+        "content": "Chloroplasts' main role is to conduct photosynthesis, where the photosynthetic pigment chlorophyll captures the\nenergy from sunlight and converts it and stores it in the energy-storage molecules ATP and NADPH while freeing\noxygen from water. They then use the ATP and NADPH to make organic molecules from carbon dioxide in a\nprocess known as the Calvin cycle. Chloroplasts carry out a number of other functions, including fatty acid\nsynthesis, much amino acid synthesis, and the immune response in plants. The number of chloroplasts per cell\nvaries from 1 in algae up to 100 in plants like Arabidopsis and wheat."
+      }
+    ],
+    "gold_in_answer": true,
+    "gold_in_cited_chunk": true
+  }
+]

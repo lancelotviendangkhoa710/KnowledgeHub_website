@@ -1,0 +1,2367 @@
+{
+    "summary": {
+        "questions": 40,
+        "chunks": 121,
+        "vector_hit5": 40,
+        "vector_hit_context": 40,
+        "hybrid_hit5": 40,
+        "hybrid_hit_context": 40
+    },
+    "results": [
+        {
+            "id": "56be53b8acb8001400a50314",
+            "question": "Who was the NFL Commissioner in early 2012?",
+            "answer": "Roger Goodell",
+            "gold_chunk_ids": [
+                1
+            ],
+            "terms": [
+                "Who",
+                "was",
+                "the",
+                "NFL",
+                "Commissioner"
+            ],
+            "vector": {
+                "ids": [
+                    1,
+                    52,
+                    119,
+                    110,
+                    39,
+                    51,
+                    107,
+                    86,
+                    108,
+                    27,
+                    22,
+                    77,
+                    21,
+                    82,
+                    42,
+                    91
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    1,
+                    52,
+                    89,
+                    119,
+                    110,
+                    39,
+                    51,
+                    107,
+                    88,
+                    108,
+                    86,
+                    27,
+                    22,
+                    77,
+                    21,
+                    82
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57337ea24776f41900660bd0",
+            "question": "What was Warsaw the most diverse of in Poland?",
+            "answer": "city",
+            "gold_chunk_ids": [
+                2
+            ],
+            "terms": [
+                "What",
+                "was",
+                "Warsaw",
+                "the",
+                "most"
+            ],
+            "vector": {
+                "ids": [
+                    2,
+                    54,
+                    53,
+                    21,
+                    58,
+                    12,
+                    57,
+                    72,
+                    10,
+                    106,
+                    105,
+                    28,
+                    35,
+                    22,
+                    121,
+                    104
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    2,
+                    54,
+                    53,
+                    21,
+                    58,
+                    12,
+                    57,
+                    72,
+                    10,
+                    106,
+                    105,
+                    28,
+                    35,
+                    22,
+                    121,
+                    104
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "56ddde6b9a695914005b9628",
+            "question": "In what country is Normandy located?",
+            "answer": "France",
+            "gold_chunk_ids": [
+                3
+            ],
+            "terms": [
+                "what",
+                "country",
+                "Normandy",
+                "located"
+            ],
+            "vector": {
+                "ids": [
+                    55,
+                    3,
+                    57,
+                    56,
+                    24,
+                    58,
+                    74,
+                    116,
+                    75,
+                    117,
+                    46,
+                    98,
+                    21,
+                    48,
+                    107,
+                    12
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    55,
+                    36,
+                    3,
+                    57,
+                    28,
+                    35,
+                    20,
+                    56,
+                    58,
+                    24,
+                    74,
+                    6,
+                    116,
+                    15,
+                    46,
+                    98
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "56df9ee138dc421700152108",
+            "question": "In what year did Nikola Tesla emigrate to the United States?",
+            "answer": "1884",
+            "gold_chunk_ids": [
+                4
+            ],
+            "terms": [
+                "what",
+                "year",
+                "did",
+                "Nikola",
+                "Tesla"
+            ],
+            "vector": {
+                "ids": [
+                    4,
+                    60,
+                    59,
+                    82,
+                    83,
+                    86,
+                    72,
+                    21,
+                    84,
+                    103,
+                    74,
+                    78,
+                    119,
+                    22,
+                    66,
+                    23
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    4,
+                    60,
+                    59,
+                    74,
+                    82,
+                    2,
+                    83,
+                    11,
+                    75,
+                    84,
+                    10,
+                    86,
+                    18,
+                    72,
+                    40,
+                    21
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "56e16182e3433e1400422e28",
+            "question": "What branch of theoretical computer science deals with broadly classifying computational problems by difficulty and class of relationship?",
+            "answer": "Computational complexity theory",
+            "gold_chunk_ids": [
+                5
+            ],
+            "terms": [
+                "What",
+                "branch",
+                "theoretical",
+                "computer",
+                "science"
+            ],
+            "vector": {
+                "ids": [
+                    5,
+                    62,
+                    61,
+                    22,
+                    96,
+                    8,
+                    116,
+                    44,
+                    23,
+                    117,
+                    120,
+                    17,
+                    36,
+                    6,
+                    93,
+                    115
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    5,
+                    62,
+                    61,
+                    22,
+                    44,
+                    116,
+                    6,
+                    96,
+                    23,
+                    117,
+                    85,
+                    8,
+                    28,
+                    120,
+                    107,
+                    17
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "56e7477700c9c71400d76f23",
+            "question": "What is a course of study called?",
+            "answer": "the curriculum.",
+            "gold_chunk_ids": [
+                6
+            ],
+            "terms": [
+                "What",
+                "course",
+                "study",
+                "called"
+            ],
+            "vector": {
+                "ids": [
+                    6,
+                    66,
+                    44,
+                    116,
+                    61,
+                    121,
+                    64,
+                    7,
+                    117,
+                    37,
+                    99,
+                    11,
+                    62,
+                    91,
+                    17,
+                    63
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    6,
+                    44,
+                    61,
+                    116,
+                    7,
+                    93,
+                    98,
+                    66,
+                    117,
+                    57,
+                    40,
+                    41,
+                    121,
+                    64,
+                    115,
+                    37
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "56f7c8aba6d7ea1400e1727a",
+            "question": "Since he didn't believe that salvation was acquired through good deeds, how was it achieved?",
+            "answer": "gift of God's grace",
+            "gold_chunk_ids": [
+                7
+            ],
+            "terms": [
+                "Since",
+                "didn",
+                "believe",
+                "that",
+                "salvation"
+            ],
+            "vector": {
+                "ids": [
+                    7,
+                    66,
+                    65,
+                    19,
+                    55,
+                    31,
+                    103,
+                    23,
+                    18,
+                    56,
+                    22,
+                    99,
+                    75,
+                    86,
+                    60,
+                    77
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    7,
+                    60,
+                    66,
+                    28,
+                    65,
+                    32,
+                    19,
+                    54,
+                    18,
+                    55,
+                    31,
+                    103,
+                    23,
+                    99,
+                    75,
+                    86
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5705e26d75f01819005e76d4",
+            "question": "What is Southern California often abbreviated as?",
+            "answer": "SoCal",
+            "gold_chunk_ids": [
+                8
+            ],
+            "terms": [
+                "What",
+                "Southern",
+                "California",
+                "often",
+                "abbreviated"
+            ],
+            "vector": {
+                "ids": [
+                    8,
+                    68,
+                    67,
+                    52,
+                    39,
+                    72,
+                    74,
+                    104,
+                    75,
+                    51,
+                    90,
+                    20,
+                    21,
+                    10,
+                    119,
+                    101
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    8,
+                    68,
+                    67,
+                    52,
+                    28,
+                    39,
+                    72,
+                    12,
+                    74,
+                    56,
+                    104,
+                    6,
+                    51,
+                    66,
+                    90,
+                    113
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57092322efce8f15003a7db0",
+            "question": "What company was formed by the merger of Sky Television and British Satellite Broadcasting?",
+            "answer": "BSkyB",
+            "gold_chunk_ids": [
+                9
+            ],
+            "terms": [
+                "What",
+                "company",
+                "was",
+                "formed",
+                "the"
+            ],
+            "vector": {
+                "ids": [
+                    9,
+                    69,
+                    29,
+                    70,
+                    71,
+                    75,
+                    30,
+                    109,
+                    74,
+                    86,
+                    110,
+                    8,
+                    48,
+                    27,
+                    28,
+                    22
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    9,
+                    30,
+                    109,
+                    4,
+                    94,
+                    69,
+                    29,
+                    70,
+                    71,
+                    75,
+                    14,
+                    26,
+                    33,
+                    86,
+                    43,
+                    110
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "570d2417fed7b91900d45c3d",
+            "question": "What kind of economy does Victoria have?",
+            "answer": "diversified",
+            "gold_chunk_ids": [
+                10
+            ],
+            "terms": [
+                "What",
+                "kind",
+                "economy",
+                "does",
+                "Victoria"
+            ],
+            "vector": {
+                "ids": [
+                    10,
+                    11,
+                    73,
+                    28,
+                    72,
+                    46,
+                    105,
+                    30,
+                    47,
+                    106,
+                    29,
+                    121,
+                    107,
+                    8,
+                    35,
+                    42
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    10,
+                    11,
+                    28,
+                    73,
+                    72,
+                    46,
+                    15,
+                    62,
+                    47,
+                    81,
+                    105,
+                    30,
+                    121,
+                    107,
+                    8,
+                    35
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57105da9a58dae1900cd699e",
+            "question": "Where was France's Huguenot population largely centered?",
+            "answer": "the southern and central parts of France",
+            "gold_chunk_ids": [
+                12
+            ],
+            "terms": [
+                "Where",
+                "was",
+                "France",
+                "Huguenot",
+                "population"
+            ],
+            "vector": {
+                "ids": [
+                    12,
+                    74,
+                    76,
+                    57,
+                    3,
+                    21,
+                    58,
+                    2,
+                    75,
+                    55,
+                    98,
+                    104,
+                    116,
+                    39,
+                    24,
+                    56
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    12,
+                    74,
+                    76,
+                    3,
+                    57,
+                    55,
+                    21,
+                    2,
+                    75,
+                    58,
+                    56,
+                    99,
+                    39,
+                    104,
+                    20,
+                    98
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57112686b654c5140001fbd3",
+            "question": "Along with geothermal and nuclear, what is a notable non-combustion heat source?",
+            "answer": "solar",
+            "gold_chunk_ids": [
+                13
+            ],
+            "terms": [
+                "Along",
+                "with",
+                "geothermal",
+                "and",
+                "nuclear"
+            ],
+            "vector": {
+                "ids": [
+                    13,
+                    14,
+                    79,
+                    121,
+                    49,
+                    80,
+                    77,
+                    46,
+                    48,
+                    47,
+                    100,
+                    19,
+                    18,
+                    101,
+                    25,
+                    82
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    13,
+                    46,
+                    93,
+                    14,
+                    79,
+                    78,
+                    121,
+                    49,
+                    47,
+                    80,
+                    48,
+                    77,
+                    100,
+                    19,
+                    18,
+                    101
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "571a484210f8ca1400304fbd",
+            "question": "The atomic number of the periodic table for oxygen?",
+            "answer": "8",
+            "gold_chunk_ids": [
+                14
+            ],
+            "terms": [
+                "The",
+                "atomic",
+                "number",
+                "the",
+                "periodic"
+            ],
+            "vector": {
+                "ids": [
+                    14,
+                    79,
+                    80,
+                    81,
+                    50,
+                    48,
+                    41,
+                    49,
+                    42,
+                    16,
+                    85,
+                    116,
+                    90,
+                    15,
+                    86,
+                    59
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    14,
+                    80,
+                    50,
+                    61,
+                    100,
+                    79,
+                    104,
+                    81,
+                    2,
+                    10,
+                    48,
+                    12,
+                    41,
+                    20,
+                    49,
+                    42
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5725b33f6a3fe71400b8952d",
+            "question": "When did the 1973 oil crisis begin?",
+            "answer": "October 1973",
+            "gold_chunk_ids": [
+                15
+            ],
+            "terms": [
+                "When",
+                "did",
+                "the",
+                "oil",
+                "crisis"
+            ],
+            "vector": {
+                "ids": [
+                    15,
+                    83,
+                    84,
+                    82,
+                    57,
+                    110,
+                    48,
+                    94,
+                    58,
+                    49,
+                    86,
+                    81,
+                    35,
+                    25,
+                    103,
+                    77
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    15,
+                    83,
+                    82,
+                    84,
+                    57,
+                    110,
+                    48,
+                    94,
+                    58,
+                    49,
+                    86,
+                    81,
+                    35,
+                    25,
+                    103,
+                    77
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5725b64d89a1e219009abd40",
+            "question": "In what year did the Apollo 1 cabin fire occur?",
+            "answer": "1967",
+            "gold_chunk_ids": [
+                16
+            ],
+            "terms": [
+                "what",
+                "year",
+                "did",
+                "the",
+                "Apollo"
+            ],
+            "vector": {
+                "ids": [
+                    16,
+                    86,
+                    85,
+                    48,
+                    77,
+                    99,
+                    80,
+                    81,
+                    49,
+                    79,
+                    72,
+                    108,
+                    24,
+                    35,
+                    59,
+                    60
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    16,
+                    86,
+                    85,
+                    48,
+                    2,
+                    77,
+                    4,
+                    99,
+                    49,
+                    11,
+                    80,
+                    18,
+                    81,
+                    40,
+                    72,
+                    45
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5725b7f389a1e219009abd5c",
+            "question": "What are the three sources of European Union law?",
+            "answer": "primary law, secondary law and supplementary law.",
+            "gold_chunk_ids": [
+                17
+            ],
+            "terms": [
+                "What",
+                "are",
+                "the",
+                "three",
+                "sources"
+            ],
+            "vector": {
+                "ids": [
+                    17,
+                    87,
+                    88,
+                    89,
+                    65,
+                    35,
+                    99,
+                    116,
+                    117,
+                    121,
+                    98,
+                    42,
+                    48,
+                    79,
+                    14,
+                    7
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    17,
+                    87,
+                    88,
+                    42,
+                    7,
+                    112,
+                    89,
+                    13,
+                    41,
+                    65,
+                    35,
+                    99,
+                    116,
+                    16,
+                    121,
+                    25
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5725c41eec44d21400f3d50b",
+            "question": "What does LGM stands for?",
+            "answer": "Last Glacial Maximum",
+            "gold_chunk_ids": [
+                18
+            ],
+            "terms": [
+                "What",
+                "does",
+                "LGM",
+                "stands",
+                "for"
+            ],
+            "vector": {
+                "ids": [
+                    18,
+                    120,
+                    48,
+                    73,
+                    58,
+                    91,
+                    98,
+                    105,
+                    19,
+                    49,
+                    57,
+                    106,
+                    112,
+                    17,
+                    72,
+                    10
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    18,
+                    85,
+                    120,
+                    48,
+                    73,
+                    58,
+                    91,
+                    98,
+                    19,
+                    49,
+                    57,
+                    105,
+                    112,
+                    17,
+                    72,
+                    10
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5725bdbe38643c19005acc39",
+            "question": "What sea were Ctenophores accidently introduced?",
+            "answer": "the Black Sea",
+            "gold_chunk_ids": [
+                20
+            ],
+            "terms": [
+                "What",
+                "sea",
+                "were",
+                "Ctenophores",
+                "accidently"
+            ],
+            "vector": {
+                "ids": [
+                    20,
+                    92,
+                    93,
+                    101,
+                    102,
+                    100,
+                    24,
+                    99,
+                    98,
+                    77,
+                    59,
+                    57,
+                    104,
+                    116,
+                    3,
+                    56
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    20,
+                    92,
+                    93,
+                    54,
+                    101,
+                    102,
+                    90,
+                    100,
+                    111,
+                    24,
+                    99,
+                    98,
+                    77,
+                    59,
+                    57,
+                    104
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5725d183271a42140099d23d",
+            "question": "In 1940, what percentage of the population in Fresno was Asian?",
+            "answer": "2.7%",
+            "gold_chunk_ids": [
+                21
+            ],
+            "terms": [
+                "what",
+                "percentage",
+                "the",
+                "population",
+                "Fresno"
+            ],
+            "vector": {
+                "ids": [
+                    21,
+                    95,
+                    2,
+                    3,
+                    94,
+                    72,
+                    91,
+                    105,
+                    106,
+                    39,
+                    110,
+                    104,
+                    8,
+                    58,
+                    18,
+                    73
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    21,
+                    95,
+                    94,
+                    2,
+                    3,
+                    39,
+                    104,
+                    68,
+                    72,
+                    20,
+                    91,
+                    105,
+                    40,
+                    41,
+                    110,
+                    42
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5725d34089a1e219009abf50",
+            "question": "What did Paul Baran develop ",
+            "answer": "Paul Baran developed the concept Distributed Adaptive Message Block Switching",
+            "gold_chunk_ids": [
+                22
+            ],
+            "terms": [
+                "What",
+                "did",
+                "Paul",
+                "Baran",
+                "develop"
+            ],
+            "vector": {
+                "ids": [
+                    22,
+                    101,
+                    23,
+                    86,
+                    65,
+                    66,
+                    59,
+                    94,
+                    102,
+                    4,
+                    48,
+                    85,
+                    8,
+                    103,
+                    91,
+                    5
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    22,
+                    4,
+                    65,
+                    101,
+                    29,
+                    91,
+                    103,
+                    116,
+                    23,
+                    102,
+                    30,
+                    117,
+                    6,
+                    86,
+                    36,
+                    66
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57264845f1498d1400e8db0a",
+            "question": "Who introduced plague to Europe?",
+            "answer": "Genoese traders",
+            "gold_chunk_ids": [
+                24
+            ],
+            "terms": [
+                "Who",
+                "introduced",
+                "plague",
+                "Europe"
+            ],
+            "vector": {
+                "ids": [
+                    24,
+                    98,
+                    99,
+                    116,
+                    104,
+                    117,
+                    57,
+                    76,
+                    58,
+                    20,
+                    33,
+                    3,
+                    23,
+                    22,
+                    55,
+                    56
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    24,
+                    99,
+                    116,
+                    104,
+                    20,
+                    22,
+                    23,
+                    55,
+                    117,
+                    56,
+                    98,
+                    61,
+                    57,
+                    76,
+                    42,
+                    33
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "572657d9dd62a815002e8230",
+            "question": "An igneous rock is a rock that crystallizes from what?",
+            "answer": "melt (magma and\/or lava)",
+            "gold_chunk_ids": [
+                25
+            ],
+            "terms": [
+                "igneous",
+                "rock",
+                "rock",
+                "that",
+                "crystallizes"
+            ],
+            "vector": {
+                "ids": [
+                    25,
+                    26,
+                    101,
+                    14,
+                    102,
+                    91,
+                    79,
+                    100,
+                    80,
+                    61,
+                    81,
+                    48,
+                    49,
+                    3,
+                    116,
+                    13
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    25,
+                    26,
+                    101,
+                    85,
+                    14,
+                    102,
+                    91,
+                    79,
+                    80,
+                    100,
+                    61,
+                    81,
+                    48,
+                    49,
+                    3,
+                    116
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "572666d9dd62a815002e83b4",
+            "question": "Newcastle served as a northern fortress for which country during the Middle Ages?",
+            "answer": "England's",
+            "gold_chunk_ids": [
+                27
+            ],
+            "terms": [
+                "Newcastle",
+                "served",
+                "northern",
+                "fortress",
+                "for"
+            ],
+            "vector": {
+                "ids": [
+                    27,
+                    104,
+                    103,
+                    56,
+                    55,
+                    24,
+                    57,
+                    45,
+                    58,
+                    99,
+                    78,
+                    3,
+                    74,
+                    12,
+                    72,
+                    82
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    27,
+                    104,
+                    103,
+                    57,
+                    78,
+                    29,
+                    109,
+                    56,
+                    58,
+                    30,
+                    55,
+                    73,
+                    24,
+                    45,
+                    99,
+                    3
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5726710b708984140094c61d",
+            "question": "where is the Victoria and Albert Museum located?",
+            "answer": "The V&A is located in the Brompton district of the Royal Borough of Kensington and Chelsea",
+            "gold_chunk_ids": [
+                28
+            ],
+            "terms": [
+                "where",
+                "the",
+                "Victoria",
+                "and",
+                "Albert"
+            ],
+            "vector": {
+                "ids": [
+                    28,
+                    10,
+                    105,
+                    107,
+                    11,
+                    73,
+                    108,
+                    72,
+                    106,
+                    53,
+                    47,
+                    46,
+                    78,
+                    29,
+                    30,
+                    39
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    28,
+                    10,
+                    11,
+                    73,
+                    72,
+                    46,
+                    105,
+                    107,
+                    47,
+                    106,
+                    108,
+                    53,
+                    78,
+                    29,
+                    30,
+                    39
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57267ca75951b619008f7469",
+            "question": "When did ABC first start?",
+            "answer": "October 12, 1943",
+            "gold_chunk_ids": [
+                29
+            ],
+            "terms": [
+                "When",
+                "did",
+                "ABC",
+                "first",
+                "start"
+            ],
+            "vector": {
+                "ids": [
+                    29,
+                    109,
+                    30,
+                    94,
+                    9,
+                    110,
+                    22,
+                    11,
+                    23,
+                    10,
+                    98,
+                    69,
+                    72,
+                    15,
+                    95,
+                    86
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    29,
+                    22,
+                    70,
+                    15,
+                    77,
+                    73,
+                    74,
+                    109,
+                    30,
+                    23,
+                    71,
+                    75,
+                    36,
+                    94,
+                    9,
+                    3
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5726b879708984140094cf01",
+            "question": "From whom did Genghis Khan learn seige warfare?",
+            "answer": "the Chinese",
+            "gold_chunk_ids": [
+                31
+            ],
+            "terms": [
+                "From",
+                "whom",
+                "did",
+                "Genghis",
+                "Khan"
+            ],
+            "vector": {
+                "ids": [
+                    31,
+                    112,
+                    24,
+                    111,
+                    45,
+                    116,
+                    55,
+                    56,
+                    117,
+                    65,
+                    99,
+                    35,
+                    33,
+                    72,
+                    66,
+                    3
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    31,
+                    112,
+                    45,
+                    24,
+                    111,
+                    116,
+                    55,
+                    56,
+                    117,
+                    65,
+                    99,
+                    35,
+                    33,
+                    72,
+                    66,
+                    3
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5726d9935951b619008f7fed",
+            "question": "What type of professionals are pharmacists?",
+            "answer": "healthcare professionals",
+            "gold_chunk_ids": [
+                32
+            ],
+            "terms": [
+                "What",
+                "type",
+                "professionals",
+                "are",
+                "pharmacists"
+            ],
+            "vector": {
+                "ids": [
+                    32,
+                    113,
+                    114,
+                    6,
+                    63,
+                    43,
+                    116,
+                    115,
+                    117,
+                    38,
+                    64,
+                    34,
+                    33,
+                    50,
+                    44,
+                    99
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    32,
+                    113,
+                    114,
+                    6,
+                    115,
+                    44,
+                    63,
+                    25,
+                    26,
+                    43,
+                    116,
+                    93,
+                    38,
+                    64,
+                    34,
+                    33
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5726eb785951b619008f8275",
+            "question": "How do pathogens avoid detection?",
+            "answer": "Pathogens can rapidly evolve and adapt",
+            "gold_chunk_ids": [
+                33
+            ],
+            "terms": [
+                "How",
+                "pathogens",
+                "avoid",
+                "detection"
+            ],
+            "vector": {
+                "ids": [
+                    33,
+                    34,
+                    117,
+                    116,
+                    79,
+                    92,
+                    115,
+                    80,
+                    20,
+                    49,
+                    97,
+                    99,
+                    50,
+                    96,
+                    22,
+                    101
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    33,
+                    34,
+                    117,
+                    82,
+                    116,
+                    79,
+                    92,
+                    115,
+                    80,
+                    20,
+                    49,
+                    97,
+                    99,
+                    50,
+                    96,
+                    22
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57271c235951b619008f860b",
+            "question": "What is it called when people in society rebel against laws they think are unfair?",
+            "answer": "Civil disobedience",
+            "gold_chunk_ids": [
+                35
+            ],
+            "terms": [
+                "What",
+                "called",
+                "when",
+                "people",
+                "society"
+            ],
+            "vector": {
+                "ids": [
+                    35,
+                    118,
+                    119,
+                    42,
+                    8,
+                    87,
+                    20,
+                    17,
+                    41,
+                    73,
+                    89,
+                    88,
+                    61,
+                    45,
+                    76,
+                    12
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    35,
+                    104,
+                    42,
+                    41,
+                    116,
+                    118,
+                    3,
+                    119,
+                    40,
+                    117,
+                    11,
+                    8,
+                    87,
+                    20,
+                    17,
+                    73
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57273a465951b619008f86ff",
+            "question": "What is the process of constructing a building or infrastructure?",
+            "answer": "Construction",
+            "gold_chunk_ids": [
+                36
+            ],
+            "terms": [
+                "What",
+                "the",
+                "process",
+                "constructing",
+                "building"
+            ],
+            "vector": {
+                "ids": [
+                    36,
+                    121,
+                    120,
+                    13,
+                    25,
+                    23,
+                    61,
+                    96,
+                    26,
+                    22,
+                    59,
+                    48,
+                    97,
+                    58,
+                    80,
+                    28
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    36,
+                    121,
+                    120,
+                    13,
+                    85,
+                    25,
+                    6,
+                    23,
+                    26,
+                    22,
+                    61,
+                    34,
+                    96,
+                    43,
+                    59,
+                    50
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "572746addd62a815002e9a5e",
+            "question": "Along with non-governmental and nonstate schools, what is another name for private schools?",
+            "answer": "independent",
+            "gold_chunk_ids": [
+                37
+            ],
+            "terms": [
+                "Along",
+                "with",
+                "non-governmental",
+                "and",
+                "nonstate"
+            ],
+            "vector": {
+                "ids": [
+                    37,
+                    44,
+                    64,
+                    6,
+                    121,
+                    119,
+                    74,
+                    35,
+                    75,
+                    7,
+                    38,
+                    58,
+                    28,
+                    11,
+                    42,
+                    10
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    37,
+                    44,
+                    46,
+                    64,
+                    78,
+                    6,
+                    93,
+                    121,
+                    47,
+                    119,
+                    74,
+                    35,
+                    7,
+                    38,
+                    58,
+                    28
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5727aeac3acd2414000de987",
+            "question": "What is the worlds largest academic and private library system?",
+            "answer": "Harvard Library",
+            "gold_chunk_ids": [
+                38
+            ],
+            "terms": [
+                "What",
+                "the",
+                "worlds",
+                "largest",
+                "academic"
+            ],
+            "vector": {
+                "ids": [
+                    38,
+                    44,
+                    42,
+                    28,
+                    105,
+                    41,
+                    106,
+                    40,
+                    37,
+                    11,
+                    30,
+                    22,
+                    53,
+                    121,
+                    10,
+                    81
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    38,
+                    28,
+                    44,
+                    105,
+                    106,
+                    53,
+                    37,
+                    40,
+                    41,
+                    10,
+                    42,
+                    46,
+                    9,
+                    11,
+                    30,
+                    39
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5727c94bff5b5019007d954a",
+            "question": "Which Florida city has the biggest population?",
+            "answer": "Jacksonville",
+            "gold_chunk_ids": [
+                39
+            ],
+            "terms": [
+                "Which",
+                "Florida",
+                "city",
+                "has",
+                "the"
+            ],
+            "vector": {
+                "ids": [
+                    39,
+                    68,
+                    52,
+                    10,
+                    30,
+                    2,
+                    28,
+                    11,
+                    29,
+                    91,
+                    95,
+                    38,
+                    8,
+                    21,
+                    42,
+                    51
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    39,
+                    52,
+                    2,
+                    91,
+                    68,
+                    95,
+                    46,
+                    74,
+                    47,
+                    75,
+                    54,
+                    73,
+                    104,
+                    10,
+                    30,
+                    4
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5727e6cbff5b5019007d97ee",
+            "question": "What percentage of global assets does the richest 1% of people have?",
+            "answer": "40%",
+            "gold_chunk_ids": [
+                40
+            ],
+            "terms": [
+                "What",
+                "percentage",
+                "global",
+                "assets",
+                "does"
+            ],
+            "vector": {
+                "ids": [
+                    40,
+                    41,
+                    42,
+                    30,
+                    105,
+                    14,
+                    106,
+                    79,
+                    29,
+                    80,
+                    38,
+                    49,
+                    91,
+                    90,
+                    10,
+                    18
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    40,
+                    41,
+                    42,
+                    14,
+                    30,
+                    105,
+                    15,
+                    29,
+                    106,
+                    79,
+                    38,
+                    49,
+                    91,
+                    90,
+                    10,
+                    18
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5727f18c3acd2414000df063",
+            "question": "How many actors have played Doctor Who?",
+            "answer": "Twelve",
+            "gold_chunk_ids": [
+                43
+            ],
+            "terms": [
+                "How",
+                "many",
+                "actors",
+                "have",
+                "played"
+            ],
+            "vector": {
+                "ids": [
+                    43,
+                    38,
+                    71,
+                    28,
+                    95,
+                    113,
+                    99,
+                    98,
+                    70,
+                    32,
+                    86,
+                    60,
+                    44,
+                    72,
+                    53,
+                    104
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    43,
+                    95,
+                    32,
+                    72,
+                    29,
+                    38,
+                    71,
+                    28,
+                    30,
+                    70,
+                    118,
+                    6,
+                    113,
+                    15,
+                    99,
+                    21
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57283c464b864d19001647c8",
+            "question": "What kind of university is the University of Chicago?",
+            "answer": "a private research university",
+            "gold_chunk_ids": [
+                44
+            ],
+            "terms": [
+                "What",
+                "kind",
+                "university",
+                "the",
+                "University"
+            ],
+            "vector": {
+                "ids": [
+                    44,
+                    38,
+                    66,
+                    11,
+                    119,
+                    35,
+                    109,
+                    48,
+                    10,
+                    49,
+                    61,
+                    116,
+                    28,
+                    22,
+                    37,
+                    29
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    44,
+                    6,
+                    38,
+                    11,
+                    66,
+                    14,
+                    91,
+                    119,
+                    10,
+                    40,
+                    35,
+                    109,
+                    48,
+                    61,
+                    62,
+                    116
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "572867d72ca10214002da2fc",
+            "question": "Who was Kaidu's grandfather?",
+            "answer": "Ogedei",
+            "gold_chunk_ids": [
+                45
+            ],
+            "terms": [
+                "Who",
+                "was",
+                "Kaidu",
+                "grandfather"
+            ],
+            "vector": {
+                "ids": [
+                    45,
+                    31,
+                    54,
+                    86,
+                    3,
+                    24,
+                    95,
+                    91,
+                    103,
+                    116,
+                    47,
+                    112,
+                    55,
+                    21,
+                    104,
+                    76
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    45,
+                    31,
+                    54,
+                    86,
+                    3,
+                    24,
+                    95,
+                    91,
+                    103,
+                    116,
+                    47,
+                    112,
+                    55,
+                    21,
+                    104,
+                    76
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "5728de0e2ca10214002da9dc",
+            "question": "What type of climate does Kenya have?",
+            "answer": "a warm and humid tropical climate on its Indian Ocean coastline",
+            "gold_chunk_ids": [
+                46
+            ],
+            "terms": [
+                "What",
+                "type",
+                "climate",
+                "does",
+                "Kenya"
+            ],
+            "vector": {
+                "ids": [
+                    46,
+                    47,
+                    91,
+                    25,
+                    48,
+                    49,
+                    101,
+                    90,
+                    26,
+                    102,
+                    18,
+                    79,
+                    20,
+                    13,
+                    19,
+                    100
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    46,
+                    47,
+                    48,
+                    25,
+                    49,
+                    91,
+                    26,
+                    101,
+                    102,
+                    93,
+                    90,
+                    115,
+                    18,
+                    79,
+                    20,
+                    13
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "57293b843f37b31900478133",
+            "question": "What organization is the IPCC a part of?",
+            "answer": "the United Nations",
+            "gold_chunk_ids": [
+                48
+            ],
+            "terms": [
+                "What",
+                "organization",
+                "the",
+                "IPCC",
+                "part"
+            ],
+            "vector": {
+                "ids": [
+                    48,
+                    49,
+                    23,
+                    50,
+                    22,
+                    15,
+                    79,
+                    120,
+                    80,
+                    14,
+                    42,
+                    69,
+                    20,
+                    44,
+                    116,
+                    91
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    48,
+                    49,
+                    79,
+                    15,
+                    50,
+                    20,
+                    22,
+                    44,
+                    80,
+                    23,
+                    14,
+                    33,
+                    120,
+                    92,
+                    42,
+                    115
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        },
+        {
+            "id": "572953013f37b3190047824d",
+            "question": "What is the primary purpose of chloroplasts?",
+            "answer": "to conduct photosynthesis",
+            "gold_chunk_ids": [
+                50
+            ],
+            "terms": [
+                "What",
+                "the",
+                "primary",
+                "purpose",
+                "chloroplasts"
+            ],
+            "vector": {
+                "ids": [
+                    50,
+                    79,
+                    20,
+                    48,
+                    92,
+                    77,
+                    33,
+                    74,
+                    80,
+                    49,
+                    34,
+                    75,
+                    116,
+                    118,
+                    18,
+                    120
+                ],
+                "hit5": true,
+                "hit_context": true
+            },
+            "hybrid": {
+                "ids": [
+                    50,
+                    109,
+                    17,
+                    79,
+                    20,
+                    48,
+                    88,
+                    92,
+                    80,
+                    49,
+                    89,
+                    77,
+                    33,
+                    74,
+                    116,
+                    118
+                ],
+                "hit5": true,
+                "hit_context": true
+            }
+        }
+    ]
+}
