@@ -94,9 +94,8 @@ class ArticleAttachmentController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
-        if ($attachment->version && $attachment->version->article) {
-            Gate::authorize('update', $attachment->version->article);
-        }
+        abort_unless($attachment->version?->article, 404);
+        Gate::authorize('update', $attachment->version->article);
 
         $this->attachmentService->deleteAttachment($attachmentId);
 

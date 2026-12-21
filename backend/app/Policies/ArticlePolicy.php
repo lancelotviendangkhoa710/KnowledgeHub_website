@@ -116,6 +116,21 @@ class ArticlePolicy
         return $userId === $article->author_id && $this->userHasRole($user, 'contributor', 'admin');
     }
 
+    public function manageAny(User $user): bool
+    {
+        return $this->userHasRole($user, 'contributor');
+    }
+
+    public function viewTrash(User $user): bool
+    {
+        return false;
+    }
+
+    public function restore(User $user, Article $article): bool
+    {
+        return false;
+    }
+
     /**
      * Check if a user possesses any of the given roles.
      * Supports:

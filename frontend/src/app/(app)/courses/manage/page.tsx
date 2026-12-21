@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ConfirmDialog from '@/components/content/admin/ConfirmDialog';
 import { Article } from '@/types/content';
-import { archiveArticle, fetchMyArticles, publishArticle } from '@/lib/contentClient';
+import { archiveArticle, fetchManagedArticles, publishArticle, deleteArticle, restoreArticle } from '@/lib/contentClient';
 import { AuthUser, getCurrentUser, setCurrentUser as setGlobalCurrentUser, subscribeCurrentUser, canCreateCourses } from '@/lib/auth';
 import { getAccessToken } from '@/lib/authToken';
 import { accountClient } from '@/lib/accountClient';
@@ -24,6 +24,12 @@ export default function ContributorCourseManagementPage() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const isAdmin = Boolean(user?.roles?.includes('admin'));
+  const [trash, setTrash] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Article | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const requestId = useRef(0);
   const [status, setStatus] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
   const [publishingId, setPublishingId] = useState<string | null>(null);
@@ -106,22 +112,23 @@ export default function ContributorCourseManagementPage() {
   }, [router]);
 
   const loadData = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setLoading(true);
     try {
-      const data = await fetchMyArticles();
-      if (!isCancelledRef.current) {
+      const data = await fetchManagedArticles(isAdmin && trash);
+      if (!isCancelledRef.current && currentRequest === requestId.current) {
         setArticles(data || []);
         setLoadError(false);
       }
     } catch {
-      if (!isCancelledRef.current) {
+      if (!isCancelledRef.current && currentRequest === requestId.current) {
         setLoadError(true);
         setArticles([]);
       }
     } finally {
-      if (!isCancelledRef.current) setLoading(false);
+      if (!isCancelledRef.current && currentRequest === requestId.current) setLoading(false);
     }
-  }, []);
+  }, [isAdmin, trash]);
 
   useEffect(() => {
     if (!authChecked || !user) return;
@@ -188,11 +195,39 @@ export default function ContributorCourseManagementPage() {
 
   // After the dialog has closed and unmounted, move focus to the search box (the opener no longer exists).
   useEffect(() => {
-    if (refocusSearch && !archiveTarget) {
+    if (refocusSearch && !archiveTarget && !deleteTarget) {
       searchRef.current?.focus();
       setRefocusSearch(false);
     }
-  }, [refocusSearch, archiveTarget]);
+  }, [refocusSearch, archiveTarget, deleteTarget]);
+
+  const confirmDelete = async () => {
+    if (!deleteTarget || busyId) return;
+    const id = deleteTarget.id;
+    setBusyId(id);
+    setDeleteError(null);
+    try {
+      await deleteArticle(id);
+      setArticles((prev) => prev.filter((a) => a.id !== id));
+      setDeleteTarget(null);
+      setRefocusSearch(true);
+      showToast('Đã chuyển khóa học vào thùng rác');
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Không xóa được khóa học.');
+    } finally { setBusyId(null); }
+  };
+
+  const handleRestore = async (id: string) => {
+    if (!isAdmin || busyId) return;
+    setBusyId(id);
+    try {
+      await restoreArticle(id);
+      setArticles((prev) => prev.filter((a) => a.id !== id));
+      showToast('Đã khôi phục khóa học');
+    } catch (error) {
+      showError(error instanceof Error ? error.message : 'Không khôi phục được khóa học.');
+    } finally { setBusyId(null); }
+  };
 
   const clearFilters = () => {
     setQuery('');
@@ -219,7 +254,11 @@ export default function ContributorCourseManagementPage() {
 
   return (
     <div className={styles.wrap}>
-      <StudioHeader canCreate />
+      <StudioHeader canCreate isAdmin={isAdmin} />
+      {isAdmin && <div className={styles.tools}>
+        <button type="button" className={styles.btn} aria-pressed={!trash} disabled={busyId !== null} onClick={() => { setTrash(false); clearFilters(); }}>Khóa học</button>
+        <button type="button" className={styles.btn} aria-pressed={trash} disabled={busyId !== null} onClick={() => { setTrash(true); clearFilters(); }}>Thùng rác</button>
+      </div>}
 
       {toastNotice && <div role="status" className={styles.notice}>{toastNotice}</div>}
       {actionError && (
@@ -234,7 +273,7 @@ export default function ContributorCourseManagementPage() {
       ) : loading ? (
         <StudioLoading />
       ) : articles.length === 0 ? (
-        <StudioEmpty />
+        trash && isAdmin ? <p role="status" className={styles.state}>Thùng rác trống.</p> : <StudioEmpty />
       ) : (
         <>
           <StudioToolbar searchRef={searchRef} query={query} onQuery={setQuery} status={status} onStatus={setStatus} counts={counts} />
@@ -242,6 +281,10 @@ export default function ContributorCourseManagementPage() {
             <StudioNoMatch onClear={clearFilters} />
           ) : (
             <StudioTable
+              trash={isAdmin && trash}
+              busyId={busyId}
+              onDelete={(article) => { setDeleteError(null); setDeleteTarget(article); }}
+              onRestore={(id) => void handleRestore(id)}
               articles={filteredArticles}
               publishingId={publishingId}
               archivingId={archivingId}
@@ -252,6 +295,11 @@ export default function ContributorCourseManagementPage() {
         </>
       )}
 
+      {deleteTarget && (
+        <ConfirmDialog title="Xóa khóa học này?" confirmLabel="Xóa" tone="danger" busy={busyId === deleteTarget.id} error={deleteError} onConfirm={() => void confirmDelete()} onCancel={() => setDeleteTarget(null)}>
+          Khóa học sẽ được chuyển vào thùng rác. Quản trị viên có thể khôi phục khóa học.
+        </ConfirmDialog>
+      )}
       {archiveTarget && (
         <ConfirmDialog
           title="Lưu trữ khóa học này?"

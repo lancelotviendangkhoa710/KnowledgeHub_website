@@ -186,7 +186,7 @@ class ArticleService
             // Ensure unique slug
             $baseSlug = $slug;
             $counter = 1;
-            while (Article::where('slug', $slug)->exists()) {
+            while (Article::withTrashed()->where('slug', $slug)->exists()) {
                 $slug = "{$baseSlug}-{$counter}";
                 $counter++;
             }
@@ -310,5 +310,31 @@ class ArticleService
     public function delete(Article $article): void
     {
         $article->delete();
+    }
+
+    public function listManaged(User $actor, array $filters = [], int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Article::query()->with([self::SAFE_AUTHOR, 'category', 'publishedVersion', 'tags', 'versions']);
+        if (!$actor->can('viewTrash', Article::class)) {
+            $query->where('author_id', $this->resolveUserId($actor));
+        }
+        if (($filters['trashed'] ?? null) === 'only') {
+            $query->onlyTrashed();
+        }
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+        if (!empty($filters['search'])) {
+            $query->whereHas('versions', fn ($q) => $q->where('title', 'ilike', '%'.$filters['search'].'%'));
+        }
+
+        return $query->orderByDesc('updated_at')->orderByDesc('id')->paginate($perPage);
+    }
+
+    public function restore(Article $article): Article
+    {
+        $article->restore();
+
+        return $article->fresh([self::SAFE_AUTHOR, 'category', 'publishedVersion', 'tags', 'versions']);
     }
 }

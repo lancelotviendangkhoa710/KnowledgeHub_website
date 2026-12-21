@@ -77,6 +77,36 @@ class ArticleController extends Controller
         return response()->json($articles);
     }
 
+    public function managedIndex(Request $request): JsonResponse
+    {
+        Gate::authorize('manageAny', Article::class);
+        $filters = $request->validate([
+            'trashed' => ['sometimes', 'in:only'],
+            'status' => ['sometimes', 'in:draft,published,archived'],
+            'search' => ['sometimes', 'string', 'max:255'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+        if (isset($filters['trashed'])) {
+            Gate::authorize('viewTrash', Article::class);
+        }
+
+        return response()->json($this->articleService->listManaged(
+            $request->user(), $filters, (int) ($filters['per_page'] ?? 15)
+        ));
+    }
+
+    public function restore(Request $request, Article $article): JsonResponse
+    {
+        Gate::authorize('restore', $article);
+        abort_unless($article->trashed(), 404);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Article restored successfully.',
+            'data' => $this->articleService->restore($article),
+        ]);
+    }
+
     /**
      * Show a published article by slug or ID (or own draft/archived for authorized user).
      */
