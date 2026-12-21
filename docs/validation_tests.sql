@@ -1,6 +1,7 @@
 -- KnowledgeHub – Constraint Validation Test Script
 -- Run against a freshly migrated database to verify constraints.
 -- PostgreSQL 16+
+-- The disposable test cluster must provide the NOLOGIN roles anon and authenticated.
 
 -- ============================================================
 -- 1. CHECK constraint: users.status must reject invalid values
@@ -102,6 +103,6 @@ FROM pg_class c WHERE c.relname IN ('user_cv_indexes', 'user_cv_chunks');
 \dt                     -- list all tables
 \d users                -- describe users table
 \d articles             -- describe articles table
-SELECT conname, contype, consrc
+SELECT conname, contype, pg_get_constraintdef(oid) AS definition
 FROM pg_constraint
 WHERE conrelid = 'users'::regclass;
